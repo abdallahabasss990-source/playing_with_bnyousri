@@ -2,25 +2,32 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>X O</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>X O - V18 Final</title>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  body{font-family:sans-serif;background:#0f172a;color:#fff;text-align:center;padding:12px 10px 90px;margin:0;overflow-x:hidden}
+  html{min-height:100%;-webkit-text-size-adjust:100%}
+  body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:#0f172a;color:#fff;text-align:center;padding:12px 10px calc(90px + env(safe-area-inset-bottom));margin:0;overflow-x:hidden;min-height:100dvh;overscroll-behavior:contain}
+  button,input,select{font:inherit;touch-action:manipulation}
+  button{min-height:44px;transition:filter .15s ease,transform .15s ease;padding:12px 16px;border-radius:12px;border:0;font-size:15px;background:#22c55e;color:#fff;cursor:pointer;font-weight:bold}
+  button:active{transform:scale(.98);filter:brightness(.95)}
+  input,select{min-height:44px}
   input{padding:12px;border-radius:12px;border:0;font-size:15px;width:100%;text-align:center;outline:none;background:#fff;color:#000}
-  button{padding:12px 16px;border-radius:12px;border:0;font-size:15px;background:#22c55e;color:#fff;cursor:pointer;font-weight:bold}
   button.gray{background:#475569} button.blue{background:#3b82f6} button.red{background:#ef4444}
-  #status{background:#1e293b;padding:10px 12px;border-radius:12px;font-weight:bold;max-width:460px;margin:auto;font-size:14px;text-align:right}
+  #status{background:#1e293b;padding:10px 12px;border-radius:12px;font-weight:bold;max-width:460px;margin:auto;font-size:14px;text-align:right;display:flex;justify-content:space-between;align-items:center}
   .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-left:6px}
   .red{background:#ef4444} .yellow{background:#facc15} .green{background:#22c55e}
   #box{background:#1e293b;padding:12px;border-radius:16px;max-width:460px;margin:10px auto}
-  .row{display:flex;gap:8px;margin-top:8px}
-  .row button{flex:1}
-  #board{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:340px;margin:14px auto}
-  .cell{aspect-ratio:1;background:#1e293b;border-radius:14px;font-size:42px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-weight:bold;user-select:none;touch-action:manipulation}
+  .row{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+  .row button{flex:1;min-width:0}
+  #board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:min(min(88vw,340px),100%);margin:14px auto}
+  .cell{aspect-ratio:1;min-width:0;background:#1e293b;border-radius:14px;font-size:clamp(34px,10vw,46px);display:flex;align-items:center;justify-content:center;cursor:pointer;font-weight:bold;user-select:none;-webkit-user-select:none;touch-action:manipulation;transition:transform .15s ease,background .15s ease}
+  .cell:active{transform:scale(.92)}
   .cell.X{color:#38bdf8} .cell.O{color:#facc15}
   .cell.win{background:#22c55e;color:#fff}
+  .cell.pop{animation:pop .18s ease}
+  @keyframes pop{0%{transform:scale(.7)}60%{transform:scale(1.08)}100%{transform:scale(1)}}
   #turn{font-size:17px;font-weight:bold;min-height:24px}
   #score{font-size:14px;color:#cbd5e1;margin-top:2px}
   #starter{font-size:13px;color:#facc15;margin-top:2px}
@@ -30,33 +37,74 @@
   #chatFab{position:fixed;bottom:18px;left:18px;z-index:50;width:58px;height:58px;border-radius:50%;background:#22c55e;font-size:26px;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 20px rgba(0,0,0,.4);border:2px solid #fff}
   #chatBadge{position:absolute;top:-4px;right:-4px;background:#ef4444;color:#fff;font-size:12px;min-width:22px;height:22px;border-radius:50%;display:none;align-items:center;justify-content:center;padding:0 5px;font-weight:bold;border:2px solid #fff}
   #chatOverlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:60;display:none}
-  #chatDrawer{position:fixed;top:0;bottom:0;left:0;width:min(360px,88vw);background:#0f172a;z-index:61;transform:translateX(-100%);transition:transform .25s ease;display:flex;flex-direction:column;box-shadow:10px 0 30px rgba(0,0,0,.5)}
+  #chatDrawer{position:fixed;top:0;top:env(safe-area-inset-top);bottom:0;bottom:env(safe-area-inset-bottom);left:0;width:min(360px,88vw);background:#0f172a;z-index:61;transform:translateX(-100%);transition:transform .25s ease;display:flex;flex-direction:column;box-shadow:10px 0 30px rgba(0,0,0,.5);will-change:transform}
   #chatDrawer.open{transform:translateX(0)}
   #chatHead{padding:14px;background:#1e293b;display:flex;align-items:center;justify-content:space-between;font-weight:bold}
-  #chatMessages{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:7px;background:#020617}
+  #chatMessages{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:7px;background:#020617;overscroll-behavior:contain}
   .msg{padding:9px 11px;border-radius:14px;max-width:82%;font-size:15px;line-height:1.4;word-break:break-word}
   .msg.me{background:#22c55e;color:#fff;align-self:flex-start}
   .msg.peer{background:#334155;color:#fff;align-self:flex-end}
   .msg.sys{background:transparent;color:#94a3b8;text-align:center;align-self:center;font-size:12px}
-  #chatInputRow{display:flex;gap:6px;padding:10px;background:#1e293b;align-items:center}
+  #chatInputRow{display:flex;gap:6px;padding:10px;padding-bottom:calc(10px + env(safe-area-inset-bottom));background:#1e293b;align-items:center}
   #chatInput{flex:1;text-align:right;font-size:15px}
   #emojiBtn{background:#334155;width:44px;padding:0;font-size:22px}
   #sendBtn{width:52px;padding:0;font-size:20px}
   #emojiPanel{display:none;padding:10px;background:#1e293b;border-top:1px solid #334155;max-height:150px;overflow-y:auto;text-align:left}
   #emojiPanel span{font-size:26px;padding:6px;cursor:pointer;display:inline-block}
-  #voiceBar{position:fixed; top:160px; left:8px; z-index:55; width:42px; background:rgba(30,41,59,.95); border:1px solid #334155; border-radius:22px; padding:6px 0; display:flex; flex-direction:column; align-items:center; gap:6px; box-shadow:0 4px 16px rgba(0,0,0,.4);}
-  #voiceBar button{width:32px; height:32px; border-radius:50%; border:0; cursor:pointer; padding:0; font-size:16px; display:flex; align-items:center; justify-content:center; background:#334155; color:#fff; transition:.2s;}
-  #voiceBar button:disabled{opacity:.3; cursor:not-allowed}
-  #callBtn.ready{ background:#22c55e; box-shadow:0 0 0 0 rgba(34,197,94,.7); animation:voicePulse 1.6s infinite; }
-  #callBtn.inCall{ background:#ef4444; animation:none; box-shadow:0 0 12px rgba(239,68,68,.7) }
-  #muteBtn.active{ background:#f59e0b }
-  #mutePeerBtn.active{ background:#f59e0b }
-  @keyframes voicePulse{ 0%{box-shadow:0 0 0 0 rgba(34,197,94,.6)} 70%{box-shadow:0 0 0 10px rgba(34,197,94,0)} 100%{box-shadow:0 0 0 0 rgba(34,197,94,0)} }
-  #voiceLabel{font-size:9px; text-align:center; color:#94a3b8; line-height:1.2; padding:0 2px}
-  #voiceInviteBox{display:none; position:fixed; top:50%; left:50%; transform:translate(-50%,-50%); z-index:100; background:#1e293b; border:2px solid #22c55e; border-radius:18px; padding:18px; width:min(320px, 88vw); text-align:center; box-shadow:0 10px 30px rgba(0,0,0,.6);}
-  #voiceInviteBox p{margin:0 0 14px; font-size:16px; font-weight:bold; line-height:1.5}
-  #voiceInviteBox .row2{display:flex; gap:8px}
+  #voiceBar{position:fixed;top:max(120px,18vh);left:8px;z-index:55;width:42px;background:rgba(30,41,59,.95);border:1px solid #334155;border-radius:22px;padding:6px 0;display:flex;flex-direction:column;align-items:center;gap:6px;box-shadow:0 4px 16px rgba(0,0,0,.4)}
+  #voiceBar button{width:32px;height:32px;min-height:32px;border-radius:50%;border:0;cursor:pointer;padding:0;font-size:16px;display:flex;align-items:center;justify-content:center;background:#334155;color:#fff;transition:.2s}
+  #voiceBar button:disabled{opacity:.3;cursor:not-allowed}
+  #callBtn.ready{background:#22c55e;box-shadow:0 0 0 0 rgba(34,197,94,.7);animation:voicePulse 1.6s infinite}
+  #callBtn.inCall{background:#ef4444;animation:none;box-shadow:0 0 12px rgba(239,68,68,.7)}
+  #muteBtn.active{background:#f59e0b}
+  #mutePeerBtn.active{background:#f59e0b}
+  @keyframes voicePulse{0%{box-shadow:0 0 0 0 rgba(34,197,94,.6)}70%{box-shadow:0 0 0 10px rgba(34,197,94,0)}100%{box-shadow:0 0 0 0 rgba(34,197,94,0)}}
+  #voiceLabel{font-size:9px;text-align:center;color:#94a3b8;line-height:1.2;padding:0 2px}
+  #voiceInviteBox{display:none;position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:100;background:#1e293b;border:2px solid #22c55e;border-radius:18px;padding:18px;width:min(320px,88vw);text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.6)}
+  #voiceInviteBox p{margin:0 0 14px;font-size:16px;font-weight:bold;line-height:1.5}
+  #voiceInviteBox .row2{display:flex;gap:8px}
   #voiceInviteBox .row2 button{flex:1}
+  .modal{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:200;display:flex;align-items:center;justify-content:center;padding:16px;overflow-y:auto;overscroll-behavior:contain}
+  .mbox{background:#1e293b;width:100%;max-width:420px;max-height:calc(100dvh - 32px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow-y:auto;overscroll-behavior:contain;padding:18px;border-radius:16px;text-align:right}
+  .mrow{display:flex;justify-content:space-between;align-items:center;gap:6px;background:#0f172a;padding:8px 10px;border-radius:10px;margin:6px 0;font-size:14px}
+  .mrow button{padding:7px 10px;font-size:13px}
+  .mrow input[type=checkbox]{width:20px;height:20px}
+  #eyeBtn{background:#334155;padding:8px 12px;font-size:15px}
+  #waitingBox{display:none;background:#facc15;color:#000;padding:12px;border-radius:12px;max-width:460px;margin:10px auto;font-weight:bold}
+  select{width:100%;padding:12px;border-radius:12px;border:0;font-size:15px;margin-top:8px;background:#fff;color:#000}
+  #kickedBox{display:none;background:#ef4444;color:#fff;padding:12px;border-radius:12px;max-width:460px;margin:10px auto;font-weight:bold}
+
+  @media(max-width:600px){
+    body{padding-left:max(10px,env(safe-area-inset-left));padding-right:max(10px,env(safe-area-inset-right));padding-bottom:calc(90px + env(safe-area-inset-bottom))}
+    button{will-change:auto}
+    #board{gap:7px}
+    .cell{will-change:auto}
+  }
+  @media(max-width:520px){
+    body{padding-left:8px;padding-right:8px}
+    #box{padding:10px}
+    #box .row{gap:6px}
+    #box .row button{padding:11px 7px;font-size:13px}
+    #status{font-size:12px;padding:9px}
+    #voiceBar{left:5px;width:38px}
+    #voiceBar button{width:30px;height:30px;min-height:30px}
+    #chatFab{bottom:calc(14px + env(safe-area-inset-bottom));left:12px}
+    .mrow{flex-wrap:wrap}
+    .mrow>div{flex-wrap:wrap}
+  }
+  @media(max-width:380px){
+    body{padding:8px 6px calc(82px + env(safe-area-inset-bottom))}
+    #box{padding:9px;border-radius:14px}
+    #board{width:min(84vw,300px);gap:6px;margin:11px auto}
+    .cell{border-radius:11px;font-size:clamp(32px,9vw,42px)}
+    #voiceBar{top:calc(env(safe-area-inset-top) + 104px);left:4px;width:36px;padding:5px 0;gap:5px}
+    #voiceBar button{width:29px;height:29px;min-height:29px;font-size:15px}
+    #voiceLabel{font-size:8px}
+    #chatFab{width:52px;height:52px;bottom:calc(12px + env(safe-area-inset-bottom));left:10px}
+  }
+  @media(prefers-reduced-motion:reduce){
+    *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+  }
 </style>
 </head>
 <body>
@@ -64,7 +112,7 @@
 <div id="voiceBar">
   <button id="callBtn" disabled title="اتصال صوتي">📞</button>
   <button id="muteBtn" disabled title="كتم صوتك انت">🎤</button>
-  <button id="mutePeerBtn" disabled title="كتم صوت صاحبك عندك">🔊</button>
+  <button id="mutePeerBtn" disabled title="كتم كل الأعضاء عندك">🔊</button>
   <button id="endBtn" disabled title="إنهاء المكالمة" style="display:none">🔴</button>
   <div id="voiceLabel">مكالمة</div>
 </div>
@@ -72,360 +120,1295 @@
 <div id="voiceInviteBox">
   <p>📞 صاحبك عايز يكلمك صوتي<br><span style="font-size:13px; color:#94a3b8; font-weight:normal">لو قبلت هتسمعه، والمايك بتاعك هيبقى مكتوم لحد ما تفتحه انت</span></p>
   <div class="row2">
-    <button onclick="answerVoiceInvite(true)">قبول ✅</button>
-    <button class="red" onclick="answerVoiceInvite(false)">رفض ❌</button>
+    <button onclick="Voice.answerInvite(true)">قبول ✅</button>
+    <button class="red" onclick="Voice.answerInvite(false)">رفض ❌</button>
   </div>
 </div>
 
-<div id="status"><span class="dot red" id="dot"></span> <span id="statusText">مش متصل</span></div>
+<div id="nameModal" class="modal"><div class="mbox" style="text-align:center">
+<h3 style="margin-top:0">اختار اسمك 👤</h3>
+<input id="nameInput" placeholder="اكتب اسمك">
+<p id="nameErr" style="color:#f87171;font-size:13px;min-height:18px"></p>
+<button onclick="Room.saveName()" style="width:100%">دخول 🎮</button>
+</div></div>
+
+<div id="eyeModal" class="modal" style="display:none"><div class="mbox">
+<h3 style="margin-top:0">👁️ الموجودين <span id="eyeCount"></span></h3>
+<div id="membersList"></div>
+<p id="eyeHint" style="font-size:12px;color:#facc15">الأعضاء الموجودون في الغرفة</p>
+<button id="startSelectedBtn" onclick="Game.startSelected()" style="width:100%">بدء اللعب ▶️</button>
+<button class="gray" onclick="Room.closeEye()" style="width:100%;margin-top:6px">إغلاق</button>
+</div></div>
+
+<div id="status"><span><span class="dot red" id="dot"></span> <span id="statusText">مش متصل</span> <span id="myNameLbl" style="font-size:12px;color:#94a3b8"></span></span> <button id="eyeBtn" onclick="Room.openEye()">👁️ <span id="eyeNum">0</span></button></div>
 
 <div id="box">
   <input id="room" placeholder="كود الغرفة">
+  <select id="roomMode"><option value="duo">غرفة 2</option><option value="group">غرفة جماعية - لحد 8</option></select>
   <div class="row">
-    <button class="blue" onclick="generateCode()">كود آمن 🔒</button>
-    <button onclick="createRoom()">اعمل غرفة X</button>
-    <button class="gray" onclick="joinRoom()">ادخل غرفة O</button>
+    <button class="blue" onclick="Room.generateCode()">كود آمن 🔒</button>
+    <button onclick="Room.create()">اعمل غرفة X</button>
+    <button class="gray" onclick="Room.join()">ادخل غرفة O</button>
   </div>
+  <div style="margin-top:8px"><button class="red" onclick="Room.leave()" style="width:100%">خروج من الغرفة</button></div>
 </div>
+
+<div id="kickedBox">تم طردك من الغرفة ❌<br><span style="font-size:12px;font-weight:normal">اسمك لسه محفوظ <span id="kickedName"></span></span></div>
+<div id="waitingBox">⏳ مستني الهوست يضيفك...</div>
 
 <div id="board"></div>
 <div id="turn">اعمل غرفة أو ادخل غرفة</div>
 <div id="starter"></div>
 <div id="score">انت 0 - 0 صاحبك</div>
-<div style="margin-top:10px"><button onclick="askReset()">العب تاني 🔄</button></div>
+<div style="margin-top:10px"><button onclick="Game.askReset()">العب تاني 🔄</button></div>
 
 <div id="resetBox">
   صاحبك عايز يلعب تاني؟
   <br><br>
-  <button onclick="answerReset(true)">ايوه ✅</button>
-  <button class="red" onclick="answerReset(false)">لا ❌</button>
+  <button onclick="Game.answerReset(true)">ايوه ✅</button>
+  <button class="red" onclick="Game.answerReset(false)">لا ❌</button>
 </div>
 
 <div id="log"></div>
 
-<button id="chatFab" onclick="toggleChat(true)">💬<span id="chatBadge">0</span></button>
+<button id="chatFab" onclick="Chat.toggle(true)">💬<span id="chatBadge">0</span></button>
 
-<div id="chatOverlay" onclick="toggleChat(false)"></div>
+<div id="chatOverlay" onclick="Chat.toggle(false)"></div>
 <div id="chatDrawer">
   <div id="chatHead">
     <span>💬 الشات</span>
-    <button class="red" onclick="toggleChat(false)" style="padding:8px 12px">✕</button>
+    <button class="red" onclick="Chat.toggle(false)" style="padding:8px 12px">✕</button>
   </div>
   <div id="chatMessages"><div class="msg sys">الشات هيشتغل أول ما تتصل</div></div>
   <div id="emojiPanel"></div>
   <div id="chatInputRow">
-    <button id="emojiBtn" onclick="toggleEmoji()">😀</button>
+    <button id="emojiBtn" onclick="Chat.toggleEmoji()">😀</button>
     <input id="chatInput" placeholder="اكتب رسالة..." autocomplete="off" enterkeyhint="send">
-    <button id="sendBtn" class="blue" onclick="sendChat()">➤</button>
+    <button id="sendBtn" class="blue" onclick="Chat.send()">➤</button>
   </div>
 </div>
 
-<audio id="remoteAudio" autoplay playsinline></audio>
+<div id="audios"></div>
 
 <script>
-let peer=null, conn=null;
-let board=["","","","","","","","",""];
-let mySymbol="", myTurn=false, gameOver=false, connected=false, isHost=false, roomCode="";
-let myScore=0, peerScore=0, unread=0, chatOpen=false;
-let round=1;
-
-let localStream=null, currentCall=null, isMuted=false, isPeerMuted=false, inCall=false;
-let waitingForAccept=false, acceptedAsListener=false;
-
-const boardEl=document.getElementById('board');
-const statusText=document.getElementById('statusText');
-const dot=document.getElementById('dot');
-const turnEl=document.getElementById('turn');
-const starterEl=document.getElementById('starter');
-const scoreEl=document.getElementById('score');
-const logEl=document.getElementById('log');
-const resetBox=document.getElementById('resetBox');
-const chatMessages=document.getElementById('chatMessages');
-const chatInput=document.getElementById('chatInput');
-const chatDrawer=document.getElementById('chatDrawer');
-const chatOverlay=document.getElementById('chatOverlay');
-const chatBadge=document.getElementById('chatBadge');
-const emojiPanel=document.getElementById('emojiPanel');
-const callBtn=document.getElementById('callBtn');
-const muteBtn=document.getElementById('muteBtn');
-const mutePeerBtn=document.getElementById('mutePeerBtn');
-const endBtn=document.getElementById('endBtn');
-const voiceLabel=document.getElementById('voiceLabel');
-const voiceInviteBox=document.getElementById('voiceInviteBox');
-const remoteAudio=document.getElementById('remoteAudio');
-
+/* ================= STATE ================= */
+const S = {
+  peer:null, conn:null, conns:{}, members:{}, hostId:"", peerReconnectTried:false,
+  myName:"", myPeerId:"", roomCode:"", roomMode:"duo", isHost:false, approved:false, connected:false, pendingJoin:false,
+  board:["","","","","","","","",""], mySymbol:"", myTurn:false, gameOver:false, round:1, scoreX:0, scoreO:0,
+  playerXId:"", playerOId:"", selectedPlayers:[], muted:new Set(),
+  myScore:0, peerScore:0, unread:0, chatOpen:false,
+  localStream:null, micPromise:null, micGeneration:0, callMap:{}, inCall:false, isMuted:false, isPeerMuted:false, waitingForAccept:false,
+  voiceInvitePending:false, voiceRequestFrom:null, voiceInviterId:"", voiceSessionActive:false, voiceRejoining:false, voiceTimer:null, voiceParticipants:new Set(), voiceAwaiting:new Set(),
+  resetPendingId:null, resetPendingFrom:null, resetResolved:false, resetTimer:null,
+  seq:0, lastSeq:0
+};
+const $ = id => document.getElementById(id);
+const boardEl=$('board'), statusText=$('statusText'), dot=$('dot'), turnEl=$('turn'), starterEl=$('starter'), scoreEl=$('score'), logEl=$('log'), resetBox=$('resetBox'), chatMessages=$('chatMessages'), chatInput=$('chatInput'), chatDrawer=$('chatDrawer'), chatOverlay=$('chatOverlay'), chatBadge=$('chatBadge'), emojiPanel=$('emojiPanel'), callBtn=$('callBtn'), muteBtn=$('muteBtn'), mutePeerBtn=$('mutePeerBtn'), endBtn=$('endBtn'), voiceLabel=$('voiceLabel'), voiceInviteBox=$('voiceInviteBox');
 const EMOJIS=["😂","❤️","😍","🔥","😎","🎉","👏","😅","😡","😭","👍","👎","🙏","💪","⚽","🎮","😜","🤔","😱","🥳","💔","✌️","👀","🤣","😇","😈","🤝","🏆","❌","⭕"];
-emojiPanel.innerHTML = EMOJIS.map(e=>`<span onclick="addEmoji('${e}')">${e}</span>`).join('');
+emojiPanel.innerHTML = EMOJIS.map(e=>`<span onclick="Chat.addEmoji('${e}')">${e}</span>`).join('');
+$('nameInput').value="user"+Math.floor(100+Math.random()*900);
 
-let logs=[];
-function log(t){ logs.unshift('• '+t); logs = logs.slice(0,3); logEl.innerHTML = logs.map(x=>`<div>${x}</div>`).join(''); }
+/* ================= UTILS ================= */
+function log(t){ log._arr=log._arr||[]; log._arr.unshift('• '+String(t)); log._arr=log._arr.slice(0,3); logEl.replaceChildren(...log._arr.map(x=>{const d=document.createElement('div');d.textContent=x;return d;})); }
 function setStatus(c,t){ dot.className='dot '+c; statusText.innerText=t; }
-function updateScore(){ scoreEl.innerText="انت "+myScore+" - "+peerScore+" صاحبك"; }
-function updateBadge(){ if(unread>0){ chatBadge.style.display='flex'; chatBadge.innerText = unread>99 ? '99+' : unread; } else chatBadge.style.display='none'; }
-function addChat(text, who){ let d=document.createElement('div'); d.className='msg '+who; d.innerText=text; chatMessages.appendChild(d); chatMessages.scrollTop=chatMessages.scrollHeight; if(who==='peer' && !chatOpen){ unread++; updateBadge(); } }
-function toggleChat(open){ chatOpen=open; chatDrawer.classList.toggle('open', open); chatOverlay.style.display = open ? 'block' : 'none'; if(open){ unread=0; updateBadge(); emojiPanel.style.display='none'; } }
-function toggleEmoji(){ emojiPanel.style.display = emojiPanel.style.display==='block' ? 'none' : 'block'; }
-function addEmoji(e){ chatInput.value += e; }
-function generateCode(){ let code='xo'+Math.floor(100000+Math.random()*900000); document.getElementById('room').value=code; log("كود جديد: "+code); }
-function drawBoard(){ boardEl.innerHTML=""; board.forEach((v,i)=>{ let d=document.createElement('div'); d.className='cell '+v; d.innerText=v; d.onclick=()=>play(i); boardEl.appendChild(d); }); }
-drawBoard(); updateScore();
-function checkWin(){ const wins=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]]; for(let w of wins){ if(board[w[0]] && board[w[0]]===board[w[1]] && board[w[1]]===board[w[2]]) return {winner:board[w[0]], line:w}; } if(!board.includes("")) return {winner:"تعادل", line:[]}; return null; }
-function showResult(res){ if(res.winner==="تعادل") turnEl.innerText="تعادل 🤝"; else if(res.winner===mySymbol) turnEl.innerText="كسبت! 🎉"; else turnEl.innerText="خسرت 😅"; res.line.forEach(idx=>{ if(boardEl.children[idx]) boardEl.children[idx].classList.add('win'); }); updateScore(); }
-function getStarter(){ return (round % 2 === 1) ? "X" : "O"; }
-function resetLocal(){ board=["","","","","","","","",""]; gameOver=false; let starter = getStarter(); myTurn = (mySymbol === starter); drawBoard(); if(connected){ turnEl.innerText = myTurn ? "دورك - انت "+mySymbol : "دور صاحبك - استنى..."; starterEl.innerText = "الجولة "+round+" - اللي بيبدأ: "+starter; } updateScore(); }
-function play(i){ if(!connected){ alert("لسه مش متصل"); return; } if(!myTurn || gameOver || board[i]!=="") return; board[i]=mySymbol; myTurn=false; drawBoard(); let res=checkWin(); if(res){ gameOver=true; if(res.winner===mySymbol) myScore++; else if(res.winner!=="تعادل") peerScore++; showResult(res); } else turnEl.innerText="استنى دور صاحبك..."; conn.send({type:"state", board:board, gameOver:gameOver, winner:res?res.winner:null, line:res?res.line:[], senderScore:myScore, senderPeerScore:peerScore}); }
-function cleanRoomCode(v){ return v.trim().toLowerCase().replace(/\s+/g,''); }
-
-// ===== المكالمة الصوتية - النسخة المضمونة =====
-// الحل: بنطلب المايك بأبسط طريقة ممكنة زي جوجل، ولو فشلت بنجرب طريقة تانية تلقائياً
-async function getMic(mutedByDefault){
-  if(localStream && localStream.getAudioTracks().length > 0 && localStream.active){
-    if(mutedByDefault) localStream.getAudioTracks().forEach(t=> t.enabled = false);
-    return localStream;
-  }
-  // المحاولة 1: أبسط حاجة - زي جوجل ترانسليت بالظبط - بتشتغل على أي موبايل
-  const tries = [
-    { audio: true, video: false },
-    { audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }, video: false },
-    { audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }, video: false }
-  ];
-  let lastErr = null;
-  for(let c of tries){
-    try{
-      const s = await navigator.mediaDevices.getUserMedia(c);
-      localStream = s;
-      if(mutedByDefault) s.getAudioTracks().forEach(t=> t.enabled = false);
-      return s;
-    }catch(e){ lastErr = e; }
-  }
-  throw lastErr;
+function isValidIdx(v){ return Number.isInteger(v) && v>=0 && v<=8; }
+function isValidText(v){ return typeof v==="string" && v.trim().length>0 && v.trim().length<=1000; }
+function isValidBoard(v){ return Array.isArray(v) && v.length===9 && v.every(x=>x===""||x==="X"||x==="O"); }
+function isValidRound(v){ return Number.isInteger(v) && v>=1 && v<=1000; }
+function isApproved(id){ return S.members[id] && S.members[id].status==="approved"; }
+function normName(v){ return String(v||"").trim().normalize("NFKC").toLocaleLowerCase("ar"); }
+function isSelectedPlayer(id){ return !!id && (id===S.playerXId || id===S.playerOId); }
+function resetOpponentOf(id){ return id===S.playerXId ? S.playerOId : (id===S.playerOId ? S.playerXId : ""); }
+function cleanCode(v){ return String(v||"").trim().toLowerCase().replace(/\s+/g,'').replace(/[^a-z0-9_-]/g,'').slice(0,24); }
+function makeRoomCode(){
+  const alphabet="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  const bytes=new Uint8Array(8);
+  if(window.crypto && crypto.getRandomValues) crypto.getRandomValues(bytes);
+  else for(let i=0;i<bytes.length;i++) bytes[i]=Math.floor(Math.random()*256);
+  return "xo"+Array.from(bytes,b=>alphabet[b%alphabet.length]).join("");
 }
-
-function setupIncomingCall(p){
-  p.on('call', async (call)=>{
-    try{
-      // لو انت قبلت الدعوة، مايكك بيكون جاهز ومكتوم أصلاً من لحظة القبول
-      let stream = null;
-      if(localStream){
-        stream = localStream;
-      } else {
-        try{ stream = await getMic(true); }catch(e){ stream = null; }
-      }
-      if(stream) call.answer(stream);
-      else call.answer();
-      isMuted = true;
-      setupCall(call, true);
-    }catch(e){
-      try{ call.answer(); setupCall(call, true); }catch(e2){}
-    }
-  });
+// لتحسين الاتصال عبر شبكات NAT الصعبة: أضف بيانات TURN حقيقية من مزود موثوق.
+// اترك القيم فارغة إن لم تكن لديك بيانات TURN؛ STUN سيظل يعمل كحل أساسي.
+const TURN_URL="";       // مثال: turn:your-server.example:3478
+const TURN_USERNAME="";
+const TURN_CREDENTIAL="";
+const ICE_SERVERS=[
+  {urls:"stun:stun.l.google.com:19302"},
+  {urls:"stun:stun1.l.google.com:19302"}
+];
+if(TURN_URL && TURN_USERNAME && TURN_CREDENTIAL){
+  ICE_SERVERS.push({urls:TURN_URL,username:TURN_USERNAME,credential:TURN_CREDENTIAL});
 }
+const PEER_OPTIONS={config:{iceServers:ICE_SERVERS}};
+function isLiveMember(id){ return id===S.myPeerId || !!(S.conns[id] && S.conns[id].open); }
+function makeResetId(){ return String(Date.now())+"-"+Math.random().toString(36).slice(2,8); }
 
-function setupCall(call, asListener){
-  if(currentCall && currentCall !== call){ try{currentCall.close();}catch(e){} }
-  currentCall=call; inCall=true; waitingForAccept=false;
-  callBtn.classList.remove('ready'); callBtn.classList.add('inCall');
-  callBtn.innerText='🔴'; callBtn.disabled=false;
-  muteBtn.disabled=false; mutePeerBtn.disabled=false; endBtn.disabled=false; endBtn.style.display='flex';
-  if(asListener){
-    isMuted = true;
-    muteBtn.classList.add('active'); muteBtn.innerText='🔇';
-    voiceLabel.innerText='بتسمع صاحبك - مايكك مكتوم';
-  } else {
-    isMuted = false;
-    if(localStream) localStream.getAudioTracks().forEach(t=> t.enabled = true);
-    muteBtn.classList.remove('active'); muteBtn.innerText='🎤';
-    voiceLabel.innerText='في مكالمة';
-  }
-  log("🎤 المكالمة شغالة");
-  addChat("المكالمة الصوتية بدأت 🎤","sys");
-  call.on('stream', (remoteStream)=>{ remoteAudio.srcObject = remoteStream; remoteAudio.muted = isPeerMuted; remoteAudio.play().catch(()=>{}); });
-  call.on('close', ()=>{ endCallUI(); });
-  call.on('error', ()=>{ endCallUI(); });
-}
-
-// المتصل: افتح المايك في نفس لحظة الدوسة - دي أهم نقطة للموبايل
-callBtn.onclick = async ()=>{
-  if(inCall){ endCall(); return; }
-  if(!connected || !conn){ alert("لازم صاحبك يدخل الأول"); return; }
-  if(waitingForAccept) return;
-  // 1. افتح المايك فوراً وانت لسه دايس - كروم الموبايل بيقبل كده بس
-  try{
-    await getMic(false);
-    if(localStream) localStream.getAudioTracks().forEach(t=> t.enabled = true);
-    isMuted = false;
-  }catch(e){
-    log("مقدرتش افتح المايك");
-    return;
-  }
-  // 2. ابعت الدعوة والمايك جاهز
-  waitingForAccept = true;
-  callBtn.disabled = true;
-  voiceLabel.innerText = 'مستني صاحبك يقبل...';
-  log("بعت دعوة مكالمة...");
-  try{ conn.send({type:"voice-invite"}); }catch(e){ waitingForAccept=false; callBtn.disabled=false; }
+/* ================= NET ================= */
+const Net = {
+  sendTo(pid, obj){ const c=S.conns[pid]; if(!c||!c.open) return false; try{ c.send(obj); return true; }catch(e){ return false; } },
+  broadcast(obj, opts){
+    opts=opts||{};
+    Object.entries(S.conns).forEach(([pid,c])=>{
+      if(pid===S.myPeerId) return;
+      if(opts.exclude===pid) return;
+      if(!opts.includePending && !isApproved(pid)) return;
+      if(!c.open) return;
+      try{ c.send(obj); }catch(e){}
+    });
+  },
+  sendToHost(obj){ if(S.isHost) return false; if(!S.conn||!S.conn.open) return false; try{ S.conn.send(obj); return true; }catch(e){ return false; } }
 };
 
-// المستقبل: جهز مايكك مكتوم في لحظة القبول
-async function answerVoiceInvite(accept){
-  voiceInviteBox.style.display='none';
-  if(!conn || !connected) return;
-  if(accept){
-    acceptedAsListener = true;
-    // جهز المايك مكتوم فوراً وانت دايس قبول - عشان المكالمة تدخل في ثانية
-    try{
-      await getMic(true);
-      isMuted = true;
-    }catch(e){ /* لو المايك فشل، هنسمع بس */ }
-    conn.send({type:"voice-accept"});
-    log("قبلت المكالمة، هتسمع صاحبك...");
-  } else {
-    conn.send({type:"voice-reject"});
-    log("رفضت المكالمة");
+/* ================= ROOM ================= */
+const Room = {
+  // تصفير قائمة الغرفة بالكامل قبل إنشاء/دخول غرفة جديدة، حتى لا تنتقل بيانات الغرفة السابقة.
+  resetRoster(){
+    if(typeof Voice!=='undefined') Voice.closeAll();
+    S.members={};
+    S.conns={};
+    S.selectedPlayers=[];
+    S.muted.clear();
+    S.playerXId=""; S.playerOId=""; S.myPeerId=""; S.hostId=""; S.peerReconnectTried=false;
+    S.connected=false; S.approved=false; S.pendingJoin=false; S.isHost=false;
+    S.callMap={}; S.inCall=false; S.isMuted=false; S.isPeerMuted=false;
+    S.voiceInviterId=""; S.voiceSessionActive=false; S.voiceRequestFrom=null;
+    S.voiceRejoining=false; S.waitingForAccept=false; S.voiceInvitePending=false; S.voiceParticipants.clear(); S.voiceAwaiting.clear();
+    S.unread=0; Chat?.updateBadge?.(); if(chatMessages) chatMessages.replaceChildren(); if(chatInput) chatInput.value=""; starterEl.innerText=""; turnEl.innerText="اعمل غرفة أو ادخل غرفة";
+    S.board=["","","","","","","","",""];
+    S.mySymbol=""; S.myTurn=false; S.gameOver=false; S.round=1;
+    S.scoreX=0; S.scoreO=0; S.myScore=0; S.peerScore=0;
+    S.seq=0; S.lastSeq=0; S.resetPendingId=null; S.resetPendingFrom=null; S.resetResolved=false;
+    const audios=$('audios'); if(audios) audios.replaceChildren();
+    Room.updateEye([]);
+    if(typeof Game!=='undefined') { Game.clearReset(); Game.updateScore(); Game.render(); }
+    Room.render();
+    mutePeerBtn.classList.remove('active'); mutePeerBtn.innerText='🔊';
+  },
+  saveName(){
+    const n=$('nameInput').value.trim();
+    if(!n){ $('nameErr').innerText="اكتب اسم"; return; }
+    if(n.length>20){ $('nameErr').innerText="الاسم بحد أقصى 20 حرف"; return; }
+    S.myName=n; $('myNameLbl').innerText="• "+n;
+    $('nameModal').style.display='none'; $('kickedBox').style.display='none';
+  },
+  generateCode(){ const code=makeRoomCode(); $('room').value=code; log("كود جديد: "+code); },
+  restoreConnectedStatus(){
+    if(S.isHost){
+      if(Object.keys(S.members).length>1) setStatus('green',S.roomMode==='duo'?'متصل ✅':'فيه ناس في الغرفة ✅ '+S.roomCode);
+      else setStatus('yellow','مستني صاحبك يدخل... '+S.roomCode);
+    } else if(S.approved){
+      setStatus('green',(S.playerXId&&S.playerOId)?'متصل ✅':'اتقبلت ✅');
+    } else if(S.pendingJoin){
+      setStatus('yellow','دخلت - مستني الهوست يضيفك');
+    } else {
+      setStatus('yellow','متصل بسيرفر الإشارات');
+    }
+  },
+  destroyPeer(){
+    const p=S.peer;
+    S.peer=null;
+    S.peerReconnectTried=false;
+    if(p){ try{p.destroy();}catch(e){} }
+  },
+  create(){
+    if(S.peer){ alert("انت خلاص في غرفة"); return; }
+    $('kickedBox').style.display='none';
+    if(!S.myName){ alert("اختار اسمك الأول"); $('nameModal').style.display='flex'; return; }
+    const code=cleanCode($('room').value); if(!code){ alert("دوس كود آمن الأول"); return; }
+    Room.resetRoster();
+    S.roomCode=code; S.roomMode=$('roomMode').value; S.isHost=true; S.approved=true; S.mySymbol="X";
+    setStatus('yellow','بتعمل غرفة '+code+'...'); log("عملت غرفة: "+code);
+    const p=new Peer("xo-"+code,PEER_OPTIONS);
+    S.peer=p;
+    let openedOnce=false;
+    Voice.setupIncoming(p);
+    p.on('open', id=>{
+      if(p!==S.peer) return;
+      const isReconnect=openedOnce;
+      openedOnce=true;
+      S.peerReconnectTried=false;
+      if(isReconnect){ Room.restoreConnectedStatus(); log("رجع الاتصال بسيرفر الإشارات"); return; }
+      S.myPeerId=id; S.hostId=id; S.members[id]={name:S.myName,status:"approved"}; S.connected=true; S.approved=true; Room.updateEye(); Room.render(); Voice.enableBtn(); setStatus('yellow','مستني صاحبك يدخل... '+code);
+    });
+    p.on('connection', c=>{
+      if(S.conns[c.peer]){ try{S.conns[c.peer].close();}catch(e){} }
+      S.conns[c.peer]=c;
+      c.on('data', d=>Router.host(d,c.peer));
+      c.on('close', ()=>{
+        // تجاهل حدث إغلاق اتصال قديم لو اتفتح اتصال أحدث لنفس العضو
+        if(S.conns[c.peer]!==c) return;
+        delete S.conns[c.peer];
+        Room.removeMember(c.peer);
+      });
+    });
+    p.on('disconnected', ()=>{
+      if(p!==S.peer || p.destroyed || S.peerReconnectTried) return;
+      S.peerReconnectTried=true;
+      setStatus('yellow','اتقطع بسيرفر الإشارات، جاري المحاولة...');
+      log('فقدت الاتصال بسيرفر الإشارات، جاري إعادة المحاولة...');
+      try{ p.reconnect(); }catch(e){}
+    });
+    p.on('error', err=>{
+      if(p!==S.peer) return;
+      if(err.type==='unavailable-id'){ setStatus('red','الكود متاخد، ولّد كود جديد'); Room.failPeerSetup(); }
+      else if(openedOnce && (S.connected || Object.keys(S.conns).length>0) && (err.type==='network' || err.type==='disconnected' || err.type==='server-error' || err.type==='socket-error' || err.type==='socket-closed')){
+        setStatus('yellow','سيرفر الإشارات غير متاح، الجلسة الحالية مستمرة');
+        log('مشكلة بسيرفر الإشارات: '+err.type);
+      }
+      else { setStatus('red','خطأ: '+err.type); log('مشكلة اتصال: '+err.type); Room.failPeerSetup(); }
+    });
+  },
+  join(){
+    if(S.peer){ alert("انت خلاص في غرفة"); return; }
+    $('kickedBox').style.display='none';
+    if(!S.myName){ alert("اختار اسمك الأول"); $('nameModal').style.display='flex'; return; }
+    const code=cleanCode($('room').value); if(!code){ alert("اكتب الكود اللي صاحبك بعتهولك"); return; }
+    Room.resetRoster();
+    S.isHost=false; S.mySymbol="O"; S.pendingJoin=true; S.roomCode=code; S.hostId="xo-"+code;
+    setStatus('yellow','بتحاول تدخل '+code+'...'); log("بتحاول تدخل: "+code);
+    const p=new Peer(PEER_OPTIONS);
+    S.peer=p;
+    let openedOnce=false;
+    Voice.setupIncoming(p);
+    p.on('open', id=>{
+      if(p!==S.peer) return;
+      const isReconnect=openedOnce;
+      openedOnce=true;
+      S.peerReconnectTried=false;
+      if(isReconnect){ Room.restoreConnectedStatus(); log("رجع الاتصال بسيرفر الإشارات"); return; }
+      S.myPeerId=id;
+      S.conn=p.connect("xo-"+code,{reliable:true}); S.conns["xo-"+code]=S.conn;
+      S.conn.on('open', ()=>{ setStatus('yellow','لقيت الغرفة، مستني تأكيد...'); S.conn.send({type:"room:join",name:S.myName}); });
+      S.conn.on('data', d=>Router.client(d));
+      S.conn.on('close', ()=>Room.onDisconnect());
+    });
+    p.on('disconnected', ()=>{
+      if(p!==S.peer || p.destroyed || S.peerReconnectTried) return;
+      S.peerReconnectTried=true;
+      setStatus('yellow','اتقطع بسيرفر الإشارات، جاري المحاولة...');
+      log('فقدت الاتصال بسيرفر الإشارات، جاري إعادة المحاولة...');
+      try{ p.reconnect(); }catch(e){}
+    });
+    p.on('error', err=>{
+      if(p!==S.peer) return;
+      if(err.type==='peer-unavailable'){ setStatus('red','مفيش غرفة بالكود ده'); Room.failPeerSetup(); }
+      else if(openedOnce && S.conn && S.conn.open && (err.type==='network' || err.type==='disconnected' || err.type==='server-error' || err.type==='socket-error' || err.type==='socket-closed')){
+        setStatus('yellow','سيرفر الإشارات غير متاح، الجلسة الحالية مستمرة');
+        log('مشكلة بسيرفر الإشارات: '+err.type);
+      }
+      else { setStatus('red','خطأ: '+err.type); log('مشكلة اتصال: '+err.type); Room.failPeerSetup(); }
+    });
+  },
+  failPeerSetup(){
+    if(!S.peer) return;
+    if(S.isHost && S.peer) Net.broadcast({type:"room:host-closed"},{includePending:true});
+    Voice.closeAll();
+    Room.destroyPeer();
+    S.conn=null; S.conns={}; S.members={}; S.hostId=""; S.playerXId=""; S.playerOId=""; S.mySymbol=""; S.roomCode=""; S.connected=false; S.approved=false; S.pendingJoin=false; S.isHost=false;
+    Room.updateEye([]); Room.render(); Voice.disableBtn();
+  },
+  onDisconnect(){
+    if(!S.connected && !S.pendingJoin) return;
+    S.connected=false; S.myTurn=false; S.playerXId=""; S.playerOId=""; S.mySymbol=""; S.selectedPlayers=[]; S.board=["","","","","","","","",""]; S.gameOver=true; S.scoreX=0; S.scoreO=0; S.myScore=0; S.peerScore=0; starterEl.innerText=""; Game.render(); Game.updateScore(); Game.clearReset(); Voice.clearTimer(); resetBox.style.display='none';
+    if(!S.isHost){ S.members={}; S.hostId=""; Room.updateEye([]); }
+    setStatus('red','الاتصال اتقطع'); Chat.add("الاتصال اتقطع","sys"); log("الاتصال اتقطع"); turnEl.innerText="الاتصال اتقطع - حاول الدخول مرة أخرى";
+    if(S.inCall || S.localStream || Object.keys(S.callMap).length) Voice.endUI(); else Voice.disableBtn();
+    if(!S.isHost && S.peer){ Room.destroyPeer(); S.conn=null; S.conns={}; S.approved=false; S.pendingJoin=false; }
+  },
+  leave(){
+    if(S.inCall || S.localStream || Object.keys(S.callMap).length) Voice.end(); else Voice.endUI();
+    Voice.closeAll();
+    Voice.clearTimer();
+    if(S.isHost) Net.broadcast({type:"room:host-closed"},{includePending:true});
+    Room.destroyPeer();
+    S.conn=null; S.conns={}; S.members={}; S.hostId=""; S.roomCode=""; S.selectedPlayers=[]; S.playerXId=""; S.playerOId=""; S.connected=false; S.approved=false; S.pendingJoin=false; S.isHost=false; S.mySymbol=""; S.myTurn=false; S.gameOver=false; S.muted.clear(); S.board=["","","","","","","","",""]; S.round=1; S.scoreX=0; S.scoreO=0; S.myScore=0; S.peerScore=0; S.seq=0; S.lastSeq=0; Game.clearReset(); Game.updateScore(); Voice.disableBtn(); resetBox.style.display="none";
+    $('waitingBox').style.display='none'; $('eyeModal').style.display='none';
+    $('kickedBox').style.display='none'; chatMessages.replaceChildren(); chatInput.value=''; S.unread=0; Chat.updateBadge(); starterEl.innerText=''; Room.updateEye([]);
+    setStatus('red','خرجت من الغرفة'); turnEl.innerText="اعمل غرفة أو ادخل غرفة"; S.board=["","","","","","","","",""]; Game.render();
+  },
+  updateEye(list){ const n=list?list.length:Object.keys(S.members).length; $('eyeNum').innerText=n; $('eyeCount').innerText="("+n+")"; },
+  broadcastMembers(){
+    const list=Object.entries(S.members).map(([id,m])=>({id,name:m.name,status:m.status}));
+    Net.broadcast({type:"room:members",list,hostId:S.hostId||(S.isHost?S.myPeerId:""),playerXId:S.playerXId,playerOId:S.playerOId});
+    Room.updateEye(list); Room.render();
+  },
+  openEye(){
+    if(!S.connected && !S.isHost){ alert("اتصل بغرفة الأول عشان تشوف الأعضاء"); return; }
+    $('eyeModal').style.display='flex'; Room.render();
+  },
+  closeEye(){ $('eyeModal').style.display='none'; },
+  render(){
+    const el=$('membersList'); if(!el) return; el.innerHTML="";
+    const hostCanManage=S.isHost;
+    const canSelect=hostCanManage && S.roomMode==="group";
+    $('eyeHint').innerText=canSelect?"اختار لاعبين للبدء، وتقدر تكتم أي عضو عندك":"الأعضاء الموجودون في الغرفة — الكتم بيأثر على صوت العضو عندك فقط";
+    $('startSelectedBtn').style.display=canSelect?'block':'none';
+    const entries=Object.entries(S.members);
+    const hostId=S.hostId || (S.isHost?S.myPeerId:"");
+    if(!entries.length){ el.innerText="مفيش أعضاء ظاهرين حاليًا"; return; }
+    entries.forEach(([id,m])=>{
+      const div=document.createElement('div'); div.className='mrow';
+      const left=document.createElement('span');
+      const isMe=id===S.myPeerId;
+      const role=isMe?' (أنت)':(id===hostId?' (الهوست)':'');
+      const callState=S.callMap[id]?' • في المكالمة':(id===S.myPeerId && S.inCall?' • في المكالمة':'');
+      left.innerText=(m.name||"user")+role+" • "+(m.status==="pending"?"مستني موافقة":"عضو")+callState;
+      div.appendChild(left);
+      const right=document.createElement('div'); right.style.display='flex'; right.style.gap='4px'; right.style.alignItems='center';
+      if(hostCanManage && m.status==="pending"){
+        const b=document.createElement('button'); b.innerText="إضافة ✅"; b.onclick=()=>Room.approve(id); right.appendChild(b);
+      }
+      if(canSelect){
+        const chk=document.createElement('input'); chk.type='checkbox'; chk.checked=S.selectedPlayers.includes(id); chk.disabled=m.status!=='approved';
+        chk.onchange=()=>{ if(chk.checked){ if(S.selectedPlayers.length>=2){ alert("اختار 2 بس"); chk.checked=false; return; } S.selectedPlayers.push(id); } else S.selectedPlayers=S.selectedPlayers.filter(x=>x!==id); };
+        right.appendChild(chk);
+      }
+      if(!isMe && m.status==="approved"){
+        const mb=document.createElement('button'); mb.className='gray'; mb.innerText=S.muted.has(id)?"إلغاء الكتم":"كتم 🔇"; mb.onclick=()=>Room.toggleMute(id); right.appendChild(mb);
+      }
+      if(hostCanManage && id!==S.myPeerId){ const k=document.createElement('button'); k.className='red'; k.innerText="طرد"; k.onclick=()=>Room.kick(id); right.appendChild(k); }
+      div.appendChild(right); el.appendChild(div);
+    });
+  },
+  approve(id){
+    if(!S.members[id] || S.members[id].status!=="pending" || !S.conns[id] || !S.conns[id].open) return;
+    S.members[id].status="approved";
+    Net.sendTo(id,{type:"room:approved",mode:S.roomMode});
+    if(S.playerXId && S.playerOId){
+      const result=S.gameOver?Game.checkWin():null;
+      Net.sendTo(id,{type:"game:start",playerXId:S.playerXId,playerOId:S.playerOId,board:S.board,round:S.round,scoreX:S.scoreX,scoreO:S.scoreO,seq:S.seq,gameOver:S.gameOver,winner:result?.winner||null,line:result?.line||[]});
+    }
+    Room.broadcastMembers();
+    Net.broadcast({type:"chat:message",text:S.members[id].name+" دخل",from:"النظام",sys:true});
+    Chat.add(S.members[id].name+" دخل","sys"); log(S.members[id].name+" دخل");
+  },
+  kick(id){
+    if(id===S.myPeerId || !S.members[id]) return;
+    const target=S.conns[id];
+    if(target){ try{ target.send({type:"room:kicked"}); }catch(e){} }
+    setTimeout(()=>{
+      if(target){ try{target.close();}catch(e){} }
+      if(S.conns[id]===target) delete S.conns[id];
+      Room.removeMember(id);
+    },250);
+  },
+  toggleMute(id){
+    if(!id || id===S.myPeerId || !S.members[id]) return;
+    if(S.muted.has(id)) S.muted.delete(id); else S.muted.add(id);
+    const el=$('audio-'+id); if(el) el.muted=S.muted.has(id);
+    const others=Object.keys(S.members).filter(x=>x!==S.myPeerId && S.members[x]?.status==="approved");
+    S.isPeerMuted=others.length>0 && others.every(x=>S.muted.has(x));
+    mutePeerBtn.classList.toggle('active',S.isPeerMuted); mutePeerBtn.innerText=S.isPeerMuted?'🔇':'🔊';
+    Room.render(); log(S.muted.has(id)?"كتمت "+(S.members[id]?.name||""):"فتحت صوت "+(S.members[id]?.name||""));
+  },
+  removeMember(id){
+    if(!S.members[id]) return;
+    const nm=S.members[id].name||"العضو";
+    const wasActive=(id===S.playerXId || id===S.playerOId);
+    if(S.voiceSessionActive && S.voiceInviterId===id){
+      Net.broadcast({type:"voice:end",from:id},{exclude:id});
+      Voice.endUI(true);
+    } else if(S.voiceParticipants.has(id)){
+      S.voiceParticipants.delete(id); S.voiceAwaiting.delete(id); Net.broadcast({type:"voice:peer-left",from:id},{exclude:id});
+    } else {
+      const wasAwaiting=S.voiceAwaiting.delete(id);
+      if(wasAwaiting && S.voiceInviterId && S.voiceInviterId!==S.myPeerId && S.conns[S.voiceInviterId]?.open) Net.sendTo(S.voiceInviterId,{type:"voice:reject",from:id});
+      else if(wasAwaiting && S.voiceInviterId===S.myPeerId) Voice.handle("voice:reject",{from:id});
+    }
+    delete S.members[id];
+    S.selectedPlayers=S.selectedPlayers.filter(x=>x!==id);
+    S.muted.delete(id);
+    const audio=$('audio-'+id); if(audio) audio.remove();
+    if(S.callMap[id]){ try{S.callMap[id].close();}catch(e){} delete S.callMap[id]; }
+    if(wasActive){
+      Game.clearReset(); resetBox.style.display='none';
+      S.board=["","","","","","","","",""]; Game.render();
+      if(S.roomMode==="duo"){
+        S.playerXId=S.myPeerId; S.playerOId=""; S.mySymbol="X"; S.gameOver=false; S.myTurn=true; S.scoreX=0; S.scoreO=0; S.myScore=0; S.peerScore=0; starterEl.innerText=""; Game.updateScore();
+        S.connected=false; setStatus('yellow','صاحبك خرج - الغرفة لسه مفتوحة');
+        turnEl.innerText="صاحبك خرج - مستني لاعب جديد"; Voice.disableBtn();
+      } else {
+        S.playerXId=""; S.playerOId=""; S.mySymbol=""; S.gameOver=true; S.myTurn=false; S.scoreX=0; S.scoreO=0; S.myScore=0; S.peerScore=0; starterEl.innerText=""; Game.updateScore();
+        Net.broadcast({type:"game:paused",reason:nm+" خرج من المباراة"});
+        turnEl.innerText="توقفت المباراة - اختار لاعبين من جديد";
+      }
+    }
+    Room.broadcastMembers();
+    log(nm+" خرج من الغرفة");
+  },
+  reject(pid,type){
+    const rejected=S.conns[pid];
+    if(rejected){ try{ rejected.send({type}); }catch(e){} }
+    setTimeout(()=>{
+      if(rejected){ try{rejected.close();}catch(e){} }
+      if(S.conns[pid] && S.conns[pid]!==rejected) return;
+      if(S.conns[pid]===rejected) delete S.conns[pid];
+      if(S.members[pid]) delete S.members[pid];
+      Room.broadcastMembers();
+    },350);
+  },
+  resetAfterReject(msg){
+    alert(msg); $('kickedBox').style.display='none'; $('waitingBox').style.display='none';
+    Voice.closeAll();
+    Room.destroyPeer();
+    S.conn=null; S.conns={}; S.members={}; S.hostId=""; S.roomCode=""; S.connected=false; S.approved=false; S.pendingJoin=false; S.playerXId=""; S.playerOId=""; S.mySymbol=""; S.selectedPlayers=[]; S.scoreX=0; S.scoreO=0; S.myScore=0; S.peerScore=0; S.board=["","","","","","","","",""]; S.gameOver=true; S.seq=0; S.lastSeq=0; starterEl.innerText=""; chatMessages.replaceChildren(); chatInput.value=""; S.unread=0; Chat.updateBadge(); Game.clearReset(); Game.updateScore();
+    Room.updateEye([]); $('kickedBox').style.display='none';
+    setStatus('red','مش متصل'); turnEl.innerText="اعمل غرفة أو ادخل غرفة"; Game.render();
   }
-}
+};
 
-function handleVoiceSignal(type){
-  if(type==="voice-invite"){
-    if(inCall){ try{conn.send({type:"voice-reject"});}catch(e){} return; }
-    voiceInviteBox.style.display='block';
-    return;
-  }
-  if(type==="voice-accept"){
-    waitingForAccept=false;
-    // المايك جاهز أصلاً من لحظة الدوسة، ابعت المكالمة على طول
-    if(!localStream){
-      getMic(false).then(s=>{
-        s.getAudioTracks().forEach(t=> t.enabled = true);
-        const call = peer.call(conn.peer, s);
-        setupCall(call, false);
-      }).catch(()=>{ callBtn.disabled=false; callBtn.classList.add('ready'); voiceLabel.innerText='جاهز للمكالمة'; });
+/* ================= GAME ================= */
+const Game = {
+  cells:[],
+  build(){
+    boardEl.innerHTML="";
+    Game.cells=[];
+    S.board.forEach((v,i)=>{
+      const d=document.createElement('div'); d.className='cell'; d.onclick=()=>Game.play(i); boardEl.appendChild(d); Game.cells.push(d);
+    });
+    Game.render();
+  },
+  render(changedIdx){
+    Game.cells.forEach((el,i)=>{
+      const v=S.board[i]??"";
+      if(el.dataset.v!==v){
+        el.dataset.v=v;
+        el.innerText=v;
+        el.className='cell '+(v||'');
+        if(isValidIdx(changedIdx) && changedIdx===i && v){
+          el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop');
+        }
+      }
+    });
+    if(!S.gameOver) Game.cells.forEach(c=>c.classList.remove('win'));
+  },
+  markWin(line){ (line||[]).forEach(idx=>{ if(Game.cells[idx]) Game.cells[idx].classList.add('win'); }); },
+  updateScore(){
+    if(S.mySymbol==="X"){ S.myScore=S.scoreX; S.peerScore=S.scoreO; scoreEl.innerText="انت "+S.myScore+" - "+S.peerScore+" صاحبك"; }
+    else if(S.mySymbol==="O"){ S.myScore=S.scoreO; S.peerScore=S.scoreX; scoreEl.innerText="انت "+S.myScore+" - "+S.peerScore+" صاحبك"; }
+    else if(S.playerXId && S.playerOId){ scoreEl.innerText="X: "+S.scoreX+" - O: "+S.scoreO; }
+    else scoreEl.innerText="انت "+S.myScore+" - "+S.peerScore+" صاحبك";
+  },
+  checkWin(){
+    const wins=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+    for(let w of wins){ if(S.board[w[0]] && S.board[w[0]]===S.board[w[1]] && S.board[w[1]]===S.board[w[2]]) return {winner:S.board[w[0]],line:w}; }
+    if(!S.board.includes("")) return {winner:"تعادل",line:[]};
+    return null;
+  },
+  showResult(res){
+    if(res.winner==="تعادل") turnEl.innerText="تعادل 🤝";
+    else if(res.winner===S.mySymbol) turnEl.innerText="كسبت! 🎉";
+    else if(!S.mySymbol && res.winner!=="تعادل") turnEl.innerText="فاز "+(S.members[res.winner==="X"?S.playerXId:S.playerOId]?.name||res.winner)+" 🎉";
+    else turnEl.innerText="خسرت 😅";
+    Game.markWin(res.line); Game.updateScore();
+  },
+  getStarter(){ return (S.round%2===1)?"X":"O"; },
+  resetLocal(){
+    S.board=["","","","","","","","",""]; S.gameOver=false;
+    const starter=Game.getStarter(); S.myTurn=(S.mySymbol===starter);
+    Game.render();
+    if(S.connected){ turnEl.innerText=S.myTurn?"دورك - انت "+S.mySymbol:(!S.mySymbol?"بتتفرج 👀":"دور صاحبك - استنى..."); starterEl.innerText="الجولة "+S.round+" - اللي بيبدأ: "+starter; }
+    Game.updateScore();
+  },
+  clearReset(){ if(S.resetTimer){ clearTimeout(S.resetTimer); S.resetTimer=null; } S.resetPendingId=null; S.resetPendingFrom=null; S.resetResolved=false; },
+  startResetTimer(requestId){
+    if(S.resetTimer) clearTimeout(S.resetTimer);
+    S.resetTimer=setTimeout(()=>{
+      if(!S.isHost || S.resetPendingId!==requestId || S.resetResolved) return;
+      S.resetPendingId=null; S.resetPendingFrom=null; S.resetResolved=false; S.resetTimer=null;
+      Net.broadcast({type:"game:reset-timeout",requestId});
+      resetBox.style.display="none"; log("انتهت مهلة طلب إعادة المباراة");
+    },30000);
+  },
+  applyRoundReset(nextRound, requestId){
+    if(!isValidRound(nextRound) || nextRound<=S.round) return false;
+    S.round=nextRound; Game.clearReset(); resetBox.style.display="none"; Game.resetLocal(); return true;
+  },
+  finishReset(requestId){
+    if(!S.isHost || !S.resetPendingId || requestId!==S.resetPendingId || S.resetResolved) return false;
+    S.resetResolved=true; if(S.resetTimer){ clearTimeout(S.resetTimer); S.resetTimer=null; }
+    const nextRound=S.round+1;
+    Game.applyRoundReset(nextRound, requestId);
+    Net.broadcast({type:"game:round-reset",round:nextRound,requestId});
+    log("بدأت جولة جديدة"); return true;
+  },
+  startSelected(){
+    if(S.roomMode==="duo"){ Room.closeEye(); return; }
+    if(S.selectedPlayers.length!==2){ alert("اختار 2 بالظبط"); return; }
+    if(S.selectedPlayers.some(id=>!S.members[id] || S.members[id].status!=="approved" || !isLiveMember(id))){ alert("فيه لاعب مختار مش متصل حاليًا. حدّث القائمة واختار عضوين متصلين"); Room.broadcastMembers(); return; }
+    S.playerXId=S.selectedPlayers[0]; S.playerOId=S.selectedPlayers[1];
+    Game.clearReset();
+    S.mySymbol=(S.myPeerId===S.playerXId)?"X":(S.myPeerId===S.playerOId)?"O":"";
+    S.board=["","","","","","","","",""]; S.gameOver=false; S.round=1; S.scoreX=0; S.scoreO=0; S.myScore=0; S.peerScore=0; S.seq=0; S.lastSeq=0; Game.updateScore();
+    S.myTurn=(S.mySymbol==="X");
+    Game.render();
+    turnEl.innerText=S.mySymbol?(S.myTurn?"دورك - انت "+S.mySymbol:"دور صاحبك - استنى..."):"بتتفرج 👀 - "+(S.members[S.playerXId]?.name||"")+" ضد "+(S.members[S.playerOId]?.name||"");
+    starterEl.innerText="اللي بيلعب: "+(S.members[S.playerXId]?.name||"")+" (X) ضد "+(S.members[S.playerOId]?.name||"")+" (O)";
+    Net.broadcast({type:"game:start",playerXId:S.playerXId,playerOId:S.playerOId,board:S.board,round:S.round,scoreX:S.scoreX,scoreO:S.scoreO,seq:0,gameOver:false,winner:null,line:[]});
+    Room.broadcastMembers(); Room.closeEye(); log("بدأ اللعب");
+  },
+  autoStartDuo(guestId){
+    S.playerXId=S.myPeerId; S.playerOId=guestId; S.mySymbol="X"; S.scoreX=0; S.scoreO=0; S.myScore=0; S.peerScore=0; Game.updateScore(); S.board=["","","","","","","","",""]; S.gameOver=false; S.round=1; S.myTurn=true; S.seq=0; S.lastSeq=0;
+    Game.render(); turnEl.innerText="دورك - انت X"; starterEl.innerText="اللي بيلعب: "+S.myName+" (X) ضد "+(S.members[guestId]?.name||"")+" (O)";
+    Net.sendTo(guestId,{type:"game:start",playerXId:S.playerXId,playerOId:S.playerOId,board:S.board,round:S.round,scoreX:S.scoreX,scoreO:S.scoreO,seq:0,gameOver:false,winner:null,line:[]});
+    Room.broadcastMembers(); log("بدأ اللعب");
+  },
+  doMove(pid, idx){
+    if(!isValidIdx(idx)) return;
+    if(!S.playerXId || !S.playerOId) return;
+    if(pid!==S.playerXId && pid!==S.playerOId) return;
+    const sym=(pid===S.playerXId)?"X":"O";
+    const starter=Game.getStarter();
+    const expected=S.board.filter(x=>x).length%2===0?starter:(starter==="X"?"O":"X");
+    if(sym!==expected) return;
+    if(S.gameOver || S.board[idx]!=="") return;
+    S.board[idx]=sym; S.seq++;
+    Game.render(idx);
+    const res=Game.checkWin();
+    if(res){
+      S.gameOver=true;
+      if(res.winner==="X") S.scoreX++;
+      else if(res.winner==="O") S.scoreO++;
+      Game.showResult(res);
+      Net.broadcast({type:"game:state",board:S.board,gameOver:true,winner:res.winner,line:res.line,from:pid,round:S.round,scoreX:S.scoreX,scoreO:S.scoreO,seq:S.seq});
       return;
     }
-    localStream.getAudioTracks().forEach(t=> t.enabled = true);
-    isMuted=false;
-    try{
-      const call = peer.call(conn.peer, localStream);
-      setupCall(call, false);
-    }catch(e){ callBtn.disabled=false; callBtn.classList.add('ready'); }
-    return;
+    const nextSym=sym==="X"?"O":"X";
+    const nextName=nextSym==="X"?(S.members[S.playerXId]?.name||"X"):(S.members[S.playerOId]?.name||"O");
+    if(S.mySymbol && S.mySymbol!==sym) turnEl.innerText="دورك - انت "+S.mySymbol;
+    else if(S.mySymbol) turnEl.innerText="دور صاحبك - استنى...";
+    else turnEl.innerText="دور "+nextName;
+    Net.broadcast({type:"game:state",board:S.board,gameOver:false,winner:null,line:[],round:S.round,scoreX:S.scoreX,scoreO:S.scoreO,seq:S.seq});
+  },
+  play(i){
+    if(S.gameOver) return;
+    if(!S.connected){ turnEl.innerText="الاتصال غير متاح - حاول الدخول مرة أخرى"; log("لا يمكن اللعب أثناء انقطاع الاتصال"); return; }
+    if(!S.playerXId || !S.playerOId) return;
+    if(S.myPeerId!==S.playerXId && S.myPeerId!==S.playerOId){ turnEl.innerText="أنت متفرج فقط 👀"; return; }
+    const mySym=S.myPeerId===S.playerXId?"X":"O";
+    const count=S.board.filter(x=>x).length; const starter=Game.getStarter(); const turnSym=count%2===0?starter:(starter==="X"?"O":"X");
+    if(mySym!==turnSym){ turnEl.innerText="مش دورك - استنى دورك"; return; }
+    if(S.board[i]!=="") return;
+    if(!isValidIdx(i)) return;
+    if(S.isHost) Game.doMove(S.myPeerId,i);
+    else if(!Net.sendToHost({type:"game:move",idx:i,round:S.round})){ S.connected=false; turnEl.innerText="الاتصال بالهوست انقطع"; log("تعذر إرسال الحركة - تحقق من الاتصال"); }
+  },
+  askReset(){
+    if(!S.connected){ alert("لازم تتصل الأول"); return; }
+    if(!S.playerXId || !S.playerOId){ alert("مفيش مباراة نشطة لإعادتها"); return; }
+    if(!isSelectedPlayer(S.myPeerId)){ alert("المتفرجين مش من حقهم يطلبوا إعادة المباراة"); return; }
+    if(S.resetPendingId){ alert("فيه طلب إعادة مباراة بالفعل"); return; }
+    const opponent=resetOpponentOf(S.myPeerId);
+    if(!opponent){ alert("لا يوجد لاعب آخر للموافقة"); return; }
+    const requestId=makeResetId(); S.resetPendingId=requestId; S.resetPendingFrom=S.myPeerId; S.resetResolved=false;
+    let sent=false;
+    if(S.isHost){
+      Game.startResetTimer(requestId);
+      if(opponent!==S.myPeerId) sent=Net.sendTo(opponent,{type:"game:reset-request",requestId,from:S.myPeerId,fromName:S.myName});
+    } else sent=Net.sendToHost({type:"game:reset-request",requestId,from:S.myPeerId,fromName:S.myName});
+    if(!sent){ Game.clearReset(); alert("تعذر إرسال طلب إعادة المباراة. تأكد إن اللاعب الآخر متصل"); return; }
+    turnEl.innerText="بعت طلب، مستني الموافقة..."; log("بعت طلب لعب تاني");
+  },
+  answerReset(accept){
+    resetBox.style.display='none';
+    if(!S.resetPendingId) return;
+    const requestId=S.resetPendingId;
+    if(!isSelectedPlayer(S.myPeerId) || resetOpponentOf(S.resetPendingFrom)!==S.myPeerId){ alert("الموافقة متاحة للاعب المنافس فقط"); resetBox.style.display='block'; return; }
+    if(accept){
+      if(S.isHost){
+        if(S.resetPendingFrom===S.myPeerId){ alert("لا يمكن قبول طلبك بنفسك"); return; }
+        Game.finishReset(requestId);
+      } else if(S.conn){
+        if(!Net.sendToHost({type:"game:reset-ok",requestId})){ alert("الاتصال بالهوست غير متاح"); resetBox.style.display='block'; return; }
+        turnEl.innerText="وافقت، مستني بدء الجولة...";
+      }
+      log("وافقت على إعادة المباراة");
+    } else {
+      if(S.isHost){
+        S.resetResolved=true; Game.clearReset();
+        Net.broadcast({type:"game:reset-no",requestId});
+      } else if(S.conn){
+        if(!Net.sendToHost({type:"game:reset-no",requestId})){
+          alert("تعذر إرسال الرفض بسبب انقطاع الاتصال"); resetBox.style.display='block'; return;
+        }
+        Game.clearReset();
+      }
+      log("رفضت إعادة المباراة");
+    }
   }
-  if(type==="voice-reject"){
-    waitingForAccept=false;
-    // اقفل المايك اللي فتحناه على الفاضي
-    if(localStream && !inCall){ localStream.getTracks().forEach(t=>t.stop()); localStream=null; }
-    callBtn.disabled=false; callBtn.classList.add('ready');
-    voiceLabel.innerText='صاحبك رفض المكالمة';
-    log("صاحبك رفض المكالمة ❌");
-    setTimeout(()=>{ if(!inCall) voiceLabel.innerText='جاهز للمكالمة'; }, 2000);
-    return;
-  }
-  if(type==="voice-end"){ endCallUI(); return; }
-}
+};
+Game.build(); Game.updateScore();
 
-muteBtn.onclick=()=>{
-  if(!localStream){
-    getMic(false).then(s=>{ s.getAudioTracks().forEach(t=> t.enabled = true); isMuted=false; muteBtn.classList.remove('active'); muteBtn.innerText='🎤'; voiceLabel.innerText='في مكالمة - مايكك مفتوح'; }).catch(()=>{});
+/* ================= CHAT ================= */
+const Chat = {
+  add(text, who){
+    if(!isValidText(text) && who!=="sys") return;
+    const d=document.createElement('div'); d.className='msg '+who; d.innerText=text; chatMessages.appendChild(d);
+    while(chatMessages.children.length>100) chatMessages.removeChild(chatMessages.firstChild);
+    requestAnimationFrame(()=>{ chatMessages.scrollTop=chatMessages.scrollHeight; });
+    if(who==='peer' && !S.chatOpen){ S.unread++; Chat.updateBadge(); }
+  },
+  updateBadge(){ if(S.unread>0){ chatBadge.style.display='flex'; chatBadge.innerText=S.unread>99?'99+':S.unread; } else chatBadge.style.display='none'; },
+  toggle(open){ S.chatOpen=open; chatDrawer.classList.toggle('open',open); chatOverlay.style.display=open?'block':'none'; if(open){ S.unread=0; Chat.updateBadge(); emojiPanel.style.display='none'; } },
+  toggleEmoji(){ emojiPanel.style.display=emojiPanel.style.display==='block'?'none':'block'; },
+  addEmoji(e){ chatInput.value+=e; },
+  send(){
+    const text=chatInput.value.trim(); if(!isValidText(text)) return;
+    if(!S.connected){ alert("لازم تتصل الأول"); return; }
+    if(!S.isHost && !S.approved){ alert("مستني الهوست يضيفك"); return; }
+    Chat.add(text,"me");
+    if(S.isHost) Net.broadcast({type:"chat:message",text:text,from:S.myName,fromId:S.myPeerId});
+    else Net.sendToHost({type:"chat:message",text:text,fromId:S.myPeerId});
+    chatInput.value=""; emojiPanel.style.display='none';
+  }
+};
+chatInput.addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault(); Chat.send(); } });
+
+/* ================= VOICE ================= */
+const Voice = {
+  invalidateMic(stopCurrent=true){
+    S.micGeneration++;
+    S.micPromise=null;
+    if(stopCurrent && S.localStream){
+      S.localStream.getTracks().forEach(t=>{ try{t.stop();}catch(e){} });
+      S.localStream=null;
+    }
+  },
+  async getMic(muted=S.isMuted, generation=S.micGeneration){
+    if(generation!==S.micGeneration) throw new Error('طلب ميكروفون قديم');
+    if(S.localStream && S.localStream.getAudioTracks().length>0 && S.localStream.active){
+      S.localStream.getAudioTracks().forEach(t=>t.enabled=!muted);
+      return S.localStream;
+    }
+    if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('الميكروفون غير مدعوم في هذا المتصفح');
+    let pending=S.micPromise;
+    if(!pending){
+      pending=navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false})
+        .then(stream=>{
+          if(generation!==S.micGeneration || !S.peer){
+            stream.getTracks().forEach(t=>{try{t.stop();}catch(e){}});
+            throw new Error('انتهت جلسة طلب الميكروفون');
+          }
+          S.localStream=stream;
+          return stream;
+        });
+      S.micPromise=pending;
+    }
+    try{
+      const stream=await pending;
+      if(generation!==S.micGeneration || !S.peer){
+        if(stream && stream!==S.localStream) stream.getTracks().forEach(t=>{try{t.stop();}catch(e){}});
+        throw new Error('انتهت جلسة طلب الميكروفون');
+      }
+      stream.getAudioTracks().forEach(t=>t.enabled=!muted);
+      return stream;
+    }finally{ if(S.micPromise===pending) S.micPromise=null; }
+  },
+  setupIncoming(p){
+    const canAnswerCall=peerId=>!!peerId && S.voiceSessionActive && (S.isHost ? isApproved(peerId) : (S.approved && (isApproved(peerId) || (!!S.hostId && peerId===S.hostId))));
+    p.on('call', async call=>{
+      if(!canAnswerCall(call.peer)){ try{call.close();}catch(e){} return; }
+      const isRejoining=S.voiceRejoining;
+      const generation=S.micGeneration;
+      try{
+        let stream=null;
+        const alreadyInCall=S.inCall || Object.keys(S.callMap).length>0;
+        const preserveMute=alreadyInCall || isRejoining;
+        if(!preserveMute) S.isMuted=true;
+        try{ stream=await Voice.getMic(S.isMuted,generation); }
+        catch(e){ log('اسمح باستخدام الميكروفون لتتمكن من التحدث'); }
+        if(generation!==S.micGeneration || !S.peer || !canAnswerCall(call.peer)){ try{call.close();}catch(e){} return; }
+        if(stream) stream.getAudioTracks().forEach(t=>t.enabled=!S.isMuted);
+        call.answer(stream||undefined);
+        Voice.setupCall(call,true,call.peer,preserveMute);
+        if(isRejoining) S.voiceRejoining=false;
+      }catch(e){
+        if(generation!==S.micGeneration || !S.peer || !canAnswerCall(call.peer)){ try{call.close();}catch(e2){} return; }
+        try{ call.answer(undefined); Voice.setupCall(call,true,call.peer,S.inCall || isRejoining); }catch(e2){}
+      }
+    });
+  },
+  setupCall(call, asListener, peerId, preserveMute=false){
+    const pid=peerId||call.peer;
+    if(!call || !pid || !S.peer){ try{if(call) call.close();}catch(e){} return; }
+    if(S.callMap[pid] && S.callMap[pid]!==call){ const old=S.callMap[pid]; delete S.callMap[pid]; try{old.close();}catch(e){} }
+    S.callMap[pid]=call; S.inCall=true; S.voiceSessionActive=true; S.voiceInvitePending=false; if(S.voiceInviterId!==S.myPeerId || S.roomMode==="duo" || S.voiceAwaiting.size===0){ S.waitingForAccept=false; Voice.clearTimer(); }
+    Room.render();
+    callBtn.classList.remove('ready'); callBtn.classList.add('inCall'); callBtn.innerText='🔴'; callBtn.disabled=false;
+    muteBtn.disabled=false; mutePeerBtn.disabled=false; endBtn.disabled=false; endBtn.style.display='flex';
+    if(asListener){
+      if(!preserveMute){ S.isMuted=true; if(S.localStream) S.localStream.getAudioTracks().forEach(t=>t.enabled=false); }
+      muteBtn.classList.toggle('active',S.isMuted); muteBtn.innerText=S.isMuted?'🔇':'🎤';
+      voiceLabel.innerText=S.isMuted?'بتسمع - مايكك مكتوم':'في مكالمة - مايكك مفتوح';
+    } else {
+      if(!preserveMute) S.isMuted=false;
+      if(S.localStream) S.localStream.getAudioTracks().forEach(t=>t.enabled=!S.isMuted);
+      muteBtn.classList.toggle('active',S.isMuted); muteBtn.innerText=S.isMuted?'🔇':'🎤';
+      voiceLabel.innerText=S.isMuted?'في مكالمة - مايكك مكتوم':'في مكالمة';
+    }
+    log("المكالمة شغالة"); Chat.add("المكالمة بدأت","sys");
+    call.on('stream', rs=>{
+      let el=$('audio-'+pid);
+      if(!el){ el=document.createElement('audio'); el.id='audio-'+pid; el.autoplay=true; el.playsInline=true; $('audios').appendChild(el); }
+      el.srcObject=rs; el.muted=S.muted.has(pid);
+      el.play().catch(()=>{});
+    });
+    call.on('close', ()=>{
+      if(S.callMap[pid]!==call) return;
+      delete S.callMap[pid]; const a=$('audio-'+pid); if(a) a.remove(); Room.render();
+      if(Object.keys(S.callMap).length===0){ if(S.voiceInviterId===S.myPeerId && S.voiceSessionActive && S.voiceParticipants.size<=1){ Voice.endOwnerSession(); } else if(S.voiceInviterId!==S.myPeerId) Voice.endUI(false); }
+    });
+    call.on('error', ()=>{
+      if(S.callMap[pid]!==call) return;
+      delete S.callMap[pid]; const a=$('audio-'+pid); if(a) a.remove(); Room.render();
+      if(Object.keys(S.callMap).length===0){ if(S.voiceInviterId===S.myPeerId && S.voiceSessionActive && S.voiceParticipants.size<=1){ Voice.endOwnerSession(); } else if(S.voiceInviterId!==S.myPeerId) Voice.endUI(false); }
+    });
+  },
+  notifyRejoinFailure(pid){
+    if(!pid) return;
+    const msg={type:"voice:rejoin:reject",from:S.myPeerId,to:pid};
+    if(S.isHost) Net.sendTo(pid,msg); else Net.sendToHost(msg);
+  },
+  async connectPeer(pid,allowIdle=false){
+    if(!pid || pid===S.myPeerId || !S.peer || !S.members[pid] || S.members[pid].status!=="approved") return false;
+    if(S.callMap[pid]) return true;
+    if(!allowIdle && !S.inCall && !Object.keys(S.callMap).length) return false;
+    const generation=S.micGeneration;
+    try{
+      const stream=await Voice.getMic(S.isMuted,generation);
+      if(generation!==S.micGeneration || !S.peer || !S.voiceSessionActive) return false;
+      stream.getAudioTracks().forEach(t=>t.enabled=!S.isMuted);
+      const call=S.peer.call(pid,stream);
+      if(!call) throw new Error('تعذر إنشاء اتصال الصوت');
+      Voice.setupCall(call,false,pid,true);
+      return true;
+    }catch(e){ log("تعذر إنشاء اتصال صوتي مع أحد الأعضاء"); return false; }
+  },
+  announceRejoinMesh(pid){
+    const msg={type:"voice:rejoin:mesh",from:S.myPeerId,target:pid};
+    if(S.isHost){
+      S.voiceParticipants.add(pid);
+      [...S.voiceParticipants].forEach(id=>{
+        if(id!==S.myPeerId && id!==pid && isApproved(id)) Net.sendTo(id,{type:"voice:rejoin:connect",from:S.myPeerId,target:pid});
+      });
+    } else Net.sendToHost(msg);
+  },
+  async rejoin(pid){
+    if(S.myPeerId!==S.voiceInviterId || !S.voiceSessionActive || !pid || pid===S.myPeerId){ Voice.notifyRejoinFailure(pid); return false; }
+    if(!S.members[pid] || S.members[pid].status!=="approved" || !S.peer){ Voice.notifyRejoinFailure(pid); return false; }
+    if(S.callMap[pid]) return true;
+    const ok=await Voice.connectPeer(pid,true);
+    if(!ok){ Voice.notifyRejoinFailure(pid); return false; }
+    S.voiceParticipants.add(pid);
+    Voice.announceRejoinMesh(pid);
+    log("تمت إعادة العضو وربطه بباقي المشاركين");
+    return true;
+  },
+  closeAll(){
+    Voice.invalidateMic(true);
+    Object.values(S.callMap).forEach(c=>{ try{c.close();}catch(e){} });
+    S.callMap={}; S.inCall=false; S.voiceInvitePending=false; S.waitingForAccept=false; S.voiceSessionActive=false; S.voiceInviterId=""; S.voiceRequestFrom=null; S.voiceRejoining=false; S.voiceParticipants.clear(); S.voiceAwaiting.clear();
+    if(S.localStream){ S.localStream.getTracks().forEach(t=>t.stop()); S.localStream=null; }
+    const audios=$('audios'); if(audios) audios.innerHTML="";
+  },
+  endUI(clearOwner=true){
+    const was=S.inCall;
+    Voice.invalidateMic(true);
+    const calls=Object.values(S.callMap); S.callMap={};
+    calls.forEach(c=>{ try{c.close();}catch(e){} });
+    S.inCall=false; S.voiceRejoining=false; if(clearOwner){ S.isMuted=false; S.voiceSessionActive=false; S.voiceInviterId=""; S.voiceParticipants.clear(); S.voiceAwaiting.clear(); } S.isPeerMuted=false; S.waitingForAccept=false; Voice.clearTimer(); S.voiceInvitePending=false; S.voiceRequestFrom=null;
+    if(S.localStream){ S.localStream.getTracks().forEach(t=>t.stop()); S.localStream=null; }
+    $('audios').replaceChildren();
+    S.currentCall=null; voiceInviteBox.style.display='none';
+    callBtn.classList.remove('inCall'); callBtn.innerText='📞';
+    if(S.connected){ callBtn.classList.add('ready'); callBtn.disabled=false; voiceLabel.innerText='جاهز للمكالمة'; }
+    else { callBtn.disabled=true; callBtn.classList.remove('ready'); voiceLabel.innerText='مكالمة'; }
+    muteBtn.disabled=true; muteBtn.classList.remove('active'); muteBtn.innerText='🎤';
+    mutePeerBtn.disabled=true; mutePeerBtn.classList.remove('active'); mutePeerBtn.innerText='🔊';
+    endBtn.disabled=true; endBtn.style.display='none';
+    Room.render();
+    if(was) log("تم إنهاء المكالمة");
+  },
+  endOwnerSession(){
+    if(S.voiceInviterId!==S.myPeerId || !S.voiceSessionActive) return;
+    const msg={type:"voice:end",from:S.myPeerId};
+    if(S.isHost) Net.broadcast(msg); else Net.sendToHost(msg);
+    Voice.endUI(true);
+  },
+  enableBtn(){ if(S.connected && !S.inCall){ callBtn.disabled=false; callBtn.classList.add('ready'); voiceLabel.innerText='جاهز للمكالمة'; } },
+  disableBtn(){ if(!S.inCall){ callBtn.disabled=true; callBtn.classList.remove('ready'); voiceLabel.innerText='مكالمة'; muteBtn.disabled=true; mutePeerBtn.disabled=true; } },
+  clearTimer(){ if(S.voiceTimer){ clearTimeout(S.voiceTimer); S.voiceTimer=null; } },
+  startTimer(){
+    Voice.clearTimer();
+    S.voiceTimer=setTimeout(()=>{
+      if(!S.waitingForAccept){ S.voiceTimer=null; return; }
+      S.waitingForAccept=false; S.voiceTimer=null; S.voiceAwaiting.clear();
+      if(S.voiceInviterId===S.myPeerId){
+        if(S.voiceParticipants.size<=1){
+          Voice.endOwnerSession();
+          voiceLabel.innerText='لم يرد أحد على الدعوة';
+        } else {
+          const msg={type:"voice:invite:close",from:S.myPeerId};
+          if(S.isHost) Net.broadcast(msg); else Net.sendToHost(msg);
+          log("انتهت مهلة قبول بقية الأعضاء؛ المكالمة الحالية مستمرة");
+        }
+      }
+    },30000);
+  },
+  async answerInvite(accept){
+    voiceInviteBox.style.display='none'; S.voiceInvitePending=false;
+    if(!S.conn && !S.isHost) return;
+    if(accept){
+      const generation=S.micGeneration;
+      S.isMuted=true;
+      try{ await Voice.getMic(true,generation); }catch(e){}
+      if(generation!==S.micGeneration || !S.peer || !S.voiceSessionActive){
+        if(!S.inCall) Voice.invalidateMic(true);
+        return;
+      }
+      if(S.voiceInviterId) S.voiceParticipants.add(S.myPeerId);
+      if(S.isHost){
+        // تمرير موافقة الهوست عبر مسار الهوست لضمان إشراكه في الربط الشبكي (mesh) مع باقي المنضمين قبله.
+        Router.hostVoice({type:"voice:accept",from:S.myPeerId},S.myPeerId);
+        S.voiceRequestFrom=null;
+      } else Net.sendToHost({type:"voice:accept",from:S.myPeerId});
+      log("قبلت المكالمة...");
+    } else {
+      if(S.isHost){
+        Router.hostVoice({type:"voice:reject",from:S.myPeerId},S.myPeerId);
+        S.voiceRequestFrom=null;
+      } else Net.sendToHost({type:"voice:reject",from:S.myPeerId});
+      if(!S.isHost || S.roomMode==="duo"){ S.voiceSessionActive=false; S.voiceInviterId=""; }
+      S.voiceRequestFrom=null;
+      log("رفضت المكالمة");
+    }
+  },
+  handle(type,data){
+    data=data||{};
+    if(type==="voice:rejoin"){
+      if(typeof data.from!=="string" || data.from===S.myPeerId) return;
+      if(S.myPeerId!==S.voiceInviterId || !S.voiceSessionActive){ Voice.notifyRejoinFailure(data.from); return; }
+      Voice.rejoin(data.from);
+      return;
+    }
+    if(type==="voice:rejoin:reject"){
+      S.voiceRejoining=false;
+      if(!S.inCall) Voice.invalidateMic(true);
+      callBtn.disabled=false; voiceLabel.innerText="تعذر الرجوع للمكالمة"; log("صاحب المكالمة غير متاح حاليًا");
+      return;
+    }
+    if(type==="voice:mesh:connect"){
+      if(!S.voiceSessionActive || typeof data.target!=="string" || data.target===S.myPeerId) return;
+      if(!S.inCall && !S.voiceParticipants.has(S.myPeerId)) return;
+      Voice.connectPeer(data.target,true); return;
+    }
+    if(type==="voice:invite:close"){
+      if(data.from!==S.voiceInviterId) return;
+      S.voiceInvitePending=false; voiceInviteBox.style.display='none';
+      if(!S.inCall && Object.keys(S.callMap).length===0) Voice.endUI(true);
+      return;
+    }
+    if(type==="voice:peer-left"){
+      if(typeof data.from!=="string" || data.from===S.myPeerId) return;
+      S.voiceParticipants.delete(data.from);
+      const c=S.callMap[data.from]; if(c){ delete S.callMap[data.from]; try{c.close();}catch(e){} }
+      const a=$('audio-'+data.from); if(a) a.remove(); Room.render();
+      if(Object.keys(S.callMap).length===0 && S.voiceInviterId===S.myPeerId && S.voiceParticipants.size<=1) Voice.endOwnerSession();
+      return;
+    }
+    if(type==="voice:rejoin:connect"){
+      if(data.from!==S.voiceInviterId || !S.voiceSessionActive || typeof data.target!=="string" || data.target===S.myPeerId) return;
+      if(!S.inCall && !Object.keys(S.callMap).length) return;
+      Voice.connectPeer(data.target,true);
+      return;
+    }
+    if(type==="voice:invite"){
+      if(S.voiceSessionActive || S.inCall || S.waitingForAccept){ try{ if(S.isHost && data.from && S.conns[data.from]) Net.sendTo(data.from,{type:"voice:reject",from:S.myPeerId}); else if(!S.isHost) Net.sendToHost({type:"voice:reject",from:S.myPeerId}); }catch(e){} return; }
+      if(!S.isHost && !S.approved) return;
+      S.voiceRequestFrom=data.from||null;
+      S.voiceInviterId=data.from||""; S.voiceSessionActive=!!data.from; S.voiceInvitePending=true;
+      voiceInviteBox.style.display='block'; return;
+    }
+    if(type==="voice:accept"){
+      if(!S.voiceInviterId || S.voiceInviterId!==S.myPeerId || !S.voiceSessionActive) return;
+      if(data.from) S.voiceAwaiting.delete(data.from);
+      if(S.roomMode==="duo" || S.voiceAwaiting.size===0){ S.waitingForAccept=false; Voice.clearTimer(); }
+      S.voiceParticipants.add(data.from);
+      const generation=S.micGeneration;
+      const targets=S.isHost && data.from ? [data.from] : [data.from||(S.conn?S.conn.peer:null)].filter(Boolean);
+      targets.forEach(async pid=>{
+        try{
+          const stream=await Voice.getMic(S.isMuted,generation);
+          if(generation!==S.micGeneration || !S.peer || !S.voiceSessionActive || S.voiceInviterId!==S.myPeerId || !isApproved(pid)) return;
+          stream.getAudioTracks().forEach(t=>t.enabled=!S.isMuted);
+          const call=S.peer.call(pid,stream);
+          if(call) Voice.setupCall(call,false,pid);
+        }catch(e){ S.voiceParticipants.delete(pid); if(generation===S.micGeneration){ callBtn.disabled=false; callBtn.classList.add('ready'); if(S.voiceAwaiting.size===0 && S.voiceParticipants.size<=1) Voice.endOwnerSession(); } }
+      });
+      return;
+    }
+    if(type==="voice:reject"){
+      if(data.from) S.voiceAwaiting.delete(data.from);
+      if(S.roomMode!=="duo"){
+        log("أحد الأعضاء رفض المكالمة");
+        if(S.voiceInviterId===S.myPeerId && S.voiceAwaiting.size===0 && S.voiceParticipants.size<=1) Voice.endOwnerSession();
+        return;
+      }
+      S.waitingForAccept=false; Voice.clearTimer(); S.voiceInviterId=""; S.voiceSessionActive=false; S.voiceRequestFrom=null;
+      if(S.localStream && !S.inCall){ S.localStream.getTracks().forEach(t=>t.stop()); S.localStream=null; }
+      callBtn.disabled=false; callBtn.classList.add('ready'); voiceLabel.innerText='صاحبك رفض المكالمة'; log("صاحبك رفض المكالمة");
+      setTimeout(()=>{ if(!S.inCall) voiceLabel.innerText='جاهز للمكالمة'; },2000); return;
+    }
+    if(type==="voice:end"){
+      if(!S.voiceInviterId || data.from!==S.voiceInviterId) return;
+      S.voiceRequestFrom=null; Voice.endUI(true); return;
+    }
+  },
+  end(){
+    const hasSession=S.voiceSessionActive || S.waitingForAccept || S.voiceInvitePending;
+    if(!S.inCall && !Object.keys(S.callMap).length && !hasSession) return;
+    const isOwner=!!S.voiceInviterId && S.myPeerId===S.voiceInviterId;
+    if(isOwner){
+      if(S.isHost) Net.broadcast({type:"voice:end",from:S.myPeerId});
+      else Net.sendToHost({type:"voice:end",from:S.myPeerId});
+      Voice.endUI();
+      return;
+    }
+    const leaveMsg={type:"voice:leave",from:S.myPeerId};
+    if(S.isHost){
+      S.voiceParticipants.delete(S.myPeerId); Net.broadcast({type:"voice:peer-left",from:S.myPeerId});
+    } else Net.sendToHost(leaveMsg);
+    Voice.endUI(false);
+    log("خرجت من المكالمة؛ باقي المشاركين مستمرين. تقدر تطلب الرجوع");
+  }
+};
+callBtn.onclick=async()=>{
+  if(S.inCall){ Voice.end(); return; }
+  if(!S.connected){ alert("لسه مش متصل"); return; }
+  if(!S.isHost && !S.approved){ alert("مستني الهوست يضيفك"); return; }
+  if(S.waitingForAccept || S.voiceInvitePending) return;
+  if(S.voiceInviterId && S.voiceInviterId!==S.myPeerId){
+    const micGeneration=S.micGeneration;
+    S.isMuted=true;
+    try{ await Voice.getMic(true,micGeneration); }catch(e){}
+    if(micGeneration!==S.micGeneration || !S.peer || !S.connected){
+      if(!S.inCall) Voice.invalidateMic(true);
+      return;
+    }
+    const request={type:"voice:rejoin",from:S.myPeerId};
+    const sent=S.isHost ? Net.sendTo(S.voiceInviterId,request) : Net.sendToHost(request);
+    if(sent){ S.voiceRejoining=true; callBtn.disabled=true; voiceLabel.innerText='طلبت الرجوع للمكالمة...'; log("بعت طلب الرجوع للمكالمة"); }
+    else { S.voiceRejoining=false; if(!S.inCall) Voice.invalidateMic(true); voiceLabel.innerText='صاحب المكالمة غير متصل'; log("تعذر إرسال طلب الرجوع للمكالمة"); }
     return;
   }
-  isMuted=!isMuted;
-  localStream.getAudioTracks().forEach(t=> t.enabled = !isMuted);
-  muteBtn.classList.toggle('active', isMuted);
-  muteBtn.innerText = isMuted ? '🔇' : '🎤';
-  voiceLabel.innerText = isMuted ? 'انت كاتم صوتك' : 'في مكالمة - مايكك مفتوح';
-  log(isMuted ? "كتمت صوتك 🔇" : "فتحت صوتك 🎤");
+  const peers=Object.keys(S.members).filter(id=>id!==S.myPeerId && isApproved(id));
+  if(!peers.length){
+    voiceLabel.innerText='مفيش أعضاء تانيين للاتصال';
+    log("لازم يكون فيه عضو مقبول على الأقل عشان تبدأ المكالمة");
+    return;
+  }
+  const micGeneration=S.micGeneration;
+  try{ await Voice.getMic(false,micGeneration); }catch(e){ if(micGeneration===S.micGeneration) log("مقدرتش افتح المايك"); return; }
+  if(micGeneration!==S.micGeneration || !S.peer || !S.connected){
+    if(!S.inCall) Voice.invalidateMic(true);
+    return;
+  }
+  if(S.localStream) S.localStream.getAudioTracks().forEach(t=>t.enabled=true); S.isMuted=false;
+  S.waitingForAccept=true; S.voiceInvitePending=false; S.voiceInviterId=S.myPeerId; S.voiceSessionActive=true; S.voiceParticipants=new Set([S.myPeerId]); S.voiceAwaiting=new Set(peers); Voice.startTimer(); callBtn.disabled=true; voiceLabel.innerText='مستني صاحبك يقبل...'; log("بعت دعوة مكالمة...");
+  try{ if(S.isHost){ Net.broadcast({type:"voice:invite",from:S.myPeerId,fromName:S.myName}); } else Net.sendToHost({type:"voice:invite",from:S.myPeerId,fromName:S.myName}); }catch(e){ S.waitingForAccept=false; callBtn.disabled=false; }
+};
+muteBtn.onclick=()=>{
+  if(!S.localStream){ Voice.getMic(false).then(s=>{ s.getAudioTracks().forEach(t=>t.enabled=true); S.isMuted=false; muteBtn.classList.remove('active'); muteBtn.innerText='🎤'; voiceLabel.innerText='في مكالمة - مايكك مفتوح'; }).catch(()=>{}); return; }
+  S.isMuted=!S.isMuted; S.localStream.getAudioTracks().forEach(t=>t.enabled=!S.isMuted);
+  muteBtn.classList.toggle('active',S.isMuted); muteBtn.innerText=S.isMuted?'🔇':'🎤';
+  voiceLabel.innerText=S.isMuted?'انت كاتم صوتك':'في مكالمة - مايكك مفتوح';
+  log(S.isMuted?"كتمت صوتك":"فتحت صوتك");
 };
 mutePeerBtn.onclick=()=>{
-  isPeerMuted=!isPeerMuted;
-  remoteAudio.muted = isPeerMuted;
-  mutePeerBtn.classList.toggle('active', isPeerMuted);
-  mutePeerBtn.innerText = isPeerMuted ? '🔇' : '🔊';
-  voiceLabel.innerText = isPeerMuted ? 'كاتم صوت صاحبك' : 'في مكالمة';
-  log(isPeerMuted ? "كتمت صوت صاحبك عندك 🔇" : "فتحت صوت صاحبك 🔊");
+  const others=Object.keys(S.members).filter(id=>id!==S.myPeerId && S.members[id]?.status==="approved");
+  const allMuted=others.length>0 && others.every(id=>S.muted.has(id));
+  others.forEach(id=>{ if(allMuted) S.muted.delete(id); else S.muted.add(id); const a=$('audio-'+id); if(a) a.muted=!allMuted; });
+  Room.render();
+  S.isPeerMuted=!allMuted; mutePeerBtn.classList.toggle('active',S.isPeerMuted); mutePeerBtn.innerText=S.isPeerMuted?'🔇':'🔊';
+  log(S.isPeerMuted?"كتمت الكل عندك":"فتحت صوت الكل");
 };
-endBtn.onclick=()=>{ endCall(); };
-function endCall(){
-  if(conn && connected){ try{ conn.send({type:"voice-end"}); }catch(e){} }
-  if(currentCall) try{currentCall.close();}catch(e){}
-  endCallUI();
-}
-function endCallUI(){
-  const wasInCall = inCall;
-  inCall=false; isMuted=false; isPeerMuted=false; waitingForAccept=false; acceptedAsListener=false;
-  if(localStream){ localStream.getTracks().forEach(t=>t.stop()); localStream=null; }
-  remoteAudio.srcObject=null; remoteAudio.muted=false;
-  currentCall=null;
-  voiceInviteBox.style.display='none';
-  callBtn.classList.remove('inCall'); callBtn.innerText='📞';
-  if(connected){ callBtn.classList.add('ready'); callBtn.disabled=false; voiceLabel.innerText='جاهز للمكالمة'; }
-  else { callBtn.disabled=true; callBtn.classList.remove('ready'); voiceLabel.innerText='مكالمة'; }
-  muteBtn.disabled=true; muteBtn.classList.remove('active'); muteBtn.innerText='🎤';
-  mutePeerBtn.disabled=true; mutePeerBtn.classList.remove('active'); mutePeerBtn.innerText='🔊';
-  endBtn.disabled=true; endBtn.style.display='none';
-  if(wasInCall) log("تم إنهاء المكالمة");
-}
-function enableVoiceButton(){ if(connected && !inCall){ callBtn.disabled=false; callBtn.classList.add('ready'); voiceLabel.innerText='جاهز للمكالمة'; } }
-function disableVoiceButton(){ if(!inCall){ callBtn.disabled=true; callBtn.classList.remove('ready'); voiceLabel.innerText='مكالمة'; muteBtn.disabled=true; mutePeerBtn.disabled=true; } }
+endBtn.onclick=()=>{ Voice.end(); };
 
-function createRoom(){
-  if(peer){ alert("انت خلاص في غرفة"); return; }
-  roomCode=cleanRoomCode(document.getElementById('room').value);
-  if(!roomCode){ alert("دوس كود آمن الأول"); return; }
-  isHost=true; mySymbol="X";
-  setStatus('yellow','بتعمل غرفة '+roomCode+'...');
-  log("عملت غرفة: "+roomCode);
-  peer=new Peer("xo-"+roomCode);
-  setupIncomingCall(peer);
-  peer.on('open', ()=> setStatus('yellow','مستني صاحبك يدخل... '+roomCode));
-  peer.on('connection', (c)=>{
-    if(conn) conn.close();
-    conn=c;
-    conn.on('open', ()=>{
-      connected=true; setStatus('green','متصل ✅ بتلعبوا دلوقتي');
-      log("صاحبك دخل، انت X وهو O");
-      addChat("صاحبك دخل ✅","sys");
-      conn.send({type:"welcome"});
-      round=1; resetLocal(); turnEl.innerText="صاحبك دخل، دورك - انت X";
-      enableVoiceButton();
-    });
-    conn.on('data', handleData);
-    conn.on('close', onDisconnect);
-  });
-  peer.on('error', (err)=>{ if(err.type==='unavailable-id'){ setStatus('red','الكود متاخد، ولّد كود جديد'); peer=null; } else setStatus('red','خطأ: '+err.type); });
-}
-
-function joinRoom(){
-  if(peer){ alert("انت خلاص في غرفة"); return; }
-  roomCode=cleanRoomCode(document.getElementById('room').value);
-  if(!roomCode){ alert("اكتب الكود اللي صاحبك بعتهولك"); return; }
-  isHost=false; mySymbol="O";
-  setStatus('yellow','بتحاول تدخل '+roomCode+'...');
-  log("بتحاول تدخل: "+roomCode);
-  peer=new Peer();
-  setupIncomingCall(peer);
-  peer.on('open', ()=>{
-    conn=peer.connect("xo-"+roomCode, {reliable:true});
-    conn.on('open', ()=> setStatus('yellow','لقيت الغرفة، مستني تأكيد...'));
-    conn.on('data', handleData);
-    conn.on('close', onDisconnect);
-  });
-  peer.on('error', (err)=>{ if(err.type==='peer-unavailable'){ setStatus('red','مفيش غرفة بالكود ده'); peer=null; } else setStatus('red','خطأ: '+err.type); });
-}
-
-function handleData(data){
-  if(data.type==="welcome"){ connected=true; setStatus('green','اتقبلت ✅ انت O'); log("دخلت الغرفة، انت O وهو X"); addChat("دخلت الغرفة، انت O ✅","sys"); round=1; resetLocal(); myTurn=false; turnEl.innerText="دور صاحبك، هو X"; enableVoiceButton(); return; }
-  if(data.type==="state"){ board=data.board; gameOver=data.gameOver; myScore=data.senderPeerScore; peerScore=data.senderScore; drawBoard(); if(data.gameOver) showResult({winner:data.winner, line:data.line||[]}); else { myTurn=true; turnEl.innerText="دورك - انت "+mySymbol; } return; }
-  if(data.type==="chat"){ addChat(data.text,"peer"); return; }
-  if(data.type==="voice-invite" || data.type==="voice-accept" || data.type==="voice-reject" || data.type==="voice-end"){ handleVoiceSignal(data.type); return; }
-  if(data.type==="reset-request"){ resetBox.style.display='block'; log("صاحبك طلب لعب تاني"); return; }
-  if(data.type==="reset-ok"){ round++; resetLocal(); log("صاحبك وافق، جولة "+round); return; }
-  if(data.type==="reset-no"){ alert("صاحبك رفض"); log("صاحبك رفض"); return; }
-}
-function onDisconnect(){ connected=false; myTurn=false; setStatus('red','صاحبك خرج'); addChat("صاحبك خرج","sys"); log("الاتصال اتقطع"); turnEl.innerText="صاحبك خرج، اعمل ريفريش"; if(inCall) endCallUI(); else disableVoiceButton(); }
-function askReset(){ if(!connected){ alert("لازم تتصل الأول"); return; } conn.send({type:"reset-request"}); turnEl.innerText="بعت طلب، مستني صاحبك..."; log("بعت طلب لعب تاني"); }
-function answerReset(accept){ resetBox.style.display='none'; if(accept){ round++; conn.send({type:"reset-ok"}); resetLocal(); log("وافقت، جولة "+round); } else { conn.send({type:"reset-no"}); log("رفضت"); } }
-function sendChat(){ let text=chatInput.value.trim(); if(!text) return; if(!connected){ alert("لازم تتصل الأول"); return; } addChat(text,"me"); conn.send({type:"chat", text:text}); chatInput.value=""; emojiPanel.style.display='none'; }
-chatInput.addEventListener('keydown', (e)=>{ if(e.key==='Enter'){ e.preventDefault(); sendChat(); } });
+/* ================= ROUTER ================= */
+const Router={
+  host(data,pid){
+    if(!data || typeof data.type!=="string") return;
+    const [ns]=data.type.split(":");
+    if(ns==="room") return Router.hostRoom(data,pid);
+    if(!isApproved(pid)) return;
+    if(ns==="game") return Router.hostGame(data,pid);
+    if(ns==="chat") return Router.hostChat(data,pid);
+    if(ns==="voice") return Router.hostVoice(data,pid);
+  },
+  hostRoom(data,pid){
+    if(data.type!=="room:join") return;
+    const joinName=typeof data.name==="string"?data.name.trim().slice(0,20):"";
+    if(!joinName){ Room.reject(pid,"room:name-taken"); return; }
+    const normalizedJoinName=normName(joinName);
+    const exists=Object.values(S.members).some(m=>normName(m.name)===normalizedJoinName);
+    if(exists){ Room.reject(pid,"room:name-taken"); return; }
+    const max=S.roomMode==="duo"?2:8;
+    if(Object.keys(S.members).length>=max){ Room.reject(pid,"room:full"); return; }
+    if(S.roomMode==="duo" && Object.values(S.members).filter(m=>m.status==="approved").length>=2){ Room.reject(pid,"room:full"); return; }
+    if(S.roomMode==="duo"){
+      S.members[pid]={name:joinName,status:"approved"};
+      S.connected=true; setStatus('green','متصل ✅'); Voice.enableBtn();
+      Net.sendTo(pid,{type:"room:approved",mode:S.roomMode});
+      Room.broadcastMembers();
+      Chat.add(joinName+" دخل","sys"); log(joinName+" دخل");
+      Game.autoStartDuo(pid); return;
+    }
+    S.members[pid]={name:joinName,status:"pending"};
+    Net.sendTo(pid,{type:"room:waiting",mode:S.roomMode});
+    S.connected=true; setStatus('green','فيه ناس في الغرفة ✅ '+S.roomCode); Voice.enableBtn(); Room.broadcastMembers();
+    Chat.add(joinName+" دخل - مستني موافقتك","sys"); log(joinName+" دخل");
+  },
+  hostGame(data,pid){
+    if(data.type==="game:move"){ if(!isValidIdx(data.idx) || data.round!==S.round) return; Game.doMove(pid,data.idx); return; }
+    if(data.type==="game:reset-request"){
+      if(!S.playerXId || !S.playerOId || !isSelectedPlayer(pid) || !isApproved(pid)) return;
+      const opponent=resetOpponentOf(pid);
+      if(!opponent || opponent===pid) return;
+      if(S.resetPendingId){ Net.sendTo(pid,{type:"game:reset-busy",requestId:data.requestId||""}); return; }
+      if(typeof data.requestId!=="string" || data.requestId.length>100) return;
+      S.resetPendingId=data.requestId; S.resetPendingFrom=pid; S.resetResolved=false;
+      Game.startResetTimer(S.resetPendingId);
+      if(opponent===S.myPeerId){ resetBox.style.display='block'; log((S.members[pid]?.name||"اللاعب")+" طلب إعادة المباراة"); }
+      else Net.sendTo(opponent,{type:"game:reset-request",requestId:S.resetPendingId,from:pid,fromName:S.members[pid]?.name||"اللاعب"});
+      return;
+    }
+    if(data.type==="game:reset-ok"){
+      if(!S.resetPendingId || data.requestId!==S.resetPendingId || S.resetResolved) return;
+      if(!isApproved(pid) || !isSelectedPlayer(pid) || resetOpponentOf(S.resetPendingFrom)!==pid) return;
+      Game.finishReset(data.requestId); return;
+    }
+    if(data.type==="game:reset-no"){
+      if(!S.resetPendingId || data.requestId!==S.resetPendingId || S.resetResolved) return;
+      if(!isApproved(pid) || !isSelectedPlayer(pid) || resetOpponentOf(S.resetPendingFrom)!==pid) return;
+      const rid=S.resetPendingId;
+      const requester=S.resetPendingFrom;
+      S.resetResolved=true; Game.clearReset(); resetBox.style.display='none';
+      if(requester===S.myPeerId){
+        turnEl.innerText="اللاعب الآخر رفض إعادة المباراة";
+        log("اللاعب الآخر رفض إعادة المباراة");
+      } else if(requester && isLiveMember(requester)){
+        Net.sendTo(requester,{type:"game:reset-no",requestId:rid});
+        log("تم تمرير رفض إعادة المباراة لصاحب الطلب");
+      }
+      return;
+    }
+  },
+  hostChat(data,pid){
+    if(data.type!=="chat:message") return;
+    if(!isValidText(data.text)) return;
+    const msg={type:"chat:message",text:data.text.trim(),from:S.members[pid]?.name||"عضو",fromId:pid};
+    Net.broadcast(msg); Chat.add((msg.from||"عضو")+" : "+msg.text,"peer");
+  },
+  hostVoice(data,pid){
+    if(data.type==="voice:rejoin:reject"){
+      if(data.from===pid && pid===S.voiceInviterId && typeof data.to==="string" && isApproved(data.to) && S.conns[data.to]?.open){
+        Net.sendTo(data.to,{type:"voice:rejoin:reject",from:pid});
+      }
+      return;
+    }
+    if(data.type==="voice:rejoin"){
+      if(data.from!==pid || !isApproved(pid) || !S.conns[pid]?.open) return;
+      if(!S.voiceSessionActive || !S.voiceInviterId || pid===S.voiceInviterId){ Net.sendTo(pid,{type:"voice:rejoin:reject",from:S.myPeerId}); return; }
+      const request={type:"voice:rejoin",from:pid};
+      if(S.voiceInviterId===S.myPeerId){ Voice.handle("voice:rejoin",request); }
+      else if(S.conns[S.voiceInviterId]?.open){ Net.sendTo(S.voiceInviterId,request); }
+      else { Net.sendTo(pid,{type:"voice:rejoin:reject",from:S.myPeerId}); }
+      return;
+    }
+    if(data.type==="voice:peer-left"){
+      if(typeof data.from!=="string" || data.from===S.myPeerId) return;
+      S.voiceParticipants.delete(data.from);
+      const c=S.callMap[data.from]; if(c){ delete S.callMap[data.from]; try{c.close();}catch(e){} }
+      const a=$('audio-'+data.from); if(a) a.remove(); Room.render();
+      if(Object.keys(S.callMap).length===0 && S.voiceInviterId===S.myPeerId && S.voiceParticipants.size<=1) Voice.endOwnerSession();
+      return;
+    }
+    if(data.type==="voice:rejoin:mesh"){
+      if(data.from!==pid || pid!==S.voiceInviterId || !S.voiceSessionActive || typeof data.target!=="string" || !isApproved(data.target)) return;
+      S.voiceParticipants.add(data.target);
+      if(S.inCall || Object.keys(S.callMap).length) Voice.connectPeer(data.target,true);
+      [...S.voiceParticipants].forEach(id=>{
+        if(id!==S.myPeerId && id!==pid && id!==data.target && isApproved(id))
+          Net.sendTo(id,{type:"voice:rejoin:connect",from:pid,target:data.target});
+      });
+      return;
+    }
+    if(data.type==="voice:invite:close"){
+      if(data.from!==pid || pid!==S.voiceInviterId) return;
+      Voice.handle("voice:invite:close",{from:pid});
+      Net.broadcast({type:"voice:invite:close",from:pid},{exclude:pid}); return;
+    }
+    if(data.type==="voice:leave"){
+      if(data.from!==pid || !S.voiceSessionActive || pid===S.voiceInviterId) return;
+      S.voiceParticipants.delete(pid);
+      Net.broadcast({type:"voice:peer-left",from:pid},{exclude:pid});
+      const c=S.callMap[pid]; if(c){ delete S.callMap[pid]; try{c.close();}catch(e){} }
+      Room.render(); if(S.voiceInviterId===S.myPeerId && S.voiceParticipants.size<=1) Voice.endOwnerSession(); return;
+    }
+    if(data.type==="voice:invite"){
+      if(S.voiceSessionActive || S.inCall || S.waitingForAccept || S.voiceRequestFrom){ try{ Net.sendTo(pid,{type:"voice:reject",from:S.myPeerId}); }catch(e){} return; }
+      S.voiceInviterId=pid; S.voiceSessionActive=true; S.voiceInvitePending=true; S.voiceRequestFrom=pid; S.voiceParticipants=new Set([pid]); S.voiceAwaiting=new Set(Object.keys(S.members).filter(id=>id!==pid && isApproved(id)));
+      Net.broadcast({type:"voice:invite",from:pid,fromName:S.members[pid]?.name},{exclude:pid});
+      if(!S.inCall && !S.waitingForAccept) voiceInviteBox.style.display='block';
+      return;
+    }
+    if(data.type==="voice:accept"){
+      if(data.from!==pid || !S.voiceSessionActive || !S.voiceInviterId) return;
+      const owner=S.voiceInviterId;
+      S.voiceAwaiting.delete(pid);
+      const existing=[...S.voiceParticipants].filter(x=>x!==pid && x!==owner && isApproved(x));
+      S.voiceParticipants.add(pid);
+      if(owner!==S.myPeerId && S.conns[owner]?.open) Net.sendTo(owner,{type:"voice:accept",from:pid});
+      else if(owner===S.myPeerId) Voice.handle("voice:accept",{from:pid});
+      existing.forEach(other=>{
+        const dialer=other.localeCompare(pid)<0?other:pid;
+        const target=dialer===other?pid:other;
+        if(dialer===S.myPeerId) Voice.connectPeer(target,true);
+        else Net.sendTo(dialer,{type:"voice:mesh:connect",from:S.myPeerId,target});
+      });
+      return;
+    }
+    if(data.type==="voice:reject"){
+      if(data.from!==pid) return;
+      S.voiceAwaiting.delete(pid);
+      if(S.voiceInviterId && S.voiceInviterId!==S.myPeerId && S.conns[S.voiceInviterId]){ try{ Net.sendTo(S.voiceInviterId,{type:"voice:reject",from:pid}); }catch(e){} }
+      else Voice.handle("voice:reject",{from:pid});
+      return;
+    }
+    if(data.type==="voice:end"){
+      if(!S.voiceInviterId || pid!==S.voiceInviterId || data.from!==pid) return;
+      Net.broadcast({type:"voice:end",from:pid},{exclude:pid});
+      Voice.endUI(true);
+      return;
+    }
+  },
+  client(data){
+    if(!data || typeof data.type!=="string") return;
+    const [ns]=data.type.split(":");
+    if(ns==="room") return Router.clientRoom(data);
+    if(ns==="game") return Router.clientGame(data);
+    if(ns==="chat") return Router.clientChat(data);
+    if(ns==="voice") return Voice.handle(data.type,data);
+  },
+  clientRoom(data){
+    if(data.type==="room:name-taken"){ Room.resetAfterReject("ذلك الاسم موجود بالفعل"); return; }
+    if(data.type==="room:full"){ Room.resetAfterReject("الغرفة ممتلئة"); return; }
+    if(data.type==="room:waiting"){ if(data.mode) S.roomMode=data.mode; S.pendingJoin=true; S.approved=false; S.connected=true; $('waitingBox').style.display='block'; setStatus('yellow','دخلت - مستني الهوست يضيفك'); log("دخلت - مستني موافقة"); return; }
+    if(data.type==="room:approved"){ if(data.mode) S.roomMode=data.mode; S.approved=true; S.pendingJoin=false; $('waitingBox').style.display='none'; S.connected=true; setStatus('green','اتقبلت ✅'); Chat.add("اتقبلت ✅","sys"); Voice.enableBtn(); return; }
+    if(data.type==="room:kicked"){
+      $('kickedName').innerText=S.myName; $('kickedBox').style.display='block'; $('waitingBox').style.display='none';
+      Voice.closeAll(); Voice.clearTimer();
+      Room.destroyPeer();
+      S.conn=null; S.conns={}; S.members={}; S.hostId=""; S.roomCode=""; S.selectedPlayers=[]; S.connected=false; S.approved=false; S.pendingJoin=false; S.playerXId=""; S.playerOId=""; S.mySymbol=""; S.scoreX=0; S.scoreO=0; S.myScore=0; S.peerScore=0; S.board=["","","","","","","","",""]; starterEl.innerText=""; chatMessages.replaceChildren(); S.unread=0; Chat.updateBadge(); Game.clearReset();
+      Room.updateEye([]);
+      setStatus('red','تم طردك من الغرفة'); turnEl.innerText="تم طردك - تقدر تدخل غرفة تانية بنفس اسمك"; Game.render(); log("تم طردك، اسمك لسه محفوظ: "+S.myName); return;
+    }
+    if(data.type==="room:host-closed"){
+      Voice.closeAll(); alert("أغلق المضيف الغرفة");
+      Room.destroyPeer();
+      S.conn=null; S.conns={}; S.members={}; S.hostId=""; S.roomCode=""; S.selectedPlayers=[]; S.muted.clear();
+      S.connected=false; S.approved=false; S.pendingJoin=false; S.playerXId=""; S.playerOId=""; S.mySymbol=""; S.scoreX=0; S.scoreO=0; S.myScore=0; S.peerScore=0; S.board=["","","","","","","","",""]; starterEl.innerText=""; chatMessages.replaceChildren(); S.unread=0; Chat.updateBadge();
+      Room.updateEye([]); Room.render(); Voice.disableBtn();
+      setStatus("red","أغلق المضيف الغرفة"); turnEl.innerText="اعمل غرفة أو ادخل غرفة"; Game.render(); return;
+    }
+    if(data.type==="room:members"){
+      if(!Array.isArray(data.list)) return;
+      S.members={}; data.list.forEach(m=>{ if(m && typeof m.id==="string") S.members[m.id]={name:String(m.name||"عضو").slice(0,20),status:m.status==="approved"?"approved":"pending"}; });
+      S.hostId=typeof data.hostId==="string"?data.hostId:S.hostId;
+      S.playerXId=data.playerXId||""; S.playerOId=data.playerOId||"";
+      Room.updateEye(data.list); Room.render(); return;
+    }
+  },
+  clientGame(data){
+    if(data.type==="game:paused"){
+      S.playerXId=""; S.playerOId=""; S.mySymbol=""; S.selectedPlayers=[]; S.board=["","","","","","","","",""]; S.gameOver=true; S.myTurn=false; S.scoreX=0; S.scoreO=0; S.myScore=0; S.peerScore=0; starterEl.innerText=""; Game.clearReset(); resetBox.style.display='none'; Game.updateScore(); Game.render(); turnEl.innerText="توقفت المباراة - الهوست سيختار لاعبين من جديد"; log(data.reason||"توقفت المباراة"); return;
+    }
+    if(data.type==="game:start"){
+      if(!isValidBoard(data.board) || !isValidRound(data.round)) return;
+      S.connected=true; S.approved=true; S.pendingJoin=false; $('waitingBox').style.display='none'; setStatus('green','متصل ✅'); Voice.enableBtn();
+      S.playerXId=data.playerXId; S.playerOId=data.playerOId; S.board=data.board.slice(); S.gameOver=data.gameOver===true; S.round=data.round; Game.clearReset();
+      S.scoreX=Number.isInteger(data.scoreX)?data.scoreX:0; S.scoreO=Number.isInteger(data.scoreO)?data.scoreO:0; S.myScore=0; S.peerScore=0; S.lastSeq=Number.isInteger(data.seq)?data.seq:0; Game.updateScore();
+      S.mySymbol=(S.myPeerId===S.playerXId)?"X":(S.myPeerId===S.playerOId)?"O":"";
+      Game.render();
+      if(S.gameOver){
+        const result={winner:data.winner||null,line:Array.isArray(data.line)?data.line:[]};
+        if(result.line.length) Game.markWin(result.line);
+        if(result.winner==="تعادل") turnEl.innerText="تعادل 🤝";
+        else if(S.mySymbol && result.winner===S.mySymbol) turnEl.innerText="كسبت! 🎉";
+        else if(S.mySymbol) turnEl.innerText="خسرت 😅";
+        else turnEl.innerText=result.winner?"انتهت المباراة - فاز "+(result.winner==="X"?(S.members[S.playerXId]?.name||"X"):(S.members[S.playerOId]?.name||"O")):"انتهت المباراة";
+      } else {
+        const count=S.board.filter(x=>x).length;
+        const starter=Game.getStarter();
+        const turnSym=count%2===0?starter:(starter==="X"?"O":"X");
+        S.myTurn=!!S.mySymbol && S.mySymbol===turnSym;
+        if(S.mySymbol) turnEl.innerText=S.myTurn?"دورك - انت "+S.mySymbol:"دور صاحبك - استنى...";
+        else turnEl.innerText="بتتفرج 👀 - الدور على "+(turnSym==="X"?(S.members[S.playerXId]?.name||"X"):(S.members[S.playerOId]?.name||"O"));
+      }
+      starterEl.innerText="اللي بيلعب: "+(S.members[S.playerXId]?.name||"")+" (X) ضد "+(S.members[S.playerOId]?.name||"")+" (O)";
+      log("تم تحديث حالة المباراة"); return;
+    }
+    if(data.type==="game:state"){
+      if(data.round!==S.round || !isValidBoard(data.board) || typeof data.gameOver!=="boolean") return;
+      if(Number.isInteger(data.seq) && data.seq<=S.lastSeq) return;
+      if(Number.isInteger(data.seq)) S.lastSeq=data.seq;
+      S.connected=true;
+      if(Number.isInteger(data.scoreX)) S.scoreX=data.scoreX;
+      if(Number.isInteger(data.scoreO)) S.scoreO=data.scoreO;
+      const changed=S.board.findIndex((v,i)=>v!==data.board[i]);
+      S.board=data.board; S.gameOver=data.gameOver; Game.render(changed);
+      Game.updateScore();
+      if(data.gameOver){
+        const res={winner:data.winner,line:Array.isArray(data.line)?data.line:[]};
+        if(S.mySymbol && res.winner===S.mySymbol) turnEl.innerText="كسبت! 🎉";
+        else if(S.mySymbol && res.winner!=="تعادل") turnEl.innerText="خسرت 😅";
+        else if(res.winner==="تعادل") turnEl.innerText="تعادل 🤝";
+        else turnEl.innerText="فاز "+(S.members[data.from]?.name||"")+" 🎉";
+        Game.markWin(res.line);
+      } else {
+        if(!S.mySymbol){ const count=S.board.filter(x=>x).length; const starter=Game.getStarter(); const next=count%2===0?starter:(starter==="X"?"O":"X"); turnEl.innerText="بتتفرج 👀 - الدور على "+(next==="X"?(S.members[S.playerXId]?.name||"X"):(S.members[S.playerOId]?.name||"O")); }
+        else { const count=S.board.filter(x=>x).length; const starter=Game.getStarter(); const turnSym=count%2===0?starter:(starter==="X"?"O":"X"); S.myTurn=(S.mySymbol===turnSym); turnEl.innerText=S.myTurn?"دورك - انت "+S.mySymbol:"دور صاحبك - استنى..."; }
+      }
+      return;
+    }
+    if(data.type==="game:reset-request"){
+      if(typeof data.requestId!=="string" || !S.playerXId || !S.playerOId || !isSelectedPlayer(S.myPeerId) || resetOpponentOf(data.from)!==S.myPeerId) return;
+      S.resetPendingId=data.requestId; S.resetPendingFrom=data.from; S.resetResolved=false;
+      resetBox.style.display='block'; log("وصل طلب إعادة المباراة"); return;
+    }
+    if(data.type==="game:round-reset"){
+      if(S.isHost) return;
+      if(data.requestId && S.resetPendingId && data.requestId!==S.resetPendingId) return;
+      if(Game.applyRoundReset(data.round,data.requestId)) log("بدأت جولة جديدة");
+      return;
+    }
+    if(data.type==="game:reset-no" || data.type==="game:reset-timeout" || data.type==="game:reset-busy"){
+      if(data.requestId && S.resetPendingId && data.requestId!==S.resetPendingId) return;
+      Game.clearReset(); resetBox.style.display='none';
+      const msg=data.type==="game:reset-no"?"تم رفض إعادة المباراة":data.type==="game:reset-busy"?"يوجد طلب إعادة مباراة آخر قيد الانتظار":"انتهت مهلة طلب إعادة المباراة";
+      if(data.type!=="game:reset-busy") alert(msg); log(msg); return;
+    }
+  },
+  clientChat(data){
+    if(data.type!=="chat:message") return;
+    if(!S.approved && !S.isHost) return;
+    if(!isValidText(data.text)) return;
+    if(data.fromId===S.myPeerId) return;
+    if(data.sys) Chat.add(data.text,"sys"); else Chat.add((data.from||"")+" : "+data.text,"peer");
+  }
+};
+window.addEventListener('beforeunload',()=>{ if(S.isHost){ try{ Net.broadcast({type:"room:host-closed"},{includePending:true}); }catch(e){} } });
 </script>
 </body>
 </html>
