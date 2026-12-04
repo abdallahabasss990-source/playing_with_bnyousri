@@ -613,51 +613,48 @@ crossorigin="anonymous"></script>
   #d-seat-left .d-side-back{border-left:0;border-radius:0 4px 4px 0}
   #d-seat-right .d-side-back{border-right:0;border-radius:4px 0 0 4px}
 
-  #d-boneyard{display:none;flex-shrink:0;width:62px;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:6px 4px;border-radius:12px;border:1.5px solid transparent;contain:layout style paint;transition:background-color .16s ease,border-color .16s ease}
+  #d-boneyard{display:none;flex-shrink:0;width:62px;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:6px 4px;border-radius:12px;transition:background .18s ease,border-color .18s ease,opacity .18s ease}
   #d-boneyard.show{display:flex}
-  #d-boneyard.can-draw{cursor:pointer;background:rgba(16,185,129,.12);border-color:rgba(16,185,129,.48)}
-  .bt-wrap[data-theme="wood"] #d-boneyard.can-draw{background:rgba(212,163,89,.14);border-color:rgba(212,163,89,.52)}
+  #d-boneyard.can-draw{cursor:pointer;background:rgba(16,185,129,.1);box-shadow:inset 0 0 0 1.5px rgba(16,185,129,.45)}
+  .bt-wrap[data-theme="wood"] #d-boneyard.can-draw{background:rgba(212,163,89,.12);box-shadow:inset 0 0 0 1.5px rgba(212,163,89,.5)}
   #d-boneyard.can-draw:active{transform:scale(.96)}
-  #d-boneyard.not-turn{cursor:default;pointer-events:none;border-color:transparent;background:transparent}
-  #d-boneyard.not-turn .d-bone-tile{opacity:.38}
+  #d-boneyard.not-turn{cursor:default;pointer-events:none;box-shadow:none!important;background:transparent!important}
+  #d-boneyard.not-turn .d-bone-tile{opacity:.38;filter:brightness(.72)}
   .d-bone-grid{display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:3px;width:54px}
-  .d-bone-tile{width:15px;height:24px;border-radius:3px;background:#263244;border:1px solid rgba(226,232,240,.22);opacity:.44;position:relative}
-  .d-bone-tile::after{content:"";position:absolute;left:2px;right:2px;top:50%;height:1px;background:rgba(255,255,255,.16)}
-  .bt-wrap[data-theme="wood"] .d-bone-tile{background:#2d1f16;border-color:rgba(212,163,89,.26)}
-  #d-boneyard.can-draw .d-bone-tile{opacity:.82}
+  .d-bone-tile{width:15px;height:24px;border-radius:3px;background:linear-gradient(155deg,#334155,#1c2533);border:1px solid rgba(226,232,240,.28);opacity:.44;filter:brightness(.76);position:relative;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:opacity .18s ease,filter .18s ease}
+  .d-bone-tile::after{content:"";position:absolute;left:2px;right:2px;top:50%;height:1px;background:rgba(255,255,255,.18)}
+  .bt-wrap[data-theme="wood"] .d-bone-tile{background:linear-gradient(155deg,#38271d,#20150f);border-color:rgba(212,163,89,.3)}
+  #d-boneyard.can-draw .d-bone-tile{opacity:.72;filter:brightness(.94)}
   .d-bone-cnt{font-size:13px;font-weight:800;color:var(--bt-muted);opacity:.85;line-height:1}
   #d-boneyard.can-draw .d-bone-cnt{color:var(--bt-accent);opacity:1}
 
   #d-board-wrap{position:relative;flex:1;min-width:0;min-height:0;padding:4px;display:flex;flex-direction:column;align-items:center;justify-content:center}
-  #d-board{position:relative;width:100%;height:100%;min-height:140px;overflow:hidden;contain:layout style paint}
-  #d-chain-layer{position:absolute;inset:0;transform-origin:0 0;transition:transform .24s cubic-bezier(.22,1,.36,1)}
-  .d-tile{position:absolute;top:0;left:0;background:#f4efe4;color:#1b222c;border-radius:7px;border:1.5px solid #cbd5e1;box-shadow:0 1px 4px rgba(0,0,0,.28);display:grid;overflow:hidden;box-sizing:border-box;contain:layout style;transform:var(--dt-tf,translate3d(0,0,0));transition:transform .22s cubic-bezier(.22,1,.36,1),opacity .2s ease}
-  .d-tile.d-new{animation:dTileIn .28s cubic-bezier(.22,1,.36,1) both}
-  @keyframes dTileIn{0%{opacity:0;transform:var(--dt-tf,translate3d(0,0,0)) scale(.76)}65%{opacity:1;transform:var(--dt-tf,translate3d(0,0,0)) scale(1.04)}100%{opacity:1;transform:var(--dt-tf,translate3d(0,0,0)) scale(1)}}
+  #d-board{position:relative;width:100%;height:100%;min-height:140px;overflow:hidden;contain:layout style}
+  #d-chain-layer{position:absolute;inset:0;transform-origin:0 0;will-change:transform;transition:transform .2s cubic-bezier(.16,1,.3,1)}
+  .d-tile{position:absolute;top:0;left:0;background:#f4efe4;color:#1b222c;border-radius:7px;border:1.5px solid #cbd5e1;box-shadow:0 3px 8px rgba(0,0,0,.32);display:grid;overflow:hidden;box-sizing:border-box;transition:transform .18s cubic-bezier(.16,1,.3,1),opacity .18s ease}
+  .d-tile.d-new{animation:dTileIn .2s ease}
+  @keyframes dTileIn{0%{opacity:.22}100%{opacity:1}}
   .bt-wrap[data-theme="dark"] .d-tile{background:#e9eef4;border-color:#94a3b8}
   .d-tile.horiz{grid-template-columns:1fr 2px 1fr;grid-template-rows:1fr}
   .d-tile.vert{grid-template-columns:1fr;grid-template-rows:1fr 2px 1fr}
   .d-tile .d-sep{background:#94a3b8}
   .d-half{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:14%;place-items:center;gap:1px}
   .d-pip{width:76%;height:76%;border-radius:50%;background:#18202c}
-  .d-end-btn{position:absolute;top:0;left:0;z-index:8;border-radius:9px;border:2px dashed var(--bt-accent);background:rgba(16,185,129,.22);color:#fff;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;min-height:0;transition:transform .16s cubic-bezier(.22,1,.36,1),background-color .16s ease}
+  .d-end-btn{position:absolute;top:0;left:0;z-index:8;border-radius:9px;border:2px dashed var(--bt-accent);background:rgba(16,185,129,.22);color:#fff;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;min-height:0;transition:transform .14s ease,background .14s ease}
   .bt-wrap[data-theme="wood"] .d-end-btn{background:rgba(212,163,89,.24)}
   .d-end-btn:active{transform:scale(.95)}
 
   #d-msg-row{flex-shrink:0;display:flex;align-items:center;justify-content:center;gap:8px;padding:2px 12px;font-size:12.5px;font-weight:700;color:var(--bt-text);min-height:20px;text-align:center}
-  #d-hand-zone{position:relative;z-index:5;flex-shrink:0;width:min(100%,1020px);margin:0 auto;padding:2px 6px calc(10px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:5px;align-items:center}
+  #d-hand-zone{position:relative;z-index:5;flex-shrink:0;width:min(100%,1020px);margin:0 auto;padding:2px 8px calc(10px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:6px;align-items:center}
   #d-actions{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;min-height:0}
-  #d-hand{--dh-w:42px;--dh-h:77px;--dh-gap:5px;display:flex;flex-wrap:nowrap;align-items:center;justify-content:center;gap:var(--dh-gap);width:100%;max-width:100%;padding:10px 4px 4px;overflow:visible}
-  #d-hand.d-wrap{flex-wrap:wrap;row-gap:7px;padding-top:8px}
-  .d-hand-tile{position:relative;width:var(--dh-w);height:var(--dh-h);flex:0 0 auto;background:#f4efe4;color:#1b222c;border-radius:8px;border:1.5px solid #cbd5e1;display:grid;grid-template-columns:1fr;grid-template-rows:1fr 2px 1fr;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.26);padding:0;contain:layout style;transition:transform .2s cubic-bezier(.22,1,.36,1),opacity .18s ease,border-color .18s ease}
+  #d-hand{display:flex;align-items:center;justify-content:safe center;gap:7px;max-width:100%;overflow-x:auto;padding:10px 10px 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch;touch-action:pan-x}
+  #d-hand::-webkit-scrollbar{display:none}
+  .d-hand-tile{position:relative;width:44px;height:82px;flex-shrink:0;background:#f4efe4;color:#1b222c;border-radius:9px;border:2px solid #cbd5e1;display:grid;grid-template-columns:1fr;grid-template-rows:1fr 2px 1fr;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.3);padding:0;will-change:transform;transition:transform .16s cubic-bezier(.16,1,.3,1),opacity .16s ease,border-color .16s ease}
   .bt-wrap[data-theme="dark"] .d-hand-tile{background:#e9eef4}
   .d-hand-tile .d-sep{background:#94a3b8}
-  .d-hand-tile .d-half{padding:13%}
-  .d-hand-tile.can{transform:translate3d(0,-5px,0);border-color:var(--bt-accent)}
-  .d-hand-tile.sel{transform:translate3d(0,-9px,0);border-color:#f59e0b;box-shadow:0 4px 10px rgba(0,0,0,.38)}
+  .d-hand-tile.can{transform:translateY(-6px);border-color:var(--bt-accent)}
+  .d-hand-tile.sel{transform:translateY(-11px);border-color:#f59e0b;box-shadow:0 8px 18px rgba(0,0,0,.45)}
   .d-hand-tile.dim{opacity:.44;cursor:default}
-  .d-hand-tile.d-drawn{animation:dHandDraw .34s cubic-bezier(.22,1,.36,1) both}
-  @keyframes dHandDraw{0%{opacity:0;transform:translate3d(-14px,6px,0) scale(.82)}65%{opacity:1;transform:translate3d(0,-4px,0) scale(1.04)}100%{opacity:1}}
 
   .bt-pop{position:fixed;inset:0;background:rgba(4,8,14,.74);z-index:40;display:none;align-items:center;justify-content:center;padding:16px}
   .bt-pop-card{background:var(--bt-surf);border:1px solid var(--bt-border);border-radius:16px;padding:18px;width:min(340px,92vw);text-align:center;box-shadow:0 16px 36px rgba(0,0,0,.5)}
@@ -740,18 +737,12 @@ crossorigin="anonymous"></script>
   .ai-buzz-row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
   .ai-buzz-btn{min-height:44px;padding:10px 18px;border-radius:12px;background:linear-gradient(135deg,#f59e0b,#eab308);color:#0f172a;font-size:14.5px;font-weight:900;border:0;cursor:pointer;flex:1}
   .ai-buzz-btn:disabled{opacity:.48;cursor:not-allowed}
-  .ai-opt-unlock-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;flex-wrap:wrap}
-  .ai-opt-unlock-btn{min-height:38px;padding:8px 14px;border-radius:10px;background:linear-gradient(135deg,#38bdf8,#0284c7);color:#fff;font-size:13px;font-weight:800;border:0;cursor:pointer}
-  .ai-opt-unlock-btn:disabled{opacity:.5;cursor:not-allowed}
-  .ai-opt-wait{font-size:11.5px;color:#94a3b8;font-weight:700}
-  .ai-opt-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
-  @media(max-width:480px){.ai-opt-grid{grid-template-columns:1fr}}
-  .ai-opt-btn{min-height:42px;padding:9px 12px;border-radius:11px;border:1.5px solid rgba(56,189,248,.4);background:#0b1726;color:#f1f5f9;font-size:13.5px;font-weight:800;text-align:right;cursor:pointer;transition:transform .08s,background .15s,border-color .15s}
-  .ai-opt-btn:hover:not(:disabled){background:#132842;border-color:#38bdf8}
-  .ai-opt-btn:active:not(:disabled){transform:scale(.98)}
-  .ai-opt-btn:disabled{cursor:not-allowed;opacity:.75}
-  .ai-opt-btn.wrong{background:rgba(127,29,29,.55);border-color:#ef4444;color:#fecaca;text-decoration:line-through}
-  .ai-opt-btn.correct{background:rgba(20,83,45,.68);border-color:#22c55e;color:#dcfce7;opacity:1}
+  .ai-choice-wait{width:100%;text-align:center;color:#fde68a;font-size:13px;font-weight:800;padding:8px 4px}
+  .ai-choice-area{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%;margin-top:9px}
+  .ai-choice-btn{min-height:46px;padding:10px 12px;border-radius:12px;border:1px solid rgba(125,211,252,.45);background:linear-gradient(145deg,#17344b,#102638);color:#f8fafc;font-size:14px;font-weight:800;cursor:pointer;overflow-wrap:anywhere;transition:transform .12s,border-color .12s,background .12s}
+  .ai-choice-btn:active{transform:scale(.98)}
+  .ai-choice-btn:disabled{opacity:.48;cursor:not-allowed}
+  @media(max-width:480px){.ai-choice-area{grid-template-columns:1fr}.ai-choice-btn{min-height:42px}}
   .ai-timer-track{width:100%;height:7px;border-radius:99px;background:rgba(15,23,42,.85);overflow:hidden;margin-top:8px}
   .ai-timer-fill{height:100%;background:linear-gradient(90deg,#ef4444,#f59e0b,#22c55e);transition:width .1s linear}
   .ai-answer-bar{display:none;flex-shrink:0;background:rgba(250,204,21,.12);border-top:1.5px solid rgba(250,204,21,.5);padding:9px 12px;gap:8px;align-items:center}
@@ -762,14 +753,11 @@ crossorigin="anonymous"></script>
   .ai-comp-hint{font-size:11.5px;color:#94a3b8}
   .ai-comp-row{display:flex;gap:6px;align-items:center}
   #aiChatInput{flex:1;min-width:0;text-align:right;background:#162233;color:#fff;border:1px solid rgba(148,163,184,.28);font-size:15px}
-  #aiPermPop,#aiConfigPop,#aiQuizCfgPop{display:none;position:fixed;inset:0;z-index:215;background:rgba(0,0,0,.78);align-items:center;justify-content:center;padding:16px}
-  #aiPermPop.show,#aiConfigPop.show,#aiQuizCfgPop.show{display:flex}
-  .ai-perm-card{background:#111c2d;border:1px solid rgba(56,189,248,.35);border-radius:16px;padding:16px;width:min(400px,92vw);max-height:84dvh;overflow-y:auto;text-align:right}
+  #aiPermPop{display:none;position:fixed;inset:0;z-index:215;background:rgba(0,0,0,.78);align-items:center;justify-content:center;padding:16px}
+  #aiPermPop.show{display:flex}
+  .ai-perm-card{background:#111c2d;border:1px solid rgba(56,189,248,.35);border-radius:16px;padding:16px;width:min(380px,92vw);max-height:80dvh;overflow-y:auto;text-align:right}
   .ai-perm-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;background:#0b1420;border-radius:10px;margin:6px 0;font-size:13.5px}
   .ai-perm-row input[type=checkbox]{width:20px;height:20px}
-  .ai-cfg-label{display:block;font-size:12.5px;font-weight:800;color:#cbd5e1;margin:8px 0 5px}
-  .ai-cfg-select{width:100%;min-height:42px;border-radius:10px;border:1px solid rgba(56,189,248,.4);background:#0b1420;color:#fff;padding:8px 10px;font-size:14px;font-weight:700}
-  .ai-cfg-box{background:#0b1420;border:1px solid rgba(148,163,184,.22);border-radius:11px;padding:10px 12px;font-size:12.5px;line-height:1.65;color:#cbd5e1;margin-top:10px}
   #aiWinModal{display:none;position:fixed;inset:0;z-index:220;background:rgba(4,8,14,.84);align-items:center;justify-content:center;padding:16px}
   #aiWinModal.show{display:flex}
 
@@ -811,7 +799,8 @@ crossorigin="anonymous"></script>
     .d-bone-grid{width:46px;gap:2.5px}
     .d-bone-tile{width:13px;height:21px}
     .d-bone-cnt{font-size:12px}
-    #d-hand{padding:8px 2px 3px}
+    #d-hand{gap:6px;padding:8px 8px 3px}
+    .d-hand-tile{width:38px;height:70px}
   }
   @media(max-height:680px){
     .bt-head{padding-top:calc(40px + env(safe-area-inset-top))}
@@ -823,7 +812,23 @@ crossorigin="anonymous"></script>
     *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
   }
 </style>
-<script src="/_aistudio-iframe.js?v=659ba4cc"></script></head>
+<script src="/_aistudio-iframe.js?v=659ba4cc"></script><script src="/_aistudio-iframe.js?v=659ba4cc"></script><script src="/_aistudio-iframe.js?v=659ba4cc"></script><style id="mobile-game-performance-overrides">
+  /* Domino: show the hand as a compact, readable grid instead of hiding tiles off-screen. */
+  #d-hand-zone{width:min(100%,1020px);gap:4px;padding:2px 8px calc(7px + env(safe-area-inset-bottom))}
+  #d-hand{display:grid;grid-template-columns:repeat(auto-fit,minmax(34px,44px));justify-content:center;align-content:center;justify-items:center;gap:7px 6px;width:100%;max-width:100%;max-height:min(25vh,190px);overflow-x:hidden;overflow-y:auto;padding:8px 4px 5px;overscroll-behavior:contain;touch-action:pan-y}
+  .d-hand-tile{width:100%;max-width:44px;height:auto;aspect-ratio:44/82;min-width:0;flex-shrink:1;will-change:transform;}
+  .d-hand-tile.can{transform:translateY(-3px)}
+  .d-hand-tile.sel{transform:translateY(-5px)}
+  @media(max-width:520px){
+    #d-hand{grid-template-columns:repeat(auto-fit,minmax(31px,38px));gap:6px 5px;max-height:min(26vh,174px);padding:6px 3px 4px}
+    .d-hand-tile{max-width:38px;border-radius:7px;box-shadow:0 2px 6px rgba(0,0,0,.24)}
+    .d-hand-tile.can{transform:translateY(-2px)}
+    .d-hand-tile.sel{transform:translateY(-4px)}
+    .d-hand-tile.sel{box-shadow:0 4px 9px rgba(0,0,0,.32)}
+  }
+  @media(max-height:620px){#d-hand{max-height:22vh;gap:4px 5px;padding-top:4px}}
+</style>
+</head>
 <body>
 
 <div id="toastHost" aria-live="polite"></div>
@@ -1033,7 +1038,7 @@ crossorigin="anonymous"></script>
     <button type="button" class="ai-mode-card on" data-aimode="quiz" onclick="AiChat.setMode('quiz')">
       <span>🧠</span>
       <strong>أسئلة وألغاز</strong>
-      <small id="aiLobbyQuizSub">جرس 7ث • 10 نقاط</small>
+      <small>جرس 7 ثواني • الأول لـ 10 نقاط</small>
     </button>
   </div>
   <div id="aiPassGate" class="ai-pass-box">
@@ -1056,7 +1061,7 @@ crossorigin="anonymous"></script>
 <div id="replayRow" style="margin-top:10px"><button onclick="Game.askReset()">العب تاني 🔄</button></div>
 
 <div id="resetBox">
-  <span id="resetBoxText">صاحبك عايز يلعب تاني؟</span>
+  صاحبك عايز يلعب تاني؟
   <br><br>
   <button onclick="Game.answerReset(true)">موافق ✅</button>
   <button class="red" onclick="Game.answerReset(false)">لا ❌</button>
@@ -1398,11 +1403,9 @@ crossorigin="anonymous"></script>
     <div class="ai-top-actions">
       <button type="button" class="ai-tbtn primary" id="aiHostStartActionBtn" onclick="AiChat.hostTriggerNext()" style="display:none">سؤال جديد ▶️</button>
       <button type="button" class="ai-tbtn" id="aiSwitchModeBtn" onclick="AiChat.hostToggleMode()" style="display:none">تبديل المود 🔄</button>
-      <button type="button" class="ai-tbtn" id="aiQuizCfgBtn" onclick="AiChat.openQuizConfig()" title="إعدادات الأسئلة" aria-label="إعدادات الأسئلة" style="display:none;padding:6px 9px!important">⚙️</button>
-      <button type="button" class="ai-tbtn" id="aiConfigBtn" onclick="AiChat.openAiConfig()" style="display:none">AI</button>
       <button type="button" class="ai-tbtn" id="aiPermBtn" onclick="AiChat.openPermissions()" style="display:none">🔐 صلاحيات ai:</button>
       <button type="button" class="ai-tbtn warn" id="aiAutoToggleBtn" onclick="AiChat.toggleAutobusPanel()" style="display:none">لوحة الكلمات 🚌</button>
-      <button type="button" class="ai-tbtn" id="aiClearMemBtn" onclick="AiChat.clearMemory()" title="مسح ذاكرة آخر 30 رسالة" style="display:none">مسح المحادثة 🗑️</button>
+      <button type="button" class="ai-tbtn" onclick="AiChat.clearMemory()" title="مسح ذاكرة آخر 30 رسالة">مسح الذاكرة 🗑️</button>
       <button type="button" class="ai-tbtn danger" onclick="AiChat.exitToLobby()">خروج</button>
     </div>
   </div>
@@ -1433,7 +1436,7 @@ crossorigin="anonymous"></script>
       <div class="ai-comp-tools">
         <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
           <button type="button" class="ai-tbtn" id="aiAskToggleBtn" onclick="AiChat.toggleAskAi()" style="display:none">🤖 اسأل الـ AI: مغلق</button>
-          <span class="ai-comp-hint" id="aiPermHint">الشات العادي لا يستهلك طلبات الـ AI • ابدأ بـ ai: عند السماح</span>
+          <span class="ai-comp-hint" id="aiPermHint">Gemini مباشر من الملف • الشات العادي لا يستهلك طلبات AI</span>
         </div>
         <span class="ai-comp-hint" id="aiMemCountLbl">الذاكرة: 0/30</span>
       </div>
@@ -1447,77 +1450,10 @@ crossorigin="anonymous"></script>
 
 <div id="aiPermPop" onclick="if(event.target===this)AiChat.closePermissions()">
   <div class="ai-perm-card">
-    <h3 style="margin:0 0 8px;font-size:16px">🔐 صلاحية مخاطبة ميمي</h3>
-    <p style="margin:0 0 10px;font-size:12px;color:#94a3b8;line-height:1.5">المعلم عليه ✅ يقدر يبدأ رسالته بـ <b>ai:</b> ويسأل ميمي.</p>
+    <h3 style="margin:0 0 8px;font-size:16px">🔐 صلاحية مخاطبة الـ AI</h3>
+    <p style="margin:0 0 10px;font-size:12px;color:#94a3b8;line-height:1.5">المعلم عليه ✅ يقدر يبدأ رسالته بـ <b>ai:</b> ويسأل الذكاء الاصطناعي.</p>
     <div id="aiPermList"></div>
     <button type="button" class="gray" onclick="AiChat.closePermissions()" style="width:100%;margin-top:10px">إغلاق</button>
-  </div>
-</div>
-
-<div id="aiConfigPop" onclick="if(event.target===this)AiChat.closeAiConfig()">
-  <div class="ai-perm-card">
-    <h3 style="margin:0 0 6px;font-size:16px">🤖 إعدادات ميمي (للهوست فقط)</h3>
-    <p style="margin:0 0 10px;font-size:12px;color:#94a3b8;line-height:1.55">اختر نموذج الذكاء الاصطناعي أو افحص حالة مفاتيح التشغيل بدون إنهاء الجيم.</p>
-
-    <label class="ai-cfg-label" for="aiModelSelect">النموذج المستخدم حالياً:</label>
-    <select id="aiModelSelect" class="ai-cfg-select">
-      <option value="gemini-3.5-flash-lite">Gemini 3.5 Flash Lite (الافتراضي · 500 رسالة/مفتاح)</option>
-      <option value="gemini-3.8-flash">Gemini 3.8 Flash</option>
-      <option value="gemini-4-hydrogen">Gemini 4 Hydrogen</option>
-      <option value="gemini-3.6-flash">Gemini 3.6 Flash</option>
-      <option value="gemini-3.1-flash-lite">Gemini 3.1 Flash Lite</option>
-      <option value="gemini-3-flash">Gemini 3 Flash</option>
-    </select>
-
-    <div class="ai-cfg-box">
-      <div id="aiConfigKeyStatus" style="font-weight:800;color:#38bdf8">جاري فحص حالة المفاتيح...</div>
-      <div style="margin-top:6px;font-size:11.5px;color:#94a3b8">
-        لحماية مفاتيحك من الظهور للمتصفح، تُدار مفاتيح API بأمان من لوحة السيرفر <b>Settings &gt; Secrets</b> (<code dir="ltr">GEMINI_API_KEY</code>، <code dir="ltr">GEMINI_API_KEY_2</code>، <code dir="ltr">GEMINI_API_KEYS</code>) مع تبديل تلقائي عند انتهاء الحد اليومي (500 رسالة/مفتاح).
-      </div>
-    </div>
-
-    <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
-      <button type="button" class="ai-tbtn primary" id="aiSaveModelBtn" onclick="AiChat.saveModelChoice()" style="flex:1;min-height:40px">حفظ النموذج ✅</button>
-      <button type="button" class="ai-tbtn warn" id="aiResetKeysBtn" onclick="AiChat.resetKeyPool()" style="flex:1;min-height:40px">تحديث المفاتيح 🔄</button>
-    </div>
-    <button type="button" class="gray" onclick="AiChat.closeAiConfig()" style="width:100%;margin-top:8px">إغلاق</button>
-  </div>
-</div>
-
-<div id="aiQuizCfgPop" onclick="if(event.target===this)AiChat.closeQuizConfig()">
-  <div class="ai-perm-card">
-    <h3 style="margin:0 0 10px;font-size:16px">⚙️ إعدادات الأسئلة</h3>
-
-    <label class="ai-cfg-label" for="aiQuizTargetSelect">نقاط الفوز</label>
-    <select id="aiQuizTargetSelect" class="ai-cfg-select">
-      <option value="5">5 نقاط</option>
-      <option value="10" selected>10 نقاط</option>
-      <option value="15">15 نقطة</option>
-      <option value="20">20 نقطة</option>
-    </select>
-
-    <label class="ai-cfg-label" for="aiQuizCatSelect">المجال</label>
-    <select id="aiQuizCatSelect" class="ai-cfg-select">
-      <option value="mixed" selected>متنوع (شامل)</option>
-      <option value="general_science">معلومات عامة وعلوم</option>
-      <option value="arts">فنون (عربية ومصرية وعالمية)</option>
-      <option value="religious">ديني</option>
-      <option value="sports">رياضي</option>
-      <option value="puzzles">ألغاز</option>
-    </select>
-
-    <label class="ai-cfg-label" for="aiQuizDiffSelect">الصعوبة</label>
-    <select id="aiQuizDiffSelect" class="ai-cfg-select">
-      <option value="auto" selected>متدرج تلقائي</option>
-      <option value="easy">سهل</option>
-      <option value="medium">متوسط</option>
-      <option value="hard">صعب</option>
-    </select>
-
-    <div style="display:flex;gap:8px;margin-top:12px">
-      <button type="button" class="ai-tbtn primary" onclick="AiChat.saveQuizConfig()" style="flex:1;min-height:40px">حفظ ✅</button>
-      <button type="button" class="gray" onclick="AiChat.closeQuizConfig()" style="flex:1;min-height:40px">إغلاق</button>
-    </div>
   </div>
 </div>
 
@@ -1540,6 +1476,7 @@ crossorigin="anonymous"></script>
 const C4_ROWS = 6, C4_COLS = 7;
 const S = {
   peer:null, peerConnecting:false, conn:null, fastConn:null, conns:{}, fastConns:{}, members:{}, hostId:"", peerReconnectTried:false,
+  fastReconnectTimer:null, fastReconnectAttempts:0, fastReconnectBusy:false,
   usingTurn:false, turnPeers:new Set(),
   myName:"", myPeerId:"", roomCode:"", roomMode:"duo", isHost:false, approved:false, connected:false, pendingJoin:false,
   gameType:"xo", board:["","","","","","","","",""], mySymbol:"", myTurn:false, gameOver:false, round:1, scoreX:0, scoreO:0,
@@ -1653,13 +1590,16 @@ function tuneOpusSdp(sdp){
     return sdp.replace(new RegExp('(a=rtpmap:'+pt+'\\s+[^\\r\\n]+\\r?\\n)'),'$1a=fmtp:'+pt+' '+params.join(';')+'\r\n');
   }catch(e){ return sdp; }
 }
-const STUN_FIRST_MS=3500;
-const FAST_STUN_MS=3500;
+const STUN_FIRST_MS=6500;
+function isDirectFileLaunch(){ return !!(window.location && window.location.protocol==='file:'); }
+function canRequestTurnCredentials(){ return !!TURN_WORKER_URL && !isDirectFileLaunch(); }
 function _cloneIceList(servers){
   return (Array.isArray(servers)?servers:[]).map(s=>Array.isArray(s?.urls)?{...s,urls:s.urls.slice()}:{...s});
 }
 function makePeerConfig(servers){
-  return {config:{iceServers:_cloneIceList(servers),iceCandidatePoolSize:2},sdpTransform:tuneOpusSdp};
+  // Always use TLS/WSS for PeerJS signalling, including when the HTML is opened
+  // directly from file:// (where protocol auto-detection can be inconsistent).
+  return {host:'0.peerjs.com',port:443,path:'/',secure:true,config:{iceServers:_cloneIceList(servers),iceCandidatePoolSize:2},sdpTransform:tuneOpusSdp};
 }
 const PEER_OPTIONS=makePeerConfig(ICE_SERVERS);
 
@@ -1693,10 +1633,13 @@ function _mergeIceServers(fetched){
   return out;
 }
 function hasTurnBackup(){
-  return !!TURN_WORKER_URL || !!(TURN_URL && TURN_USERNAME && TURN_CREDENTIAL);
+  // A file:// page has an opaque origin ('null'); a protected TURN Worker
+  // normally rejects that origin by design. Keep direct STUN available instead
+  // of attempting a doomed credential fetch and disturbing the P2P attempt.
+  return canRequestTurnCredentials() || !!(TURN_URL && TURN_USERNAME && TURN_CREDENTIAL);
 }
 async function resolveTurnServers(){
-  if(!TURN_WORKER_URL) return ICE_SERVERS;
+  if(!canRequestTurnCredentials()) return ICE_SERVERS;
   const now=Date.now();
   if(_iceCache.servers && _hasTurnRelay(_iceCache.servers) && now<_iceCache.expiresAt) return _iceCache.servers;
   if(_iceCache.promise) return _iceCache.promise;
@@ -1733,15 +1676,10 @@ async function ensureTurnServers(){
   if(_iceCache.servers && _hasTurnRelay(_iceCache.servers) && Date.now()<_iceCache.expiresAt) return _iceCache.servers;
   return await resolveTurnServers();
 }
-function withPeerIceServers(peer, servers, fn){
-  if(!peer || !peer.options || !peer.options.config) return fn();
-  const prev=_cloneIceList(peer.options.config.iceServers || ICE_SERVERS);
-  if(Array.isArray(servers) && servers.length){
-    peer.options.config.iceServers=_cloneIceList(servers);
-  }
-  try{ return fn(); }
-  finally{ peer.options.config.iceServers=prev; }
+function warmTurnServers(){
+  if(canRequestTurnCredentials()) resolveTurnServers().catch(()=>{});
 }
+// TURN credentials are fetched only after the STUN-first connection attempt needs a relay.
 async function resolvePeerOptions(){
   const servers=await resolveTurnServers();
   return makePeerConfig(servers);
@@ -1749,9 +1687,12 @@ async function resolvePeerOptions(){
 function callWithPeerTurn(pid, fn){
   const p=S.peer;
   if(!p || !p.options || !p.options.config) return fn();
-  const needTurn=S.turnPeers.has(pid) || (S.usingTurn && pid===S.hostId);
+  const needTurn=S.usingTurn || S.turnPeers.has(pid);
   const turnList=(needTurn && _iceCache.servers && _hasTurnRelay(_iceCache.servers))?_cloneIceList(_iceCache.servers):null;
-  return withPeerIceServers(p, turnList || ICE_SERVERS, fn);
+  const prev=p.options.config.iceServers;
+  if(turnList) p.options.config.iceServers=turnList;
+  try{ return fn(); }
+  finally{ if(turnList && !S.usingTurn) p.options.config.iceServers=prev; }
 }
 
 (function patchWebRtcFastChannel(){
@@ -1802,16 +1743,16 @@ const FastBin = (() => {
         dv.setUint8(25, u8(obj.scO));
         dv.setInt16(26, c16(obj.px*100, 32767), true);
         dv.setInt16(28, c16(obj.py*100, 32767), true);
-        dv.setInt16(30, c16(obj.pvx*100, 32767), true);
-        dv.setInt16(32, c16(obj.pvy*100, 32767), true);
+        dv.setInt16(30, c16(obj.pvx*10, 32767), true);
+        dv.setInt16(32, c16(obj.pvy*10, 32767), true);
         dv.setInt16(34, c16(obj.xX*100, 32767), true);
         dv.setInt16(36, c16(obj.yX*100, 32767), true);
-        dv.setInt16(38, c16(obj.vxX*100, 32767), true);
-        dv.setInt16(40, c16(obj.vyX*100, 32767), true);
+        dv.setInt16(38, c16(obj.vxX, 32767), true);
+        dv.setInt16(40, c16(obj.vyX, 32767), true);
         dv.setInt16(42, c16(obj.xO*100, 32767), true);
         dv.setInt16(44, c16(obj.yO*100, 32767), true);
-        dv.setInt16(46, c16(obj.vxO*100, 32767), true);
-        dv.setInt16(48, c16(obj.vyO*100, 32767), true);
+        dv.setInt16(46, c16(obj.vxO, 32767), true);
+        dv.setInt16(48, c16(obj.vyO, 32767), true);
         return buf;
       }
       if(obj.type==='game:hockey-paddle'){
@@ -1823,8 +1764,8 @@ const FastBin = (() => {
         dv.setUint32(8, u32(obj.ts), true);
         dv.setInt16(12, c16(obj.x*100, 32767), true);
         dv.setInt16(14, c16(obj.y*100, 32767), true);
-        dv.setInt16(16, c16(obj.vx*100, 32767), true);
-        dv.setInt16(18, c16(obj.vy*100, 32767), true);
+        dv.setInt16(16, c16(obj.vx, 32767), true);
+        dv.setInt16(18, c16(obj.vy, 32767), true);
         return buf;
       }
       if(obj.type==='game:race-clock'){
@@ -1919,16 +1860,16 @@ const FastBin = (() => {
           scO:dv.getUint8(25),
           px:dv.getInt16(26, true)/100,
           py:dv.getInt16(28, true)/100,
-          pvx:dv.getInt16(30, true)/100,
-          pvy:dv.getInt16(32, true)/100,
+          pvx:dv.getInt16(30, true)/10,
+          pvy:dv.getInt16(32, true)/10,
           xX:dv.getInt16(34, true)/100,
           yX:dv.getInt16(36, true)/100,
-          vxX:dv.getInt16(38, true)/100,
-          vyX:dv.getInt16(40, true)/100,
+          vxX:dv.getInt16(38, true),
+          vyX:dv.getInt16(40, true),
           xO:dv.getInt16(42, true)/100,
           yO:dv.getInt16(44, true)/100,
-          vxO:dv.getInt16(46, true)/100,
-          vyO:dv.getInt16(48, true)/100
+          vxO:dv.getInt16(46, true),
+          vyO:dv.getInt16(48, true)
         };
       }
       if(t===T_HOCKEY_PADDLE){
@@ -1940,8 +1881,8 @@ const FastBin = (() => {
           ts:dv.getUint32(8, true),
           x:dv.getInt16(12, true)/100,
           y:dv.getInt16(14, true)/100,
-          vx:dv.getInt16(16, true)/100,
-          vy:dv.getInt16(18, true)/100
+          vx:dv.getInt16(16, true),
+          vy:dv.getInt16(18, true)
         };
       }
       if(t===T_RACE_CLOCK){
@@ -2035,7 +1976,7 @@ const Net = {
       try{ S.fastConn.send(bin); return true; }catch(e){}
     }
     const now=performance.now();
-    if(Net._lastFbHost && now-Net._lastFbHost<32) return false;
+    if(Net._lastFbHost && now-Net._lastFbHost<(1000/60)) return false;
     Net._lastFbHost=now;
     if(S.conn && S.conn.dataChannel && S.conn.dataChannel.bufferedAmount>12288) return false;
     return Net.sendToHost(bin || obj);
@@ -2055,7 +1996,7 @@ const Net = {
       }
       if(c && c.open){
         Net._lastFbPeer=Net._lastFbPeer||{};
-        if(Net._lastFbPeer[pid] && now-Net._lastFbPeer[pid]<32) return;
+        if(Net._lastFbPeer[pid] && now-Net._lastFbPeer[pid]<(1000/60)) return;
         Net._lastFbPeer[pid]=now;
         if(c.dataChannel && c.dataChannel.bufferedAmount>12288) return;
         try{ c.send(bin || obj); }catch(e){}
@@ -2063,6 +2004,67 @@ const Net = {
     });
   }
 };
+
+// Recover only the unreliable gameplay channel. The reliable room channel stays
+// untouched, and a single guarded retry loop prevents duplicate DataConnections.
+function scheduleClientFastReconnect(delayOverride){
+  if(S.isHost || S.manualLeave || !S.approved || !S.peer || S.peer.destroyed || !S.conn || !S.conn.open) return;
+  if(S.fastConn && (S.fastConn.open || S.fastConn._ayFastOpening)) return;
+  if(S.fastReconnectTimer || S.fastReconnectBusy) return;
+  const delay = Number.isFinite(delayOverride) ? delayOverride : Math.min(5000, 250 * Math.pow(2, Math.min(S.fastReconnectAttempts, 5)));
+  S.fastReconnectTimer = setTimeout(()=>{
+    S.fastReconnectTimer = null;
+    const peer = S.peer;
+    if(S.isHost || S.manualLeave || !S.approved || !peer || peer!==S.peer || peer.destroyed || !S.conn || !S.conn.open || (S.fastConn && S.fastConn.open)) return;
+    let fc;
+    S.fastReconnectBusy = true;
+    try{
+      fc = peer.connect(S.hostId || ('xo-' + S.roomCode), {reliable:false, serialization:'raw', metadata:{channel:'race-fast'}});
+      if(!fc) throw new Error('fast channel unavailable');
+      fc._ayFastOpening = true;
+      S.fastConn = fc;
+      const setBinary = ()=>{ if(fc.dataChannel) try{ fc.dataChannel.binaryType='arraybuffer'; }catch(e){} };
+      setBinary();
+      fc.on('open', ()=>{
+        if(fc!==S.fastConn || fc._aySuperseded || peer!==S.peer) return;
+        setBinary();
+        fc._ayFastOpening = false;
+        S.fastReconnectAttempts = 0;
+        S.fastReconnectBusy = false;
+        if(typeof NetStats!=='undefined' && NetStats.sync) NetStats.sync(true);
+        log('رجعت قناة اللعب السريعة');
+      });
+      fc.on('data', d=>{ if(fc===S.fastConn && !fc._aySuperseded) Router.clientFast(d); });
+      const failed = ()=>{
+        if(fc!==S.fastConn || fc._aySuperseded) return;
+        S.fastConn = null;
+        fc._ayFastOpening = false;
+        S.fastReconnectBusy = false;
+        S.fastReconnectAttempts = Math.min(8, S.fastReconnectAttempts + 1);
+        scheduleClientFastReconnect();
+      };
+      fc.on('close', failed);
+      fc.on('error', failed);
+      // If PeerJS never opens or closes the DataConnection, release the guard
+      // and retry with backoff. A later open event is ignored after supersession.
+      setTimeout(()=>{
+        if(fc===S.fastConn && !fc.open && fc._ayFastOpening){
+          fc._aySuperseded = true;
+          try{ fc.close(); }catch(e){}
+          S.fastConn = null;
+          fc._ayFastOpening = false;
+          S.fastReconnectBusy = false;
+          S.fastReconnectAttempts = Math.min(8, S.fastReconnectAttempts + 1);
+          scheduleClientFastReconnect();
+        }
+      }, 7000);
+    }catch(e){
+      S.fastReconnectBusy = false;
+      S.fastReconnectAttempts = Math.min(8, S.fastReconnectAttempts + 1);
+      scheduleClientFastReconnect();
+    }
+  }, delay);
+}
 
 const NetStats = (() => {
   let _timer=null, _boot=null, _busy=false, _pid='', _rtt=null, _kind='-';
@@ -2098,7 +2100,7 @@ const NetStats = (() => {
       const gameConn=(S.fastConn && S.fastConn.open)?S.fastConn:S.conn;
       return {id:S.hostId||('xo-'+S.roomCode),c:gameConn};
     }
-    const pref=[S.playerOId,S.playerXId,...S.racePlayers,...S.snakePlayers,...S.unoPlayers,...S.dominoPlayers,...S.aiPlayers];
+    const pref=[S.playerOId,S.playerXId,...S.racePlayers,...S.snakePlayers,...S.unoPlayers,...S.dominoPlayers];
     for(const id of pref){
       if(id && id!==S.myPeerId && isApproved(id) && S.conns[id] && S.conns[id].open){
         const gameConn=(S.fastConns[id] && S.fastConns[id].open)?S.fastConns[id]:S.conns[id];
@@ -2290,11 +2292,14 @@ const Room = {
     if(opts.destroyPeer) Room.destroyPeer();
     if(opts.cancelReconnect){ Room.cancelAutoRejoin(); S.lastRoomCode=""; S.reconnectAttempts=0; }
     if(typeof NetStats!=='undefined') NetStats.stop();
+    if(S.fastReconnectTimer){ clearTimeout(S.fastReconnectTimer); S.fastReconnectTimer=null; }
+    S.fastReconnectAttempts=0; S.fastReconnectBusy=false;
     S.conn=null; S.fastConn=null; S.conns={}; S.fastConns={};
     if(!opts.keepTurn){ S.usingTurn=false; }
     S.turnPeers.clear();
     if(Room._stunTimer){ clearTimeout(Room._stunTimer); Room._stunTimer=null; }
-    if(Room._fastStunTimer){ clearTimeout(Room._fastStunTimer); Room._fastStunTimer=null; }
+    if(Room._hostTurnResetTimer){ clearTimeout(Room._hostTurnResetTimer); Room._hostTurnResetTimer=null; }
+    Room._hostTurnUntil=0;
     if(!opts.keepMembers) S.members={};
     if(!opts.keepHost) S.hostId="";
     if(!opts.keepRoomCode) S.roomCode="";
@@ -2383,10 +2388,18 @@ const Room = {
   },
   clearStunTimers(){
     if(Room._stunTimer){ clearTimeout(Room._stunTimer); Room._stunTimer=null; }
-    if(Room._fastStunTimer){ clearTimeout(Room._fastStunTimer); Room._fastStunTimer=null; }
+    if(Room._hostTurnResetTimer){ clearTimeout(Room._hostTurnResetTimer); Room._hostTurnResetTimer=null; }
+  },
+  scheduleClientTurnReset(peer){
+    if(Room._clientTurnResetTimer) clearTimeout(Room._clientTurnResetTimer);
+    Room._clientTurnResetTimer=setTimeout(()=>{
+      Room._clientTurnResetTimer=null;
+      if(peer===S.peer && peer?.options?.config) peer.options.config.iceServers=_cloneIceList(ICE_SERVERS);
+    },8000);
   },
   destroyPeer(){
     Room.clearStunTimers();
+    if(Room._clientTurnResetTimer){ clearTimeout(Room._clientTurnResetTimer); Room._clientTurnResetTimer=null; }
     const p=S.peer;
     S.peer=null;
     S.peerReconnectTried=false;
@@ -2414,38 +2427,17 @@ const Room = {
       S.myPeerId=id; S.hostId=id; S.members[id]={name:S.myName,status:"approved"}; S.connected=true; S.approved=true; Room.updateEye(); Room.render(); Voice.enableBtn(); setStatus('yellow','مستني صاحبك يدخل... '+code);
     });
     p.on('connection', c=>{
-      // Keep host peer strictly STUN-first; apply TURN only per-connection when the guest falls back or ICE fails.
-      const attachHostTurnOnDemand=(conn, forceNow=false)=>{
-        if(!hasTurnBackup()) return;
-        let turnApplied=false;
-        const applyPeerTurn=servers=>{
+      if(c.metadata && c.metadata.turnFallback){
+        const applyHostTurn=servers=>{
           if(p!==S.peer || !Array.isArray(servers) || !_hasTurnRelay(servers)) return;
-          const pc=conn.peerConnection;
-          if(!pc) return;
-          try{
-            pc.setConfiguration?.({iceServers:_cloneIceList(servers)});
-            if(pc.signalingState==='stable' && (pc.iceConnectionState==='failed' || pc.iceConnectionState==='disconnected')){
-              pc.restartIce?.();
-            }
-          }catch(e){}
+          const cloned=_cloneIceList(servers);
+          // Apply relay candidates only to this peer connection. Do not mutate
+          // the host's global PeerJS config and accidentally route later peers/voice through TURN.
+          try{ c.peerConnection?.setConfiguration?.({iceServers:cloned}); }catch(e){}
         };
-        const activate=()=>{
-          if(turnApplied) return;
-          turnApplied=true;
-          S.turnPeers.add(conn.peer);
-          if(_iceCache.servers && _hasTurnRelay(_iceCache.servers)) applyPeerTurn(_iceCache.servers);
-          else resolveTurnServers().then(applyPeerTurn).catch(()=>{});
-        };
-        if(forceNow) activate();
-        const pc=conn.peerConnection;
-        if(pc && typeof pc.addEventListener==='function'){
-          pc.addEventListener('iceconnectionstatechange', ()=>{
-            if(p===S.peer && pc.iceConnectionState==='failed') activate();
-          });
-        }
-      };
-      attachHostTurnOnDemand(c, !!(c.metadata && c.metadata.turnFallback));
-
+        if(_iceCache.servers && _hasTurnRelay(_iceCache.servers)) applyHostTurn(_iceCache.servers);
+        else resolveTurnServers().then(applyHostTurn).catch(()=>{});
+      }
       if(c.metadata && c.metadata.channel==='race-fast'){
         const prevFast=S.fastConns[c.peer];
         S.fastConns[c.peer]=c;
@@ -2500,7 +2492,7 @@ const Room = {
     if(!isAuto){ Room.cancelAutoRejoin(); S.reconnectAttempts=0; }
     S.lastRoomCode=code;
     Room.resetRoster();
-    S.isHost=false; S.mySymbol="O"; S.pendingJoin=true; S.roomCode=code; S.hostId="xo-"+code; if(!isAuto) S.usingTurn=false;
+    S.isHost=false; S.mySymbol="O"; S.pendingJoin=true; S.roomCode=code; S.hostId="xo-"+code;
     setStatus('yellow',isAuto?'جاري الرجوع للغرفة '+code+'...':'بتحاول تدخل '+code+'...'); log(isAuto?("محاولة رجوع: "+code):("بتحاول تدخل: "+code));
     const p=new Peer(makePeerConfig(ICE_SERVERS));
     S.peer=p;
@@ -2508,130 +2500,129 @@ const Room = {
     let connOpened=false;
     let fastOpened=false;
     let turnTried=false;
-    let fastTurnTried=false;
     Voice.setupIncoming(p);
 
-    const openFastChannel=(fastUseTurn, turnServersList=null)=>{
-      if(p!==S.peer || S.manualLeave || !S.conn || !S.conn.open) return;
-      fastOpened=false;
-      if(Room._fastStunTimer){ clearTimeout(Room._fastStunTimer); Room._fastStunTimer=null; }
-      const oldFast=S.fastConn;
-      if(oldFast) oldFast._aySuperseded=true;
-      const metaFast=fastUseTurn?{channel:"race-fast",turnFallback:true}:{channel:"race-fast"};
-      let fc=null;
-      try{
-        const fastIce=(fastUseTurn && Array.isArray(turnServersList))?turnServersList:ICE_SERVERS;
-        fc=withPeerIceServers(p, fastIce, ()=>p.connect("xo-"+code,{reliable:false,serialization:'raw',metadata:metaFast}));
-      }catch(e){ return; }
-      S.fastConn=fc;
-      if(oldFast){ try{oldFast.close();}catch(e){} }
-      const forceClientArrBuf=()=>{ if(fc.dataChannel) try{ fc.dataChannel.binaryType='arraybuffer'; }catch(e){} };
-      forceClientArrBuf();
-      const triggerFastTurn=async()=>{
-        if(fastUseTurn || fastTurnTried || fastOpened || S.manualLeave || p!==S.peer || !connOpened || !hasTurnBackup()) return;
-        fastTurnTried=true;
-        if(Room._fastStunTimer){ clearTimeout(Room._fastStunTimer); Room._fastStunTimer=null; }
-        const servers=await resolveTurnServers();
-        if(fastOpened || S.manualLeave || p!==S.peer || !connOpened) return;
-        if(!_hasTurnRelay(servers)){
-          if(_iceCache.lastErr) log('تعذر تحميل المسار الاحتياطي (TURN: '+_iceCache.lastErr+')');
-          return;
-        }
-        openFastChannel(true, servers);
-      };
-      if(!fastUseTurn && fc.peerConnection && typeof fc.peerConnection.addEventListener==='function'){
-        fc.peerConnection.addEventListener('iceconnectionstatechange', ()=>{
-          if(fc===S.fastConn && !fc._aySuperseded && fc.peerConnection?.iceConnectionState==='failed'){
-            triggerFastTurn();
-          }
-        });
-      }
-      fc.on('open', ()=>{
-        forceClientArrBuf();
-        if(fc===S.fastConn && !fc._aySuperseded){
-          fastOpened=true;
-          if(Room._fastStunTimer){ clearTimeout(Room._fastStunTimer); Room._fastStunTimer=null; }
-          if(fastUseTurn) log('تم فتح قناة اللعب السريعة عبر TURN');
-        }
-      });
-      fc.on('data', d=>{ if(fc===S.fastConn && !fc._aySuperseded) Router.clientFast(d); });
-      fc.on('close', ()=>{
-        if(S.fastConn===fc) S.fastConn=null;
-        if(!fastOpened && !fastUseTurn && !fc._aySuperseded) triggerFastTurn();
-      });
-      fc.on('error', ()=>{
-        if(S.fastConn===fc) S.fastConn=null;
-        if(!fastOpened && !fastUseTurn && !fc._aySuperseded) triggerFastTurn();
-      });
-      if(!fastUseTurn && hasTurnBackup()){
-        Room._fastStunTimer=setTimeout(triggerFastTurn, FAST_STUN_MS);
-      }
-    };
-
-    const openPrimaryChannel=(useTurn, turnServersList=null)=>{
+    const openChannels=(useTurn)=>{
       if(p!==S.peer || S.manualLeave) return;
       connOpened=false;
       fastOpened=false;
-      Room.clearStunTimers();
       const oldConn=S.conn;
       const oldFast=S.fastConn;
       if(oldConn) oldConn._aySuperseded=true;
       if(oldFast) oldFast._aySuperseded=true;
       const metaMain=useTurn?{turnFallback:true}:undefined;
-      const iceToUse=(useTurn && Array.isArray(turnServersList))?turnServersList:ICE_SERVERS;
-      const c=withPeerIceServers(p, iceToUse, ()=>p.connect("xo-"+code,metaMain?{reliable:true,metadata:metaMain}:{reliable:true}));
+      const metaFast=useTurn?{channel:"race-fast",turnFallback:true}:{channel:"race-fast"};
+      const c=p.connect("xo-"+code,metaMain?{reliable:true,metadata:metaMain}:{reliable:true});
       S.conn=c; S.conns["xo-"+code]=c;
       if(oldConn){ try{oldConn.close();}catch(e){} }
-      if(oldFast){ S.fastConn=null; try{oldFast.close();}catch(e){} }
-
-      const triggerTurnFallback=async()=>{
-        if(useTurn || turnTried || connOpened || S.manualLeave || p!==S.peer || !hasTurnBackup()) return;
-        turnTried=true;
-        Room.clearStunTimers();
-        setStatus('yellow','STUN لم يستجب؛ جاري تفعيل المسار الاحتياطي (TURN)...');
-        const servers=await resolveTurnServers();
-        if(connOpened || S.manualLeave || p!==S.peer) return;
-        if(!_hasTurnRelay(servers)){
-          if(_iceCache.lastErr) log('تعذر تحميل المسار الاحتياطي (TURN: '+_iceCache.lastErr+')');
-          return;
-        }
-        S.usingTurn=true;
-        S.turnPeers.add("xo-"+code);
-        openPrimaryChannel(true, servers);
-      };
-
-      if(!useTurn && c.peerConnection && typeof c.peerConnection.addEventListener==='function'){
-        c.peerConnection.addEventListener('iceconnectionstatechange', ()=>{
-          if(c===S.conn && !c._aySuperseded && !connOpened && c.peerConnection?.iceConnectionState==='failed'){
-            triggerTurnFallback();
-          }
-        });
-      }
-
       c.on('open', ()=>{
         if(c!==S.conn || c._aySuperseded || p!==S.peer) return;
         connOpened=true;
-        S.usingTurn=!!useTurn;
-        if(Room._stunTimer){ clearTimeout(Room._stunTimer); Room._stunTimer=null; }
+        if(fastOpened) Room.clearStunTimers();
         setStatus('yellow','لقيت الغرفة، مستني تأكيد...');
         c.send({type:"room:join",name:S.myName});
-        // Open fast gameplay channel only after primary STUN/TURN channel succeeds.
-        openFastChannel(useTurn, turnServersList);
       });
       c.on('data', d=>{ if(c===S.conn && !c._aySuperseded) Router.client(d); });
-      c.on('close', ()=>{
-        if(c!==S.conn || c._aySuperseded) return;
-        if(!connOpened && !useTurn && !turnTried && hasTurnBackup()){ triggerTurnFallback(); return; }
-        Room.onDisconnect();
-      });
-      c.on('error', ()=>{
-        if(c!==S.conn || c._aySuperseded) return;
-        if(!connOpened && !useTurn && !turnTried && hasTurnBackup()){ triggerTurnFallback(); return; }
-        Room.onDisconnect();
-      });
-
+      c.on('close', ()=>{ if(c===S.conn && !c._aySuperseded) Room.onDisconnect(); });
+      c.on('error', ()=>{ if(c===S.conn && !c._aySuperseded) Room.onDisconnect(); });
+      try{
+        const fc=p.connect("xo-"+code,{reliable:false,serialization:'raw',metadata:metaFast});
+        S.fastConn=fc;
+        if(oldFast){ try{oldFast.close();}catch(e){} }
+        const forceClientArrBuf=()=>{ if(fc.dataChannel) try{ fc.dataChannel.binaryType='arraybuffer'; }catch(e){} };
+        forceClientArrBuf();
+        fc.on('open', ()=>{
+          forceClientArrBuf();
+          if(fc===S.fastConn && !fc._aySuperseded){
+            fastOpened=true;
+            if(connOpened) Room.clearStunTimers();
+          }
+        });
+        fc.on('data', d=>{ if(fc===S.fastConn && !fc._aySuperseded) Router.clientFast(d); });
+        const recoverFast = ()=>{
+          if(fc!==S.fastConn || fc._aySuperseded) return;
+          S.fastConn=null;
+          scheduleClientFastReconnect(300);
+        };
+        fc.on('close', recoverFast);
+        fc.on('error', recoverFast);
+      }catch(e){}
       if(!useTurn && hasTurnBackup()){
-        Room._stunTimer=setTimeout(triggerTurnFallback, STUN_FIRST_MS);
+        Room.clearStunTimers();
+        Room._stunTimer=setTimeout(async()=>{
+          Room._stunTimer=null;
+          if(turnTried || (connOpened && fastOpened) || S.manualLeave || p!==S.peer) return;
+          turnTried=true;
+          const servers=await resolveTurnServers();
+          if((connOpened && fastOpened) || S.manualLeave || p!==S.peer) return;
+          if(!_hasTurnRelay(servers)){
+            if(_iceCache.lastErr) log('تعذر تحميل المسار الاحتياطي (TURN: '+_iceCache.lastErr+')');
+            return;
+          }
+          if(connOpened && !fastOpened){
+            // The reliable room channel is already healthy. Retry only the fast
+            // gameplay channel over TURN so the room does not disconnect/rejoin.
+            if(p.options?.config) p.options.config.iceServers=_cloneIceList(servers);
+            const oldFast=S.fastConn;
+            if(oldFast) oldFast._aySuperseded=true;
+            const fc=p.connect("xo-"+code,{
+              reliable:false,
+              serialization:'raw',
+              metadata:{channel:"race-fast",turnFallback:true}
+            });
+            S.fastConn=fc;
+            Room.scheduleClientTurnReset(p);
+            if(oldFast){ try{oldFast.close();}catch(e){} }
+            const forceClientArrBuf=()=>{ if(fc.dataChannel) try{fc.dataChannel.binaryType='arraybuffer';}catch(e){} };
+            forceClientArrBuf();
+            fc.on('open',()=>{
+              forceClientArrBuf();
+              if(fc===S.fastConn && !fc._aySuperseded){
+                fastOpened=true;
+                Room.clearStunTimers();
+                log('تم تحسين قناة اللعب عبر TURN');
+              }
+            });
+            fc.on('data',d=>{ if(fc===S.fastConn && !fc._aySuperseded) Router.clientFast(d); });
+            const recoverFast = ()=>{
+              if(fc!==S.fastConn || fc._aySuperseded) return;
+              S.fastConn=null;
+              scheduleClientFastReconnect(300);
+            };
+            fc.on('close',recoverFast);
+            fc.on('error',recoverFast);
+            setStatus('yellow','الغرفة متصلة؛ جاري تحسين قناة اللعب...');
+            return;
+          }
+          if(fastOpened && !connOpened){
+            // The fast gameplay channel is already healthy over STUN. Retry only
+            // the reliable room channel through TURN; preserve the direct channel.
+            if(p.options?.config) p.options.config.iceServers=_cloneIceList(servers);
+            const oldConn=S.conn;
+            if(oldConn) oldConn._aySuperseded=true;
+            const c=p.connect("xo-"+code,{reliable:true,metadata:{turnFallback:true}});
+            Room.scheduleClientTurnReset(p);
+            S.conn=c;
+            S.conns["xo-"+code]=c;
+            if(oldConn){ try{oldConn.close();}catch(e){} }
+            c.on('open',()=>{
+              if(c!==S.conn || c._aySuperseded || p!==S.peer) return;
+              connOpened=true;
+              Room.clearStunTimers();
+              setStatus('yellow','لقيت الغرفة، مستني تأكيد...');
+              c.send({type:"room:join",name:S.myName});
+            });
+            c.on('data',d=>{ if(c===S.conn && !c._aySuperseded) Router.client(d); });
+            c.on('close',()=>{ if(c===S.conn && !c._aySuperseded) Room.onDisconnect(); });
+            c.on('error',()=>{ if(c===S.conn && !c._aySuperseded) Room.onDisconnect(); });
+            setStatus('yellow','قناة اللعب مباشرة؛ جاري إعادة قناة الغرفة فقط عبر TURN...');
+            return;
+          }
+          if(p.options?.config) p.options.config.iceServers=_cloneIceList(servers);
+          setStatus('yellow','جاري تفعيل المسار الاحتياطي (TURN)...');
+          openChannels(true);
+          Room.scheduleClientTurnReset(p);
+        },STUN_FIRST_MS);
       }
     };
 
@@ -2646,12 +2637,12 @@ const Room = {
         const servers=await ensureTurnServers();
         if(p!==S.peer || S.manualLeave) return;
         if(_hasTurnRelay(servers)){
-          S.turnPeers.add("xo-"+code);
-          openPrimaryChannel(true, servers);
+          if(p.options?.config) p.options.config.iceServers=_cloneIceList(servers);
+          openChannels(true);
           return;
         }
       }
-      openPrimaryChannel(false);
+      openChannels(false);
     });
     p.on('disconnected', ()=>{
       if(p!==S.peer || p.destroyed || S.peerReconnectTried) return;
@@ -3644,12 +3635,8 @@ const Game = {
     }
     if(S.gameType==="domino"){
       S.gameOver=false;
-      if(S.isHost && typeof Domino!=='undefined' && Domino.hostRestartMatch){
-        Domino.hostRestartMatch(S.round);
-      } else {
-        const players=S.dominoPlayers.length>=1?S.dominoPlayers:[S.playerXId,S.playerOId].filter(Boolean);
-        if(typeof Domino!=='undefined' && players.length>=1) Domino.startMultiplayer({players,round:S.round});
-      }
+      const players=S.dominoPlayers.length>=1?S.dominoPlayers:[S.playerXId,S.playerOId].filter(Boolean);
+      if(typeof Domino!=='undefined' && players.length>=1) Domino.startMultiplayer({players,round:S.round});
       Game.updateScore();
       return;
     }
@@ -3666,13 +3653,12 @@ const Game = {
     if(S.connected){ turnEl.innerText=S.myTurn?"دورك - انت "+symShort(S.mySymbol):(!S.mySymbol?"بتتفرج 👀":"دور صاحبك - استنى..."); starterEl.innerText="الجولة "+S.round+" - اللي بيبدأ: "+symShort(starter); }
     Game.updateScore();
   },
-  clearReset(){ if(S.resetTimer){ clearTimeout(S.resetTimer); S.resetTimer=null; } S.resetPendingId=null; S.resetPendingFrom=null; S.resetResolved=false; const rbt=$('resetBoxText'); if(rbt) rbt.textContent="صاحبك عايز يلعب تاني؟"; },
+  clearReset(){ if(S.resetTimer){ clearTimeout(S.resetTimer); S.resetTimer=null; } S.resetPendingId=null; S.resetPendingFrom=null; S.resetResolved=false; },
   startResetTimer(requestId){
     if(S.resetTimer) clearTimeout(S.resetTimer);
     S.resetTimer=setTimeout(()=>{
       if(!S.isHost || S.resetPendingId!==requestId || S.resetResolved) return;
       S.resetPendingId=null; S.resetPendingFrom=null; S.resetResolved=false; S.resetTimer=null;
-      const rbt=$('resetBoxText'); if(rbt) rbt.textContent="صاحبك عايز يلعب تاني؟";
       Net.broadcast({type:"game:reset-timeout",requestId});
       resetBox.style.display="none";
       if(typeof Race!=='undefined' && Race.active) Race.showExternalMsg("⏳ انتهت مهلة طلب إعادة المباراة","#facc15");
@@ -3694,8 +3680,8 @@ const Game = {
     S.resetResolved=true; if(S.resetTimer){ clearTimeout(S.resetTimer); S.resetTimer=null; }
     const nextRound=S.round+1;
     const nextSeed=(S.gameType==="race")?makeRaceSeed():S.raceSeed;
-    Net.broadcast({type:"game:round-reset",round:nextRound,requestId,raceSeed:nextSeed});
     Game.applyRoundReset(nextRound, requestId, nextSeed);
+    Net.broadcast({type:"game:round-reset",round:nextRound,requestId,raceSeed:nextSeed});
     log("بدأت جولة جديدة"); return true;
   },
   startSelected(){
@@ -3986,16 +3972,11 @@ const Game = {
     resetBox.style.display='none';
     if(!S.resetPendingId) return;
     const requestId=S.resetPendingId;
-    const isDominoGroupReq=S.isHost && S.gameType==="domino" && typeof requestId==="string" && requestId.startsWith("domino-grp-");
-    if(!isDominoGroupReq && (!isSelectedPlayer(S.myPeerId) || resetOpponentOf(S.resetPendingFrom)!==S.myPeerId)){ toast("الموافقة متاحة للاعب المنافس فقط","warn"); resetBox.style.display='block'; return; }
+    if(!isSelectedPlayer(S.myPeerId) || resetOpponentOf(S.resetPendingFrom)!==S.myPeerId){ toast("الموافقة متاحة للاعب المنافس فقط","warn"); resetBox.style.display='block'; return; }
     if(accept){
       if(S.isHost){
         if(S.resetPendingFrom===S.myPeerId){ toast("لا يمكن قبول طلبك بنفسك","warn"); return; }
-        if(isDominoGroupReq && typeof Domino!=='undefined' && Domino.hostRematchFromInvite){
-          Domino.hostRematchFromInvite();
-        } else {
-          Game.finishReset(requestId);
-        }
+        Game.finishReset(requestId);
       } else if(S.conn){
         if(!Net.sendToHost({type:"game:reset-ok",requestId})){ toast("الاتصال بالهوست غير متاح","err"); resetBox.style.display='block'; return; }
         turnEl.innerText="وافقت، مستني بدء الجولة...";
@@ -4003,10 +3984,8 @@ const Game = {
       log("وافقت على إعادة المباراة");
     } else {
       if(S.isHost){
-        const reqFrom=S.resetPendingFrom;
         S.resetResolved=true; Game.clearReset();
-        if(isDominoGroupReq && reqFrom && isLiveMember(reqFrom)) Net.sendTo(reqFrom,{type:"game:reset-no",requestId});
-        else Net.broadcast({type:"game:reset-no",requestId});
+        Net.broadcast({type:"game:reset-no",requestId});
       } else if(S.conn){
         if(!Net.sendToHost({type:"game:reset-no",requestId})){
           toast("تعذر إرسال الرفض بسبب انقطاع الاتصال","err"); resetBox.style.display='block'; return;
@@ -4088,7 +4067,7 @@ const Voice = {
     const canAnswerCall=peerId=>!!peerId && S.voiceSessionActive && (S.isHost ? isApproved(peerId) : (S.approved && (isApproved(peerId) || (!!S.hostId && peerId===S.hostId))));
     p.on('call', async call=>{
       if(!canAnswerCall(call.peer)){ try{call.close();}catch(e){} return; }
-      if(S.turnPeers.has(call.peer) || (S.usingTurn && call.peer===S.hostId)){
+      if(S.usingTurn || S.turnPeers.has(call.peer)){
         const servers=await ensureTurnServers();
         if(_hasTurnRelay(servers)){
           try{ call.peerConnection?.setConfiguration?.({iceServers:_cloneIceList(servers)}); }catch(e){}
@@ -4186,7 +4165,7 @@ const Voice = {
     if(!allowIdle && !S.inCall && !Object.keys(S.callMap).length) return false;
     const generation=S.micGeneration;
     try{
-      if(S.turnPeers.has(pid) || (S.usingTurn && pid===S.hostId)) await ensureTurnServers();
+      if(S.usingTurn || S.turnPeers.has(pid)) await ensureTurnServers();
       const stream=await Voice.getMic(S.isMuted,generation);
       if(generation!==S.micGeneration || !S.peer || !S.voiceSessionActive) return false;
       stream.getAudioTracks().forEach(t=>t.enabled=!S.isMuted);
@@ -4353,7 +4332,7 @@ const Voice = {
       const targets=S.isHost && data.from ? [data.from] : [data.from||(S.conn?S.conn.peer:null)].filter(Boolean);
       targets.forEach(async pid=>{
         try{
-          if(S.turnPeers.has(pid) || (S.usingTurn && pid===S.hostId)) await ensureTurnServers();
+          if(S.usingTurn || S.turnPeers.has(pid)) await ensureTurnServers();
           const stream=await Voice.getMic(S.isMuted,generation);
           if(generation!==S.micGeneration || !S.peer || !S.voiceSessionActive || S.voiceInviterId!==S.myPeerId || !isApproved(pid)) return;
           stream.getAudioTracks().forEach(t=>t.enabled=!S.isMuted);
@@ -4631,20 +4610,6 @@ const Router={
     if(data.type==="game:domino-replay-req"){
       if(S.gameType!=="domino" || !isApproved(pid)) return;
       const nm=S.members[pid]?.name||"لاعب";
-      if(S.dominoPlayers.includes(pid) || isSelectedPlayer(pid)){
-        if(S.resetPendingId){
-          Net.sendTo(pid,{type:"game:reset-busy",requestId:""});
-          return;
-        }
-        const rid="domino-grp-"+makeResetId();
-        S.resetPendingId=rid; S.resetPendingFrom=pid; S.resetResolved=false;
-        Game.startResetTimer(rid);
-        const rbt=$('resetBoxText');
-        if(rbt) rbt.textContent="🁣 "+nm+" يطلب مباراة جديدة — موافق؟";
-        resetBox.style.display='block';
-        log("🁣 "+nm+" يطلب جولة دومينو جديدة");
-        return;
-      }
       log("🁣 "+nm+" يطلب جولة دومينو جديدة");
       if(typeof Domino!=='undefined') Domino.showMsg("🁣 "+nm+" يطلب جولة جديدة");
       return;
@@ -5085,7 +5050,7 @@ const Router={
     }
     if(data.type==="game:round-reset"){
       if(S.isHost) return;
-      if(data.requestId && S.resetPendingId && data.requestId!==S.resetPendingId && !(Number.isInteger(data.round) && data.round>S.round)) return;
+      if(data.requestId && S.resetPendingId && data.requestId!==S.resetPendingId) return;
       if(Game.applyRoundReset(data.round,data.requestId,data.raceSeed)) log("بدأت جولة جديدة");
       return;
     }
@@ -5409,7 +5374,7 @@ const Race = (() => {
     }
     try {
       canvas = $('r-c');
-      renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
+      renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'default' });
     } catch (e) {
       initFailed = true;
       log('جهازك لا يدعم عرض WebGL ثلاثي الأبعاد');
@@ -6728,9 +6693,15 @@ const Race = (() => {
     needIdleRender = true;
   }
 
+  function wakeRaceLoop() {
+    if (active && !document.hidden && !rafId) {
+      lastT = performance.now();
+      rafId = requestAnimationFrame(anim);
+    }
+  }
+
   function anim(t) {
-    if (!active) { rafId = null; return; }
-    rafId = requestAnimationFrame(anim);
+    if (!active || document.hidden) { rafId = null; return; }
     const rawDt = (t - lastT) * 0.001;
     const dt = Math.min(Math.max(rawDt, 0.001), 0.04);
     lastT = t;
@@ -6740,8 +6711,10 @@ const Race = (() => {
         renderer.render(scene, camera);
         needIdleRender = false;
       }
+      rafId = null;
       return;
     }
+    rafId = requestAnimationFrame(anim);
     needIdleRender = true;
 
     if (countdownTimer > 0) {
@@ -7227,6 +7200,8 @@ const Race = (() => {
       secIn.blur();
       secOv.style.display = 'none';
       paused = false;
+      needIdleRender = true;
+      wakeRaceLoop();
     }
     function checkSecret() {
       if (spectator) { closeSecretOverlay(); return; }
@@ -7237,13 +7212,13 @@ const Race = (() => {
         secMsg.style.color = '#38ef7d'; secMsg.textContent = '🚀 دوس بنزين يا فنان واربط حزام الأمان!';
         showMsg('🚀 دوس بنزين يا فنان واربط حزام الأمان!', '#00f2fe');
         secIn.blur();
-        setTimeout(() => { secOv.style.display = 'none'; paused = false; }, 1200);
+        setTimeout(() => { secOv.style.display = 'none'; paused = false; needIdleRender = true; wakeRaceLoop(); }, 1200);
       } else if (val === SECRET_HEARTS) {
         hp += 3; updateHpUI();
         secMsg.style.color = '#38ef7d'; secMsg.textContent = `❤️ تم إضافة 3 قلوب! إجمالي القلوب الآن: ${hp}`;
         showMsg(`❤️ +3 قلوب إضافية! (الإجمالي: ${hp})`, '#38ef7d');
         secIn.blur();
-        setTimeout(() => { secOv.style.display = 'none'; paused = false; }, 1100);
+        setTimeout(() => { secOv.style.display = 'none'; paused = false; needIdleRender = true; wakeRaceLoop(); }, 1100);
       } else {
         secMsg.style.color = '#ff2a5f'; secMsg.textContent = '❌ كلمة السر غير صحيحة!';
       }
@@ -7988,6 +7963,7 @@ const Snake = (() => {
 
   function turn(x, z) {
     if (!active || over || spectator || roundOver) return;
+    wakeSnakeLoop();
     const lastD = q.length ? q[q.length - 1] : dir;
     if (lastD.x === x && lastD.z === z) return;
     if (!started) {
@@ -8185,7 +8161,7 @@ const Snake = (() => {
       cam = new THREE.PerspectiveCamera(45, window.innerWidth / Math.max(1, window.innerHeight), 0.1, 100);
       cam.position.set(0, 20.5, 16.5);
       cam.lookAt(0, 0, 0.4);
-      renderer = new THREE.WebGLRenderer({ canvas, antialias: !isMobileDev, powerPreference: 'high-performance' });
+      renderer = new THREE.WebGLRenderer({ canvas, antialias: !isMobileDev, powerPreference: 'default' });
       renderer.setPixelRatio(curDpr);
       renderer.setSize(window.innerWidth, window.innerHeight, false);
       renderer.shadowMap.type = THREE.BasicShadowMap;
@@ -8624,9 +8600,15 @@ const Snake = (() => {
     }
   }
 
+  function wakeSnakeLoop() {
+    if (active && !document.hidden && !rafId) {
+      lastT = performance.now();
+      rafId = requestAnimationFrame(anim);
+    }
+  }
+
   function anim(t) {
-    if (!active) { rafId = null; return; }
-    rafId = requestAnimationFrame(anim);
+    if (!active || document.hidden) { rafId = null; return; }
     let dt = t - lastT;
     lastT = t;
     if (dt <= 0 || dt > 100) dt = 16;
@@ -8652,12 +8634,16 @@ const Snake = (() => {
       for (let i = 0; i < partPool.length; i++) {
         if (partPool[i].active) { hasActivePart = true; break; }
       }
-      if (!hasActivePart && idleRendered) return;
+      if (!hasActivePart && idleRendered) {
+        rafId = null;
+        return;
+      }
       idleRendered = !hasActivePart;
     } else {
       idleRendered = false;
     }
 
+    rafId = requestAnimationFrame(anim);
     renderMain3DArena(t, dtSec);
     if (isMulti) {
       const m = Gfx.get();
@@ -9057,12 +9043,12 @@ const Hockey = (() => {
 
   let curDpr = 1, cw = 320, ch = 520, scale = 3.2, curMargin = 0;
   let canvasRect = null;
-  let bgCanvas = null, bgKey = '', spr1 = null, spr1Key = '', spr2 = null, spr2Ps = 0;
+  let bgCanvas = null, bgKey = '', spriteCache = null, spr2 = null, spr2Ps = 0;
 
-  const puck = { x: TW * 0.5, y: HALF_Y, px: TW * 0.5, py: HALF_Y, vx: 0, vy: 0, tx: TW * 0.5, ty: HALF_Y, tvx: 0, tvy: 0 };
+  const puck = { x: TW * 0.5, y: HALF_Y, vx: 0, vy: 0, tx: TW * 0.5, ty: HALF_Y, tvx: 0, tvy: 0 };
   const ghost = { x: TW * 0.5, y: HALF_Y, vx: 0, vy: 0 };
-  const padX = { x: TW * 0.5, y: TH - 22, px: TW * 0.5, py: TH - 22, vx: 0, vy: 0, tx: TW * 0.5, ty: TH - 22, tvx: 0, tvy: 0, rxAt: 0 };
-  const padO = { x: TW * 0.5, y: 22, px: TW * 0.5, py: 22, vx: 0, vy: 0, tx: TW * 0.5, ty: 22, tvx: 0, tvy: 0, rxAt: 0 };
+  const padX = { x: TW * 0.5, y: TH - 22, vx: 0, vy: 0, tx: TW * 0.5, ty: TH - 22, tvx: 0, tvy: 0 };
+  const padO = { x: TW * 0.5, y: 22, vx: 0, vy: 0, tx: TW * 0.5, ty: 22, tvx: 0, tvy: 0 };
 
   let scX = 0, scO = 0;
   let phase = 'countdown';
@@ -9151,62 +9137,11 @@ const Hockey = (() => {
     c.beginPath(); c.arc(0, 0, r * 0.5, 0, TAU); c.stroke();
   }
 
-  const SPR1_PAD = 4.2;
-
-  function makeSpr1(rad, ps, glowCol, glowA, paintFn) {
-    const pad = glowA > 0 ? SPR1_PAD : 1.2;
-    const size = Math.max(8, Math.ceil((rad * 2 + pad * 2) * ps));
-    const cv = document.createElement('canvas');
-    cv.width = size;
-    cv.height = size;
-    const c = cv.getContext('2d');
-    c.setTransform(ps, 0, 0, ps, (rad + pad) * ps, (rad + pad) * ps);
-    if (glowA > 0 && glowCol) {
-      const grR = rad * 1.45;
-      const gr = c.createRadialGradient(0, 0, rad * 0.35, 0, 0, grR);
-      gr.addColorStop(0, hexAlpha(glowCol, glowA));
-      gr.addColorStop(0.55, hexAlpha(glowCol, glowA * 0.3));
-      gr.addColorStop(1, 'rgba(0,0,0,0)');
-      c.fillStyle = gr;
-      c.beginPath();
-      c.arc(0, 0, grR, 0, TAU);
-      c.fill();
-    }
-    paintFn(c, rad);
-    return { cv, pad };
-  }
-
-  function paintPad1(ringCol) {
-    return (c, r) => {
-      c.fillStyle = '#0b1022';
-      c.beginPath(); c.arc(0, 0, r, 0, TAU); c.fill();
-      c.strokeStyle = ringCol;
-      c.lineWidth = Math.max(0.7, r * 0.22);
-      c.beginPath(); c.arc(0, 0, r * 0.55, 0, TAU); c.stroke();
-      const lw = Math.max(0.85, r * 0.22);
-      c.lineWidth = lw;
-      c.beginPath(); c.arc(0, 0, r - lw * 0.45, 0, TAU); c.stroke();
-    };
-  }
-
-  function paintPuck1(th) {
-    return (c, r) => {
-      c.fillStyle = th.puck;
-      c.beginPath(); c.arc(0, 0, r, 0, TAU); c.fill();
-      c.strokeStyle = 'rgba(255,255,255,0.22)';
-      c.lineWidth = Math.max(0.55, r * 0.22);
-      c.beginPath(); c.arc(0, 0, r * 0.55, 0, TAU); c.stroke();
-      c.fillStyle = th.puckCore;
-      c.beginPath(); c.arc(0, 0, r * 0.42, 0, TAU); c.fill();
-    };
-  }
-
   function buildSprites() {
     const mode = Gfx.get();
-    const ps = Math.max(0.5, scale * curDpr);
     if (mood === 2) {
-      spr1 = null;
-      spr1Key = '';
+      spriteCache = null;
+      const ps = Math.max(0.5, scale * curDpr);
       if (spr2 && spr2Ps === ps) return;
       spr2Ps = ps;
       spr2 = {
@@ -9218,15 +9153,25 @@ const Hockey = (() => {
     }
     spr2 = null;
     spr2Ps = 0;
-    const key = thIdx + ':' + Math.round(ps * 100) + ':' + mode;
-    if (spr1 && spr1Key === key) return;
-    spr1Key = key;
+    if (mode === 'smooth') { spriteCache = null; return; }
     const th = THEMES[thIdx];
-    const glowMul = mode === 'smooth' ? 0 : (mode === 'balanced' ? 0.85 : 1);
-    spr1 = {
-      bot: makeSpr1(MALLET_R, ps, th.bot, 0.28 * glowMul, paintPad1(th.bot)),
-      top: makeSpr1(MALLET_R, ps, th.top, 0.28 * glowMul, paintPad1(th.top)),
-      puck: makeSpr1(PUCK_R, ps, th.puck, 0.24 * glowMul, paintPuck1(th))
+    const makeGlow = (col, size, peakA) => {
+      const c = document.createElement('canvas');
+      c.width = size; c.height = size;
+      const g = c.getContext('2d');
+      const r = size * 0.5;
+      const gr = g.createRadialGradient(r, r, r * 0.14, r, r, r);
+      gr.addColorStop(0, hexAlpha(col, peakA));
+      gr.addColorStop(0.52, hexAlpha(col, peakA * 0.32));
+      gr.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = gr;
+      g.fillRect(0, 0, size, size);
+      return c;
+    };
+    spriteCache = {
+      bot: makeGlow(th.bot, 84, 0.24),
+      top: makeGlow(th.top, 84, 0.24),
+      puck: makeGlow(th.puck, 60, 0.20)
     };
   }
 
@@ -9384,6 +9329,7 @@ const Hockey = (() => {
 
     const m = Gfx.get();
     const mobile = Gfx.isMobile();
+    // Keep the canvas crisp while avoiding the quadratic GPU/battery cost of very high DPR on phones.
     const dprCap = m === 'smooth' ? (mobile ? 1.0 : 1.25)
       : (m === 'balanced' ? (mobile ? 1.25 : 1.65) : (mobile ? 1.5 : 1.85));
     curDpr = Math.min(window.devicePixelRatio || 1, dprCap);
@@ -9540,15 +9486,14 @@ const Hockey = (() => {
   function resetKickoff(serveTo) {
     puck.x = TW * 0.5;
     puck.y = serveTo === 'X' ? HALF_Y + 18 : (serveTo === 'O' ? HALF_Y - 18 : HALF_Y);
-    puck.px = puck.x; puck.py = puck.y;
     puck.vx = 0; puck.vy = 0;
     puck.tx = puck.x; puck.ty = puck.y; puck.tvx = 0; puck.tvy = 0;
 
-    padX.x = TW * 0.5; padX.y = TH - 22; padX.px = padX.x; padX.py = padX.y; padX.vx = 0; padX.vy = 0;
-    padX.tx = padX.x; padX.ty = padX.y; padX.tvx = 0; padX.tvy = 0; padX.rxAt = 0;
+    padX.x = TW * 0.5; padX.y = TH - 22; padX.vx = 0; padX.vy = 0;
+    padX.tx = padX.x; padX.ty = padX.y; padX.tvx = 0; padX.tvy = 0;
 
-    padO.x = TW * 0.5; padO.y = 22; padO.px = padO.x; padO.py = padO.y; padO.vx = 0; padO.vy = 0;
-    padO.tx = padO.x; padO.ty = padO.y; padO.tvx = 0; padO.tvy = 0; padO.rxAt = 0;
+    padO.x = TW * 0.5; padO.y = 22; padO.vx = 0; padO.vy = 0;
+    padO.tx = padO.x; padO.ty = padO.y; padO.tvx = 0; padO.tvy = 0;
 
     trailLen = 0;
   }
@@ -9592,8 +9537,8 @@ const Hockey = (() => {
       if (Number.isInteger(syncPayload.scX)) scX = clamp(syncPayload.scX, 0, WIN_SCORE);
       if (Number.isInteger(syncPayload.scO)) scO = clamp(syncPayload.scO, 0, WIN_SCORE);
       if (Number.isFinite(syncPayload.px) && Number.isFinite(syncPayload.py)) {
-        puck.x = puck.px = puck.tx = clamp(syncPayload.px, PUCK_R, TW - PUCK_R);
-        puck.y = puck.py = puck.ty = clamp(syncPayload.py, -10, TH + 10);
+        puck.x = puck.tx = clamp(syncPayload.px, PUCK_R, TW - PUCK_R);
+        puck.y = puck.ty = clamp(syncPayload.py, -10, TH + 10);
       }
       if (syncPayload.phase === 'play' || syncPayload.phase === 'goal' || syncPayload.phase === 'over') {
         phase = syncPayload.phase;
@@ -9822,19 +9767,16 @@ const Hockey = (() => {
     me.tx = me.x; me.ty = me.y;
   }
 
-  function stepRemotePaddleSub(p, side, subDt, subFrac, now) {
+  function stepRemotePaddleSub(p, side, subDt, subFrac) {
     const prevX = p.x, prevY = p.y;
-    const age = p.rxAt > 0 ? clamp((now - p.rxAt) * 0.001, 0, 0.032) : 0;
-    const goalX = p.tx + (p.tvx || 0) * age * 0.72;
-    const goalY = p.ty + (p.tvy || 0) * age * 0.72;
-    p.x += (goalX - p.x) * subFrac;
-    p.y += (goalY - p.y) * subFrac;
+    p.x += (p.tx - p.x) * subFrac;
+    p.y += (p.ty - p.y) * subFrac;
     clampPaddlePos(p, side);
     const invDt = 1 / Math.max(0.001, subDt);
     const stepVx = clamp((p.x - prevX) * invDt, -280, 280);
     const stepVy = clamp((p.y - prevY) * invDt, -280, 280);
-    p.vx = clamp(stepVx * 0.65 + (p.tvx || 0) * 0.35, -280, 280);
-    p.vy = clamp(stepVy * 0.65 + (p.tvy || 0) * 0.35, -280, 280);
+    p.vx = clamp(stepVx * 0.6 + (p.tvx || 0) * 0.4, -280, 280);
+    p.vy = clamp(stepVy * 0.6 + (p.tvy || 0) * 0.4, -280, 280);
   }
 
   function activeBotCol() { return mood === 2 ? M2_BOT : THEMES[thIdx].bot; }
@@ -10019,8 +9961,9 @@ const Hockey = (() => {
     const now = performance.now();
     const activeMotion = phase !== 'play' || (puck.vx * puck.vx + puck.vy * puck.vy) > 0.25 || (padX.vx * padX.vx + padX.vy * padX.vy) > 1 || (padO.vx * padO.vx + padO.vy * padO.vy) > 1;
     if (activeMotion || flushFast || force) lastMotionAt = now;
-    const baseGap = Gfx.get() === 'smooth' ? 16 : 12;
-    const minGap = (now - lastMotionAt > 350) ? 140 : baseGap;
+    // Target 60 Hz snapshots during active play for lower motion latency.
+    const baseGap = 1000 / 60;
+    const minGap = (now - lastMotionAt > 350) ? 160 : baseGap;
     if (!force && !flushFast && now - lastNetSendAt < minGap) return;
     lastNetSendAt = now;
     pendingHitFlush = false;
@@ -10032,16 +9975,16 @@ const Hockey = (() => {
       ts: Math.round(now),
       px: Math.round(puck.x * 100) / 100,
       py: Math.round(puck.y * 100) / 100,
-      pvx: Math.round(puck.vx * 100) / 100,
-      pvy: Math.round(puck.vy * 100) / 100,
+      pvx: Math.round(puck.vx * 10) / 10,
+      pvy: Math.round(puck.vy * 10) / 10,
       xX: Math.round(padX.x * 100) / 100,
       yX: Math.round(padX.y * 100) / 100,
-      vxX: Math.round(padX.vx * 100) / 100,
-      vyX: Math.round(padX.vy * 100) / 100,
+      vxX: Math.round(padX.vx),
+      vyX: Math.round(padX.vy),
       xO: Math.round(padO.x * 100) / 100,
       yO: Math.round(padO.y * 100) / 100,
-      vxO: Math.round(padO.vx * 100) / 100,
-      vyO: Math.round(padO.vy * 100) / 100,
+      vxO: Math.round(padO.vx),
+      vyO: Math.round(padO.vy),
       scX, scO,
       phase,
       hitId: hitEventId,
@@ -10056,8 +9999,9 @@ const Hockey = (() => {
     if (!isMulti || S.isHost || spectator || !activeMultiRound || phase === 'over') return;
     if (mySide !== 'X' && mySide !== 'O') return;
     const me = mySide === 'O' ? padO : padX;
-    const moved = Math.abs(me.x - lastSentPadX) > 0.05 || Math.abs(me.y - lastSentPadY) > 0.05 || Math.abs(me.vx) > 2 || Math.abs(me.vy) > 2;
-    const minGap = moved ? (Gfx.get() === 'smooth' ? 16 : 12) : 140;
+    const moved = Math.abs(me.x - lastSentPadX) > 0.06 || Math.abs(me.y - lastSentPadY) > 0.06 || Math.abs(me.vx) > 2 || Math.abs(me.vy) > 2;
+    // Target 60 Hz local paddle updates while moving; hit/goal flushes bypass this throttle.
+    const minGap = moved ? (1000 / 60) : 140;
     if (!flushFast && now - lastPaddleSendAt < minGap) return;
     lastPaddleSendAt = now;
     lastSentPadX = me.x;
@@ -10070,29 +10014,30 @@ const Hockey = (() => {
       ts: Math.round(now),
       x: Math.round(me.x * 100) / 100,
       y: Math.round(me.y * 100) / 100,
-      vx: Math.round(me.vx * 100) / 100,
-      vy: Math.round(me.vy * 100) / 100
+      vx: Math.round(me.vx),
+      vy: Math.round(me.vy)
     });
   }
 
   function registerLocalHit(now) {
     lastLocalHitAt = now;
-    const graceWin = clamp(rtt * 0.95 + 40, 110, 210);
+    const graceWin = clamp(rtt * 1.1 + 50, 160, 260);
     if (now >= graceUntil) {
       graceStart = now;
       localHitEchoTarget = Math.round(now);
     }
-    if (now - graceStart <= graceWin + 90) {
+    if (now - graceStart <= graceWin + 120) {
       graceUntil = now + graceWin;
     }
   }
 
   function stepClientInterpolation(dt, now) {
     const blendPad = (p, side) => {
-      const a = 1 - Math.exp(-36 * dt);
-      const age = p.rxAt > 0 ? clamp((now - p.rxAt) * 0.001, 0, 0.032) : 0;
-      const tx = p.tx + p.tvx * age * 0.7;
-      const ty = p.ty + p.tvy * age * 0.7;
+      const a = 1 - Math.exp(-32 * dt);
+      const adaptiveLead = clamp(rtt * 0.0005, 0.012, 0.05);
+      const lead = lastClientStateAt > 0 ? Math.min(adaptiveLead, (now - lastClientStateAt) * 0.001) : 0;
+      const tx = p.tx + p.tvx * lead * 0.5;
+      const ty = p.ty + p.tvy * lead * 0.5;
       p.x += (tx - p.x) * a;
       p.y += (ty - p.y) * a;
       clampPaddlePos(p, side);
@@ -10112,21 +10057,21 @@ const Hockey = (() => {
     if (phase !== 'play') return false;
 
     if (lastClientStateAt > 0) {
-      let lead = (now - lastClientStateAt) * 0.001 + Math.min(0.036, rtt * 0.0004);
+      let lead = (now - lastClientStateAt) * 0.001;
       if (lead < 0) lead = 0;
-      else if (lead > 0.115) lead = 0.115;
+      else if (lead > 0.12) lead = 0.12;
       if (!spectator) {
         const towardMe = (mySide === 'X' && puck.tvy > 2) || (mySide === 'O' && puck.tvy < -2);
         if (towardMe) {
           const yMine = mySide === 'X' ? puck.ty : TH - puck.ty;
           const w = clamp((yMine - TH * 0.15) / (TH * 0.35), 0, 1);
-          const oneWay = Math.min(0.055, rtt * 0.00025);
-          lead = Math.min(0.135, lead + (oneWay + 0.01) * w);
+          const oneWay = Math.min(0.14, rtt * 0.00055);
+          lead += (oneWay + 0.014) * w;
         }
       }
       ghost.x = puck.tx; ghost.y = puck.ty; ghost.vx = puck.tvx; ghost.vy = puck.tvy;
       if (lead > 0.0005) {
-        const gn = Math.min(28, Math.ceil(lead / FIXED_DT));
+        const gn = Math.min(32, Math.ceil(lead / FIXED_DT));
         const gh = lead / gn;
         const gDm = Math.exp(-FRICTION * gh);
         for (let i = 0; i < gn; i++) {
@@ -10138,18 +10083,19 @@ const Hockey = (() => {
         }
       }
       if (adoptVel) { puck.vx = ghost.vx; puck.vy = ghost.vy; }
-      const ex = ghost.x - puck.x, ey = ghost.y - puck.y;
-      if (ex * ex + ey * ey > 1600) {
-        puck.x = ghost.x; puck.y = ghost.y;
-        puck.vx = ghost.vx; puck.vy = ghost.vy;
-        trailLen = 0;
-      } else {
-        const inGrace = now < graceUntil;
-        const kp = 1 - Math.exp(-(inGrace ? 5 : 26) * dt);
-        const kv = 1 - Math.exp(-(inGrace ? 6 : 30) * dt);
-        puck.x += ex * kp; puck.y += ey * kp;
-        puck.vx += (ghost.vx - puck.vx) * kv;
-        puck.vy += (ghost.vy - puck.vy) * kv;
+      if (now >= graceUntil) {
+        const ex = ghost.x - puck.x, ey = ghost.y - puck.y;
+        if (ex * ex + ey * ey > 1600) {
+          puck.x = ghost.x; puck.y = ghost.y;
+          puck.vx = ghost.vx; puck.vy = ghost.vy;
+          trailLen = 0;
+        } else {
+          const kp = 1 - Math.exp(-22 * dt);
+          const kv = 1 - Math.exp(-26 * dt);
+          puck.x += ex * kp; puck.y += ey * kp;
+          puck.vx += (ghost.vx - puck.vx) * kv;
+          puck.vy += (ghost.vy - puck.vy) * kv;
+        }
       }
       adoptVel = false;
     }
@@ -10171,10 +10117,23 @@ const Hockey = (() => {
     return hitNow;
   }
 
-  function drawSpr1(ent, sx, sy, rad) {
-    const off = (rad + ent.pad) * scale;
-    const size = (rad * 2 + ent.pad * 2) * scale;
-    ctx.drawImage(ent.cv, sx - off, sy - off, size, size);
+  function drawCircleWithGlow(x, y, rad, coreCol, glowSprite, ringCol) {
+    if (glowSprite) {
+      const gs = rad * 2.5;
+      ctx.drawImage(glowSprite, x - gs * 0.5, y - gs * 0.5, gs, gs);
+    }
+    ctx.fillStyle = coreCol;
+    ctx.beginPath();
+    ctx.arc(x, y, rad, 0, TAU);
+    ctx.fill();
+
+    if (ringCol) {
+      ctx.strokeStyle = ringCol;
+      ctx.lineWidth = Math.max(1.5, rad * 0.22);
+      ctx.beginPath();
+      ctx.arc(x, y, rad * 0.55, 0, TAU);
+      ctx.stroke();
+    }
   }
 
   function drawSpr2(spr, sx, sy, rad) {
@@ -10199,14 +10158,6 @@ const Hockey = (() => {
 
     const s = scale;
     const flip = (!spectator && mySide === 'O');
-    const alpha = isAuthority ? clamp(physAcc / FIXED_DT, 0, 1) : 1;
-    const drawPx = isAuthority ? (puck.px + (puck.x - puck.px) * alpha) : puck.x;
-    const drawPy = isAuthority ? (puck.py + (puck.y - puck.py) * alpha) : puck.y;
-    const drawXx = isAuthority ? (padX.px + (padX.x - padX.px) * alpha) : padX.x;
-    const drawXy = isAuthority ? (padX.py + (padX.y - padX.py) * alpha) : padX.y;
-    const drawOx = isAuthority ? (padO.px + (padO.x - padO.px) * alpha) : padO.x;
-    const drawOy = isAuthority ? (padO.py + (padO.y - padO.py) * alpha) : padO.y;
-
     const toScreenX = cx => ((flip ? (TW - cx) : cx) + curMargin) * s + sx;
     const toScreenY = cy => ((flip ? (TH - cy) : cy) + curMargin) * s + sy;
     const th = THEMES[thIdx];
@@ -10216,8 +10167,8 @@ const Hockey = (() => {
       const spd = Math.hypot(puck.vx, puck.vy);
       const minSpd = mood === 2 ? 40 : 34;
       if (spd > minSpd) {
-        trail[trailHead].x = drawPx;
-        trail[trailHead].y = drawPy;
+        trail[trailHead].x = puck.x;
+        trail[trailHead].y = puck.y;
         trail[trailHead].a = clamp(spd / MAX_PUCK_SPD, 0.2, 1);
         trailHead = (trailHead + 1) % TRAIL_MAX;
         if (trailLen < TRAIL_MAX) trailLen++;
@@ -10239,19 +10190,35 @@ const Hockey = (() => {
       ctx.globalAlpha = 1;
     }
 
-    const pScreenX = toScreenX(drawPx), pScreenY = toScreenY(drawPy);
+    const pScreenX = toScreenX(puck.x), pScreenY = toScreenY(puck.y);
     if (mood === 2 && spr2) {
       if (phase !== 'goal' || goalFlash > 0.4) {
         drawSpr2(spr2.puck, pScreenX, pScreenY, PUCK_R);
       }
-      drawSpr2(spr2.top, toScreenX(drawOx), toScreenY(drawOy), MALLET_R);
-      drawSpr2(spr2.bot, toScreenX(drawXx), toScreenY(drawXy), MALLET_R);
-    } else if (spr1) {
+      drawSpr2(spr2.top, toScreenX(padO.x), toScreenY(padO.y), MALLET_R);
+      drawSpr2(spr2.bot, toScreenX(padX.x), toScreenY(padX.y), MALLET_R);
+    } else {
       if (phase !== 'goal' || goalFlash > 0.4) {
-        drawSpr1(spr1.puck, pScreenX, pScreenY, PUCK_R);
+        drawCircleWithGlow(pScreenX, pScreenY, PUCK_R * s, th.puck, spriteCache ? spriteCache.puck : null, 'rgba(255,255,255,0.22)');
+        ctx.fillStyle = th.puckCore;
+        ctx.beginPath();
+        ctx.arc(pScreenX, pScreenY, PUCK_R * s * 0.42, 0, TAU);
+        ctx.fill();
       }
-      drawSpr1(spr1.top, toScreenX(drawOx), toScreenY(drawOy), MALLET_R);
-      drawSpr1(spr1.bot, toScreenX(drawXx), toScreenY(drawXy), MALLET_R);
+
+      drawCircleWithGlow(toScreenX(padO.x), toScreenY(padO.y), MALLET_R * s, '#0b1022', spriteCache ? spriteCache.top : null, th.top);
+      ctx.strokeStyle = th.top;
+      ctx.lineWidth = Math.max(2, MALLET_R * s * 0.22);
+      ctx.beginPath();
+      ctx.arc(toScreenX(padO.x), toScreenY(padO.y), MALLET_R * s - ctx.lineWidth * 0.45, 0, TAU);
+      ctx.stroke();
+
+      drawCircleWithGlow(toScreenX(padX.x), toScreenY(padX.y), MALLET_R * s, '#0b1022', spriteCache ? spriteCache.bot : null, th.bot);
+      ctx.strokeStyle = th.bot;
+      ctx.lineWidth = Math.max(2, MALLET_R * s * 0.22);
+      ctx.beginPath();
+      ctx.arc(toScreenX(padX.x), toScreenY(padX.y), MALLET_R * s - ctx.lineWidth * 0.45, 0, TAU);
+      ctx.stroke();
     }
 
     for (let i = 0; i < PART_MAX; i++) {
@@ -10263,11 +10230,11 @@ const Hockey = (() => {
       pt.y += pt.vy * dt;
       pt.vx *= 0.94;
       pt.vy *= 0.94;
-      const a = (1 - pt.life / pt.maxLife) * 0.85;
-      ctx.globalAlpha = a;
+      const alpha = (1 - pt.life / pt.maxLife) * 0.85;
+      ctx.globalAlpha = alpha;
       ctx.fillStyle = pt.col;
       ctx.beginPath();
-      ctx.arc(toScreenX(pt.x), toScreenY(pt.y), pt.r * s * a, 0, TAU);
+      ctx.arc(toScreenX(pt.x), toScreenY(pt.y), pt.r * s * alpha, 0, TAU);
       ctx.fill();
     }
     ctx.globalAlpha = 1;
@@ -10284,16 +10251,14 @@ const Hockey = (() => {
   const SUB_PAD_ALPHA = 1 - Math.exp(-55 * FIXED_DT);
 
   function stepHostSim(dt, now) {
+    applyLocalControls(dt);
+    if (!isMulti && phase === 'play') stepAuthorityAI(dt);
+
     physAcc += dt;
     let steps = 0;
     while (physAcc >= FIXED_DT && steps < 6) {
-      puck.px = puck.x; puck.py = puck.y;
-      padX.px = padX.x; padX.py = padX.y;
-      padO.px = padO.x; padO.py = padO.y;
-      applyLocalControls(FIXED_DT);
-      if (!isMulti && phase === 'play') stepAuthorityAI(FIXED_DT);
-      if (isMulti && (xId !== S.myPeerId)) stepRemotePaddleSub(padX, 'X', FIXED_DT, SUB_PAD_ALPHA, now);
-      if (isMulti && (oId !== S.myPeerId)) stepRemotePaddleSub(padO, 'O', FIXED_DT, SUB_PAD_ALPHA, now);
+      if (isMulti && (xId !== S.myPeerId)) stepRemotePaddleSub(padX, 'X', FIXED_DT, SUB_PAD_ALPHA);
+      if (isMulti && (oId !== S.myPeerId)) stepRemotePaddleSub(padO, 'O', FIXED_DT, SUB_PAD_ALPHA);
       physAcc -= FIXED_DT;
       stepAuthorityPhysics(FIXED_DT);
       steps++;
@@ -10315,7 +10280,7 @@ const Hockey = (() => {
     } catch (e) {
       stopBgTicker();
     }
-    bgTimer = setInterval(hostBgTick, 20);
+    bgTimer = setInterval(hostBgTick, 16);
   }
 
   function stopBgTicker() {
@@ -10423,9 +10388,7 @@ const Hockey = (() => {
     stageEl.addEventListener('pointermove', e => {
       if (!active || e.pointerId !== activePointerId) return;
       e.preventDefault();
-      const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : null;
-      const src = (evs && evs.length) ? evs[evs.length - 1] : e;
-      const pt = screenToTable(src.clientX, src.clientY, e.pointerType === 'touch');
+      const pt = screenToTable(e.clientX, e.clientY, e.pointerType === 'touch');
       if (pt) pointerTarget = pt;
     }, { passive: false });
 
@@ -10593,8 +10556,7 @@ const Hockey = (() => {
     if (ovEl) ovEl.style.display = 'none';
     pauseView();
     if (releaseGpu) {
-      spr1 = null;
-      spr1Key = '';
+      spriteCache = null;
       spr2 = null;
       spr2Ps = 0;
       if (bgCanvas) { bgCanvas.width = 1; bgCanvas.height = 1; bgCanvas = null; }
@@ -10634,7 +10596,6 @@ const Hockey = (() => {
     target.ty = clamped.y;
     target.tvx = Number.isFinite(data.vx) ? clamp(data.vx, -280, 280) : 0;
     target.tvy = Number.isFinite(data.vy) ? clamp(data.vy, -280, 280) : 0;
-    target.rxAt = performance.now();
     if (Number.isFinite(data.ts) && data.ts > 0) {
       if (pid === xId) echoTsX = data.ts;
       else if (pid === oId) echoTsO = data.ts;
@@ -10667,23 +10628,19 @@ const Hockey = (() => {
       puck.tx = nx; puck.ty = ny;
     }
     if (Number.isFinite(data.pvx) && Number.isFinite(data.pvy)) {
-      const prevTvx = puck.tvx, prevTvy = puck.tvy;
       puck.tvx = clamp(data.pvx, -MAX_PUCK_SPD, MAX_PUCK_SPD);
       puck.tvy = clamp(data.pvy, -MAX_PUCK_SPD, MAX_PUCK_SPD);
-      if (Math.hypot(puck.tvx - prevTvx, puck.tvy - prevTvy) > 12) adoptVel = true;
     }
 
     if ((spectator || mySide !== 'X') && Number.isFinite(data.xX) && Number.isFinite(data.yX)) {
       padX.tx = data.xX; padX.ty = data.yX;
       padX.tvx = Number.isFinite(data.vxX) ? clamp(data.vxX, -280, 280) : 0;
       padX.tvy = Number.isFinite(data.vyX) ? clamp(data.vyX, -280, 280) : 0;
-      padX.rxAt = now;
     }
     if ((spectator || mySide !== 'O') && Number.isFinite(data.xO) && Number.isFinite(data.yO)) {
       padO.tx = data.xO; padO.ty = data.yO;
       padO.tvx = Number.isFinite(data.vxO) ? clamp(data.vxO, -280, 280) : 0;
       padO.tvy = Number.isFinite(data.vyO) ? clamp(data.vyO, -280, 280) : 0;
-      padO.rxAt = now;
     }
 
     if (Number.isInteger(data.scX) && Number.isInteger(data.scO) && (data.scX !== scX || data.scO !== scO)) {
@@ -12515,41 +12472,10 @@ const Domino = (() => {
   let lastBoneyardSig = '';
   let lastHandSig = '';
   let lastBoardDomSig = '';
-  let lastBoardFitSig = '';
-  let lastMetricsSig = '';
   let cachedGeo = null;
-  let lastTeamSlots = null;
-  let boardTileEls = new Map();
-  let leftEndBtn = null;
-  let rightEndBtn = null;
-  let boneGridEl = null;
-  let boneCntEl = null;
-  let bonePool = [];
-  let handTileEls = new Map();
-  let prevHandIds = new Set();
-  let handInitialized = false;
-
-  function resetDomCaches(clearNodes = false) {
-    lastSeatsSig = '';
-    lastBoneyardSig = '';
-    lastHandSig = '';
-    lastBoardDomSig = '';
-    lastBoardFitSig = '';
-    lastMetricsSig = '';
-    cachedGeo = null;
-    if (clearNodes) {
-      boardTileEls.clear();
-      leftEndBtn = null;
-      rightEndBtn = null;
-      handTileEls.clear();
-      prevHandIds.clear();
-      handInitialized = false;
-      const layer = $('d-chain-layer');
-      if (layer) layer.replaceChildren();
-      const handEl = $('d-hand');
-      if (handEl) handEl.replaceChildren();
-    }
-  }
+  let prevChainLen = 0;
+  let prevChainHeadId = 0;
+  let prevChainTailId = 0;
 
   function clearBotTimer() {
     if (botTimer) { clearTimeout(botTimer); botTimer = null; }
@@ -12749,7 +12675,14 @@ const Domino = (() => {
     roundPoints = 0;
     winnerTeam = -1;
     revealedHands = null;
-    resetDomCaches(true);
+    lastSeatsSig = '';
+    lastBoneyardSig = '';
+    lastHandSig = '';
+    lastBoardDomSig = '';
+    cachedGeo = null;
+    prevChainLen = 0;
+    prevChainHeadId = 0;
+    prevChainTailId = 0;
 
     const is3p = seats.length === 3;
     let baseDeck = makeDeck();
@@ -12825,7 +12758,6 @@ const Domino = (() => {
     isMulti = !!multi;
     isAuthority = !isMulti || S.isHost;
     isTeamMode = false;
-    lastTeamSlots = (Array.isArray(teamSlots) && teamSlots.length === 4) ? teamSlots.slice() : null;
     roundNum = round || 1;
     seq = 0;
     lastHandSeq = 0;
@@ -12837,7 +12769,6 @@ const Domino = (() => {
     extMsg = '';
     myHand = [];
     publicView = null;
-    resetDomCaches(true);
 
     if (!isAuthority) {
       mySeatIdx = humans.indexOf(S.myPeerId);
@@ -13091,7 +13022,7 @@ const Domino = (() => {
     }
 
     const tile = boneyard.pop();
-    if (tile) seat.hand.unshift(tile);
+    if (tile) seat.hand.push(tile);
     BoardSfx.play('draw');
     eventTxt = seat.name + ' سحب ورقة';
     if (!boneyard.length && !hasPlayable(seat.hand, { chain, leftEnd, rightEnd, starterReqTileId })) {
@@ -13257,47 +13188,15 @@ const Domino = (() => {
     return h;
   }
 
-  function updateHandMetrics(count) {
-    const handEl = $('d-hand');
-    if (!handEl) return;
-    const zone = $('d-hand-zone');
-    const availW = Math.max(240, ((zone && zone.clientWidth) ? zone.clientWidth : (window.innerWidth || 360)) - 14);
-    const n = Math.max(1, count || 0);
-    let gap, w, wrap;
-    if (n <= 9) {
-      gap = availW < 420 ? 4 : 6;
-      w = Math.max(26, Math.min(44, Math.floor((availW - gap * 8) / 9)));
-      wrap = false;
-    } else {
-      gap = availW < 420 ? 3 : 4;
-      w = Math.max(20, Math.min(35, Math.floor((availW - gap * 12) / 13)));
-      wrap = n > 13;
-    }
-    const h = Math.round(w * 1.84);
-    const sig = w + ':' + h + ':' + gap + ':' + (wrap ? 1 : 0);
-    if (sig === lastMetricsSig) return;
-    lastMetricsSig = sig;
-    handEl.style.setProperty('--dh-w', w + 'px');
-    handEl.style.setProperty('--dh-h', h + 'px');
-    handEl.style.setProperty('--dh-gap', gap + 'px');
-    handEl.classList.toggle('d-wrap', wrap);
-  }
-
   function fitBoardTransform() {
     const board = $('d-board'), layer = $('d-chain-layer');
     if (!board || !layer) return;
     if (!cachedGeo || !cachedGeo.placed.length) {
-      if (lastBoardFitSig !== 'NONE') {
-        lastBoardFitSig = 'NONE';
-        layer.style.transform = 'none';
-      }
+      layer.style.transform = 'none';
       return;
     }
     const bw = board.clientWidth || 300;
     const bh = board.clientHeight || 180;
-    const fitSig = bw + 'x' + bh + ':' + cachedGeo.minX + ',' + cachedGeo.maxX + ',' + cachedGeo.minY + ',' + cachedGeo.maxY;
-    if (fitSig === lastBoardFitSig) return;
-    lastBoardFitSig = fitSig;
     const contentW = Math.max(40, cachedGeo.maxX - cachedGeo.minX);
     const contentH = Math.max(40, cachedGeo.maxY - cachedGeo.minY);
     const padX = 24, padY = 20;
@@ -13314,30 +13213,8 @@ const Domino = (() => {
     if (!board) return;
     roBound = true;
     new ResizeObserver(() => {
-      if (active) {
-        fitBoardTransform();
-        if (mySeatIdx >= 0) updateHandMetrics(myHand.length);
-      }
+      if (active) fitBoardTransform();
     }).observe(board);
-  }
-
-  function ensureEndButtons(layer) {
-    if (!leftEndBtn) {
-      leftEndBtn = document.createElement('button');
-      leftEndBtn.type = 'button';
-      leftEndBtn.className = 'd-end-btn';
-      leftEndBtn.style.display = 'none';
-      leftEndBtn.onclick = () => onEndTap('left');
-      layer.appendChild(leftEndBtn);
-    }
-    if (!rightEndBtn) {
-      rightEndBtn = document.createElement('button');
-      rightEndBtn.type = 'button';
-      rightEndBtn.className = 'd-end-btn';
-      rightEndBtn.style.display = 'none';
-      rightEndBtn.onclick = () => onEndTap('right');
-      layer.appendChild(rightEndBtn);
-    }
   }
 
   function renderBoard() {
@@ -13346,11 +13223,10 @@ const Domino = (() => {
     const st = publicView;
     if (!st) {
       lastBoardDomSig = '';
-      lastBoardFitSig = '';
       cachedGeo = null;
-      boardTileEls.clear();
-      leftEndBtn = null;
-      rightEndBtn = null;
+      prevChainLen = 0;
+      prevChainHeadId = 0;
+      prevChainTailId = 0;
       layer.replaceChildren();
       return;
     }
@@ -13361,75 +13237,59 @@ const Domino = (() => {
     const domSig = st.chain.map(t => t.id + ':' + t.a + ',' + t.b).join('|') + '#' + (showEnds ? (st.leftEnd + ',' + st.rightEnd) : '0');
 
     if (domSig !== lastBoardDomSig) {
+      let newIdx = -1;
+      if (st.chain.length === prevChainLen + 1) {
+        if (prevChainLen === 0) newIdx = 0;
+        else if (st.chain[0] && st.chain[0].id !== prevChainHeadId) newIdx = 0;
+        else if (st.chain[st.chain.length - 1] && st.chain[st.chain.length - 1].id !== prevChainTailId) newIdx = st.chain.length - 1;
+      }
       lastBoardDomSig = domSig;
       const geo = layoutDominoChain(st.chain, showEnds, showEnds);
       cachedGeo = geo;
-
-      const wanted = new Set();
-      for (let i = 0; i < st.chain.length; i++) wanted.add(st.chain[i].id);
-      for (const [tid, oldEl] of boardTileEls.entries()) {
-        if (!wanted.has(tid)) {
-          oldEl.remove();
-          boardTileEls.delete(tid);
-        }
-      }
-
       const frag = document.createDocumentFragment();
-      st.chain.forEach((tile, idx) => {
-        const p = geo.placed[idx];
-        const pipSig = (p.vert ? 'V:' : 'H:') + p.pip1 + ':' + p.pip2;
-        const tf = 'translate3d(' + p.left + 'px,' + p.top + 'px,0)';
-        let el = boardTileEls.get(tile.id);
-        if (!el) {
-          el = document.createElement('div');
-          el.className = 'd-tile ' + (p.vert ? 'vert' : 'horiz') + ' d-new';
-          el.style.width = p.w + 'px';
-          el.style.height = p.h + 'px';
-          el.style.setProperty('--dt-tf', tf);
-          el.appendChild(makeHalfEl(p.pip1, !p.vert));
-          const sep = document.createElement('div');
-          sep.className = 'd-sep';
-          el.appendChild(sep);
-          el.appendChild(makeHalfEl(p.pip2, !p.vert));
-          el._pipSig = pipSig;
-          boardTileEls.set(tile.id, el);
-          frag.appendChild(el);
-          setTimeout(() => el.classList.remove('d-new'), 320);
-        } else {
-          const baseCls = 'd-tile ' + (p.vert ? 'vert' : 'horiz') + (el.classList.contains('d-new') ? ' d-new' : '');
-          if (el.className !== baseCls) el.className = baseCls;
-          el.style.width = p.w + 'px';
-          el.style.height = p.h + 'px';
-          el.style.setProperty('--dt-tf', tf);
-          if (el._pipSig !== pipSig) {
-            el._pipSig = pipSig;
-            const sep = document.createElement('div');
-            sep.className = 'd-sep';
-            el.replaceChildren(makeHalfEl(p.pip1, !p.vert), sep, makeHalfEl(p.pip2, !p.vert));
-          }
-        }
-      });
-      if (frag.childNodes.length) layer.appendChild(frag);
 
-      ensureEndButtons(layer);
+      geo.placed.forEach((p, idx) => {
+        const el = document.createElement('div');
+        el.className = 'd-tile ' + (p.vert ? 'vert' : 'horiz') + (idx === newIdx ? ' d-new' : '');
+        el.style.width = p.w + 'px';
+        el.style.height = p.h + 'px';
+        el.style.transform = 'translate3d(' + p.left + 'px,' + p.top + 'px,0)';
+        el.appendChild(makeHalfEl(p.pip1, !p.vert));
+        const sep = document.createElement('div');
+        sep.className = 'd-sep';
+        el.appendChild(sep);
+        el.appendChild(makeHalfEl(p.pip2, !p.vert));
+        frag.appendChild(el);
+      });
+
       if (geo.leftBtn) {
-        leftEndBtn.style.display = 'flex';
-        leftEndBtn.style.width = geo.leftBtn.w + 'px';
-        leftEndBtn.style.height = geo.leftBtn.h + 'px';
-        leftEndBtn.style.transform = 'translate3d(' + geo.leftBtn.left + 'px,' + geo.leftBtn.top + 'px,0)';
-        leftEndBtn.textContent = String(st.leftEnd);
-      } else {
-        leftEndBtn.style.display = 'none';
+        const lb = document.createElement('button');
+        lb.type = 'button';
+        lb.className = 'd-end-btn';
+        lb.style.width = geo.leftBtn.w + 'px';
+        lb.style.height = geo.leftBtn.h + 'px';
+        lb.style.transform = 'translate3d(' + geo.leftBtn.left + 'px,' + geo.leftBtn.top + 'px,0)';
+        lb.textContent = String(st.leftEnd);
+        lb.onclick = () => onEndTap('left');
+        frag.appendChild(lb);
       }
+
       if (geo.rightBtn) {
-        rightEndBtn.style.display = 'flex';
-        rightEndBtn.style.width = geo.rightBtn.w + 'px';
-        rightEndBtn.style.height = geo.rightBtn.h + 'px';
-        rightEndBtn.style.transform = 'translate3d(' + geo.rightBtn.left + 'px,' + geo.rightBtn.top + 'px,0)';
-        rightEndBtn.textContent = String(st.rightEnd);
-      } else {
-        rightEndBtn.style.display = 'none';
+        const rb = document.createElement('button');
+        rb.type = 'button';
+        rb.className = 'd-end-btn';
+        rb.style.width = geo.rightBtn.w + 'px';
+        rb.style.height = geo.rightBtn.h + 'px';
+        rb.style.transform = 'translate3d(' + geo.rightBtn.left + 'px,' + geo.rightBtn.top + 'px,0)';
+        rb.textContent = String(st.rightEnd);
+        rb.onclick = () => onEndTap('right');
+        frag.appendChild(rb);
       }
+
+      layer.replaceChildren(frag);
+      prevChainLen = st.chain.length;
+      prevChainHeadId = st.chain.length ? st.chain[0].id : 0;
+      prevChainTailId = st.chain.length ? st.chain[st.chain.length - 1].id : 0;
     }
 
     fitBoardTransform();
@@ -13605,30 +13465,24 @@ const Domino = (() => {
       if (boneSig !== lastBoneyardSig) {
         lastBoneyardSig = boneSig;
         if (showBone) {
-          if (!boneGridEl || !boneCntEl || boneGridEl.parentElement !== boneyardEl) {
-            bonePool = [];
-            boneGridEl = document.createElement('div');
-            boneGridEl.className = 'd-bone-grid';
-            for (let k = 0; k < 21; k++) {
-              const tileBack = document.createElement('span');
-              tileBack.className = 'd-bone-tile';
-              boneGridEl.appendChild(tileBack);
-              bonePool.push(tileBack);
-            }
-            boneCntEl = document.createElement('span');
-            boneCntEl.className = 'd-bone-cnt';
-            boneyardEl.replaceChildren(boneGridEl, boneCntEl);
+          boneyardEl.className = 'show' + (canDraw ? ' can-draw' : ' not-turn');
+          const frag = document.createDocumentFragment();
+          const grid = document.createElement('div');
+          grid.className = 'd-bone-grid';
+          for (let k = 0; k < st.boneyardCount; k++) {
+            const tileBack = document.createElement('span');
+            tileBack.className = 'd-bone-tile';
+            grid.appendChild(tileBack);
           }
-          const bCls = 'show' + (canDraw ? ' can-draw' : ' not-turn');
-          if (boneyardEl.className !== bCls) boneyardEl.className = bCls;
-          for (let k = 0; k < bonePool.length; k++) {
-            const wantDisp = k < st.boneyardCount ? '' : 'none';
-            if (bonePool[k].style.display !== wantDisp) bonePool[k].style.display = wantDisp;
-          }
-          const cntTxt = String(st.boneyardCount);
-          if (boneCntEl.textContent !== cntTxt) boneCntEl.textContent = cntTxt;
+          frag.appendChild(grid);
+          const cnt = document.createElement('span');
+          cnt.className = 'd-bone-cnt';
+          cnt.textContent = String(st.boneyardCount);
+          frag.appendChild(cnt);
+          boneyardEl.replaceChildren(frag);
         } else {
-          if (boneyardEl.className !== '') boneyardEl.className = '';
+          boneyardEl.className = '';
+          boneyardEl.replaceChildren();
         }
       }
     }
@@ -13670,9 +13524,6 @@ const Domino = (() => {
       if (mySeatIdx < 0) {
         if (lastHandSig !== 'SPEC') {
           lastHandSig = 'SPEC';
-          handTileEls.clear();
-          prevHandIds.clear();
-          handInitialized = false;
           const spec = document.createElement('span');
           spec.style.color = 'var(--bt-muted)';
           spec.style.fontSize = '13px';
@@ -13680,50 +13531,29 @@ const Domino = (() => {
           handEl.replaceChildren(spec);
         }
       } else {
-        updateHandMetrics(myHand.length);
         const handSig = (isMyTurn ? '1:' : '0:') + selectedTileId + ':' + st.chain.length + ':' + st.leftEnd + ':' + st.rightEnd + ':' + st.starterReqTileId + ':' +
           myHand.map(t => t.id + (isMyTurn && (canFitLeft(t, st) || canFitRight(t, st)) ? '+' : '-')).join(',');
         if (handSig !== lastHandSig) {
           lastHandSig = handSig;
-          if (handTileEls.size === 0 && handEl.childNodes.length) handEl.replaceChildren();
-          const wanted = new Set(myHand.map(t => t.id));
-          for (const [tid, oldBtn] of handTileEls.entries()) {
-            if (!wanted.has(tid)) {
-              oldBtn.remove();
-              handTileEls.delete(tid);
-            }
-          }
-          let drewNew = false;
-          myHand.forEach((tile, idx) => {
+          const prevScroll = handEl.scrollLeft;
+          const frag = document.createDocumentFragment();
+          myHand.forEach(tile => {
             const can = isMyTurn && (canFitLeft(tile, st) || canFitRight(tile, st));
             const isSel = can && selectedTileId === tile.id;
-            let b = handTileEls.get(tile.id);
-            if (!b) {
-              b = document.createElement('button');
-              b.type = 'button';
-              b.appendChild(makeHalfEl(tile.a, false));
-              const sep = document.createElement('div');
-              sep.className = 'd-sep';
-              b.appendChild(sep);
-              b.appendChild(makeHalfEl(tile.b, false));
-              handTileEls.set(tile.id, b);
-              if (handInitialized && !prevHandIds.has(tile.id)) {
-                drewNew = true;
-                b.classList.add('d-drawn');
-                setTimeout(() => b.classList.remove('d-drawn'), 380);
-              }
-            }
-            const nextCls = 'd-hand-tile' + (can ? ' can' : '') + (isSel ? ' sel' : '') + (!isMyTurn || !can ? ' dim' : '') + (b.classList.contains('d-drawn') ? ' d-drawn' : '');
-            if (b.className !== nextCls) b.className = nextCls;
-            b.disabled = !can;
-            b.onclick = can ? () => onTileTap(tile.id) : null;
-            if (handEl.children[idx] !== b) {
-              handEl.insertBefore(b, handEl.children[idx] || null);
-            }
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'd-hand-tile' + (can ? ' can' : '') + (isSel ? ' sel' : '') + (!isMyTurn || !can ? ' dim' : '');
+            b.appendChild(makeHalfEl(tile.a, false));
+            const sep = document.createElement('div');
+            sep.className = 'd-sep';
+            b.appendChild(sep);
+            b.appendChild(makeHalfEl(tile.b, false));
+            if (can) b.onclick = () => onTileTap(tile.id);
+            else b.disabled = !can;
+            frag.appendChild(b);
           });
-          prevHandIds = wanted;
-          handInitialized = true;
-          if (drewNew && handEl.scrollLeft !== 0) handEl.scrollLeft = 0;
+          handEl.replaceChildren(frag);
+          if (prevScroll > 0) handEl.scrollLeft = prevScroll;
         }
       }
     }
@@ -13882,51 +13712,6 @@ const Domino = (() => {
     dispatchAct({ action: 'pass' });
   }
 
-  function currentTeamSlotsForRematch() {
-    if (isTeamMode && seats.length === 4) {
-      const raw = seats.map(s => (!s.isBot && s.id && S.members[s.id] && isLiveMember(s.id)) ? s.id : null);
-      if (botsOn || raw.every(Boolean)) return raw;
-    }
-    return null;
-  }
-
-  function hostRestartMatch(nextRound) {
-    if (!isMulti || !S.isHost) return;
-    const tSlots = currentTeamSlotsForRematch() || (Array.isArray(lastTeamSlots) ? lastTeamSlots.map(id => (id && S.members[id] && isLiveMember(id)) ? id : null) : null);
-    const useSlots = !!(tSlots && (botsOn || tSlots.every(Boolean)));
-    const players = useSlots
-      ? tSlots.filter(Boolean)
-      : (S.dominoPlayers.length >= 1 ? S.dominoPlayers : [S.playerXId, S.playerOId].filter(Boolean));
-    if (players.length >= 1) {
-      S.dominoPlayers = players.slice();
-      startMultiplayer({ players: S.dominoPlayers, round: nextRound || S.round, teamSlots: useSlots ? tSlots : null });
-    }
-  }
-
-  function hostRematchFromInvite() {
-    if (!isMulti || !S.isHost) return;
-    const rawSlots = currentTeamSlotsForRematch();
-    const liveHumans = rawSlots
-      ? rawSlots.filter(Boolean)
-      : S.dominoPlayers.filter(id => S.members[id] && isLiveMember(id));
-    if (!liveHumans.length) {
-      Game.clearReset();
-      resetBox.style.display = 'none';
-      showMsg('لا يوجد لاعبون متصلون');
-      return;
-    }
-    S.dominoPlayers = liveHumans;
-    S.playerXId = liveHumans[0] || '';
-    S.playerOId = liveHumans[1] || '';
-    S.mySymbol = S.myPeerId === S.playerXId ? 'X' : (S.myPeerId === S.playerOId ? 'O' : '');
-    S.round++;
-    S.gameOver = false;
-    Game.clearReset();
-    resetBox.style.display = 'none';
-    Net.broadcast({ type: 'game:round-reset', round: S.round, requestId: 'domino-' + S.round });
-    startMultiplayer({ players: S.dominoPlayers, round: S.round, teamSlots: rawSlots });
-  }
-
   function onReplayTap() {
     if (!publicView) return;
     if (publicView.phase === 'roundOver') {
@@ -13942,7 +13727,21 @@ const Domino = (() => {
       return;
     }
     if (S.isHost) {
-      hostRematchFromInvite();
+      const rawSlots = (isTeamMode && seats.length === 4)
+        ? seats.map(s => (!s.isBot && s.id && S.members[s.id] && isLiveMember(s.id)) ? s.id : null)
+        : null;
+      const useSlots = !!(rawSlots && (botsOn || rawSlots.every(Boolean)));
+      const liveHumans = useSlots
+        ? rawSlots.filter(Boolean)
+        : S.dominoPlayers.filter(id => S.members[id] && isLiveMember(id));
+      if (!liveHumans.length) { showMsg('لا يوجد لاعبون متصلون'); return; }
+      S.dominoPlayers = liveHumans;
+      S.round++;
+      S.gameOver = false;
+      Game.clearReset();
+      resetBox.style.display = 'none';
+      Net.broadcast({ type: 'game:round-reset', round: S.round, requestId: 'domino-' + S.round });
+      startMultiplayer({ players: S.dominoPlayers, round: S.round, teamSlots: useSlots ? rawSlots : null });
     } else {
       Net.sendToHost({ type: 'game:domino-replay-req', round: S.round });
       showMsg('تم إرسال طلب مباراة جديدة');
@@ -14021,7 +13820,14 @@ const Domino = (() => {
 
   function openView() {
     active = true;
-    resetDomCaches(false);
+    lastSeatsSig = '';
+    lastBoneyardSig = '';
+    lastHandSig = '';
+    lastBoardDomSig = '';
+    cachedGeo = null;
+    prevChainLen = 0;
+    prevChainHeadId = 0;
+    prevChainTailId = 0;
     document.body.classList.add('dominoing', 'domino-playing');
     bindResizeObserver();
     BoardTheme.apply();
@@ -14146,8 +13952,9 @@ const Domino = (() => {
     if (ov) ov.style.display = 'none';
     pauseView();
     if (release) {
-      seats = []; boneyard = []; chain = []; myHand = []; publicView = null; lastTeamSlots = null;
-      resetDomCaches(true);
+      seats = []; boneyard = []; chain = []; myHand = []; publicView = null;
+      lastSeatsSig = ''; lastBoneyardSig = ''; lastHandSig = ''; lastBoardDomSig = '';
+      cachedGeo = null; prevChainLen = 0; prevChainHeadId = 0; prevChainTailId = 0;
     }
   }
 
@@ -14168,7 +13975,7 @@ const Domino = (() => {
     wantsBots: () => botsOn,
     getSeatTarget: () => seatTarget,
     isTeamModeSelected: () => seatTarget === 4 && teamPref,
-    getSeatsInfo, replacePlayer, hostRestartMatch, hostRematchFromInvite,
+    getSeatsInfo, replacePlayer,
     setTarget, toggleBots, setMode, setSeatTarget, syncLobbyUI,
     startSoloPractice, startMultiplayer, quickHostStart, stop, exitToLobby, resume,
     hasActiveRound: () => activeMultiRound,
@@ -14181,31 +13988,9 @@ const Domino = (() => {
 const AiChat = (() => {
   const MEM_KEY_PREFIX = 'ay_ai_chat_mem_v1_';
   const MEM_MAX = 30;
-  const QUIZ_TARGETS = [5, 10, 15, 20];
-  const QUIZ_CATS = ['mixed', 'general_science', 'arts', 'religious', 'sports', 'puzzles'];
-  const QUIZ_DIFFS = ['auto', 'easy', 'medium', 'hard'];
+  const TARGET_SCORE = 10;
   const BUZZ_MS = 7000;
-  const OPTIONS_DELAY_MS = 15000;
   const DEFAULT_CATS = ['ولد', 'بنت', 'حيوان', 'نبات', 'جماد', 'بلاد'];
-
-  let quizTargetScore = (() => {
-    try {
-      const n = Number(localStorage.getItem('ay_ai_quiz_target'));
-      return QUIZ_TARGETS.includes(n) ? n : 10;
-    } catch { return 10; }
-  })();
-  let quizCategory = (() => {
-    try {
-      const c = String(localStorage.getItem('ay_ai_quiz_cat') || '');
-      return QUIZ_CATS.includes(c) ? c : 'mixed';
-    } catch { return 'mixed'; }
-  })();
-  let quizDifficulty = (() => {
-    try {
-      const d = String(localStorage.getItem('ay_ai_quiz_diff') || '');
-      return QUIZ_DIFFS.includes(d) ? d : 'auto';
-    } catch { return 'auto'; }
-  })();
 
   let active = false;
   let activeMultiRound = false;
@@ -14215,9 +14000,6 @@ const AiChat = (() => {
   let sessionToken = ''; // In-memory Bearer token ONLY (never stored in localStorage)
   let authConfigured = true;
   let keysConfigured = 0;
-  let activeKeySlot = 1;
-  let coolingKeys = 0;
-  let selectedModel = 'gemini-3.5-flash-lite';
 
   let askAiToggle = false;
   let busy = false;
@@ -14241,7 +14023,6 @@ const AiChat = (() => {
   let autoSubmissions = {};
   let autoGraceTimer = null;
   let autoGraceEndsAt = 0;
-  let autoSubmittedLocal = false;
 
   let winnerId = '';
   let winnerName = '';
@@ -14322,14 +14103,9 @@ const AiChat = (() => {
   }
 
   function clearMemory() {
-    if (!isAuthority) {
-      toast('حذف المحادثة متاح للهوست فقط 🔒', 'warn');
-      return;
-    }
     memory = [];
     saveMemory();
     renderStream();
-    broadcastState();
     toast('تم مسح ذاكرة الشات 🗑️', 'info');
   }
 
@@ -14388,6 +14164,12 @@ const AiChat = (() => {
   }
 
   async function refreshAuthStatus() {
+    authConfigured = true;
+    keysConfigured = 1;
+    sessionToken = 'local-gemini-session';
+    lobbySyncLoading = false;
+    syncLobbyUI();
+    return;
     if (lobbySyncLoading) return;
     lobbySyncLoading = true;
     try {
@@ -14395,10 +14177,6 @@ const AiChat = (() => {
       if (res.ok) {
         authConfigured = data.configured !== false;
         keysConfigured = Number(data.keysConfigured || 0);
-        activeKeySlot = Number(data.activeKeySlot || 1);
-        coolingKeys = Number(data.coolingKeys || 0);
-        if (data.primaryModel) selectedModel = String(data.primaryModel);
-        renderAiConfigStatus();
       }
     } catch {
       // Keep current authConfigured state so user can still submit passcode
@@ -14424,18 +14202,28 @@ const AiChat = (() => {
     const submitBtn = $('aiPassSubmitBtn');
     const inp = $('aiPassInput');
     if (gate && actions) {
+      const guestControlled = (S.connected || S.pendingJoin) && !S.isHost;
       const unlocked = !!sessionToken;
       gate.style.display = unlocked ? 'none' : 'block';
       actions.style.display = unlocked ? 'flex' : 'none';
       if (!unlocked && lbl && submitBtn && inp) {
-        if (!authConfigured) {
-          lbl.textContent = '🔐 إعداد أول مرة: اختر كلمة سر للعبة الـ AI';
-          submitBtn.textContent = 'حفظ وفتح 🔓';
-          inp.placeholder = 'اكتب كلمة السر الجديدة';
+        if (guestControlled) {
+          // A guest must not create/change the AI game's access settings.
+          lbl.textContent = '🔒 إعدادات لعبة AI تحت تحكم الهوست';
+          inp.style.display = 'none';
+          submitBtn.style.display = 'none';
         } else {
-          lbl.textContent = '🔒 كلمة سر لعبة الـ AI';
-          submitBtn.textContent = 'دخول 🔓';
-          inp.placeholder = 'أدخل كلمة السر';
+          inp.style.display = '';
+          submitBtn.style.display = '';
+          if (!authConfigured) {
+            lbl.textContent = '🔐 إعداد أول مرة: اختر كلمة سر للعبة الـ AI';
+            submitBtn.textContent = 'حفظ وفتح 🔓';
+            inp.placeholder = 'اكتب كلمة السر الجديدة';
+          } else {
+            lbl.textContent = '🔒 كلمة سر لعبة الـ AI';
+            submitBtn.textContent = 'دخول 🔓';
+            inp.placeholder = 'أدخل كلمة السر';
+          }
         }
       }
     }
@@ -14443,60 +14231,30 @@ const AiChat = (() => {
     const soloBtn = $('aiSoloBtn');
     const grpBtn = $('aiStartGroupBtn');
     const resBtn = $('aiResumeBtn');
-    const quizSubEl = $('aiLobbyQuizSub');
-    if (quizSubEl) quizSubEl.textContent = 'جرس 7ث • ' + quizTargetScore + ' نقاط';
     if (soloBtn) soloBtn.style.display = S.connected ? 'none' : 'inline-flex';
     if (grpBtn) grpBtn.style.display = S.connected && S.isHost ? 'inline-flex' : 'none';
     if (resBtn) resBtn.style.display = S.connected && activeMultiRound ? 'inline-flex' : 'none';
   }
 
   async function submitPasscode() {
-    const inp = $('aiPassInput');
-    const errEl = $('aiPassErr');
-    const btn = $('aiPassSubmitBtn');
-    const passcode = String(inp?.value || '').trim();
-    if (!passcode) {
-      if (errEl) errEl.textContent = 'أدخل كلمة السر أولاً';
+    if ((S.connected || S.pendingJoin) && !S.isHost) {
+      toast('الهوست فقط يتحكم في إعدادات لعبة AI 🔒', 'warn');
       return;
     }
+    sessionToken = 'local-gemini-session';
+    authConfigured = true;
+    keysConfigured = 1;
+    const inp = $('aiPassInput');
+    const errEl = $('aiPassErr');
+    if (inp) inp.value = '';
     if (errEl) errEl.textContent = '';
-    if (btn) btn.disabled = true;
-    try {
-      const endpoint = authConfigured ? '/api/ai-game/auth' : '/api/ai-game/claim';
-      const { res, data } = await fetchJsonWithRetry(
-        endpoint,
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ passcode }),
-        },
-        1,
-      );
-      if (!res.ok) {
-        if (errEl) errEl.textContent = data?.error || 'كلمة السر غير صحيحة ❌';
-        if (res.status === 409) {
-          authConfigured = true;
-          syncLobbyUI();
-        }
-        return;
-      }
-      sessionToken = String(data?.token || '');
-      authConfigured = true;
-      keysConfigured = Number(data?.keysConfigured || keysConfigured || 0);
-      if (inp) inp.value = '';
-      if (errEl) errEl.textContent = '';
-      toast(keysConfigured >= 2 ? 'تم فتح لعبة الـ AI مع تبديل تلقائي للمفاتيح 🔓' : 'تم فتح لعبة الـ AI بنجاح 🔓', 'ok');
-      syncLobbyUI();
-      if (pendingPassStart && S.gameType === 'aichat' && activeMultiRound) {
-        pendingPassStart = false;
-        openView();
-      } else if (S.connected && !S.isHost && activeMultiRound) {
-        openView();
-      }
-    } catch (err) {
-      if (errEl) errEl.textContent = err?.message || 'تعذر الاتصال بالسيرفر';
-    } finally {
-      if (btn) btn.disabled = false;
+    toast('تم تفعيل Gemini مباشرة من ملف HTML 🔓', 'ok');
+    syncLobbyUI();
+    if (pendingPassStart && S.gameType === 'aichat' && activeMultiRound) {
+      pendingPassStart = false;
+      openView();
+    } else if (S.connected && !S.isHost && activeMultiRound) {
+      openView();
     }
   }
 
@@ -14511,70 +14269,41 @@ const AiChat = (() => {
     if (!active) return;
     uiTickTimer = setInterval(() => {
       if (!active) { clearInterval(uiTickTimer); uiTickTimer = null; return; }
-      if (mode === 'quiz' && activeQuestion) {
-        if (activeQuestion.status === 'claimed') {
-          const leftMs = Math.max(0, activeQuestion.claimEndsAt - Date.now());
-          const sec = (leftMs / 1000).toFixed(1) + 'ث';
-          const pct = Math.max(0, Math.min(100, (leftMs / BUZZ_MS) * 100));
-          const fill = $('aiBuzzTimerFill');
-          const txt = $('aiBuzzTimerTxt');
-          const barTxt = $('aiAnswerTimerTxt');
-          if (fill) fill.style.width = pct + '%';
-          if (txt) txt.textContent = sec;
-          if (barTxt) barTxt.textContent = sec;
-        } else if (activeQuestion.status === 'open' && !activeQuestion.optionsShown && activeQuestion.optionsUnlockAt) {
-          const remMs = Math.max(0, Number(activeQuestion.optionsUnlockAt) - Date.now());
-          const waitEl = $('aiOptWaitTxt');
-          if (waitEl) {
-            if (remMs > 0) {
-              const s = Math.ceil(remMs / 1000);
-              waitEl.textContent = isAuthority
-                ? ('⏳ زر «إضافة اختيارات» سيظهر بعد ' + s + 'ث')
-                : ('⏳ الاختيارات قد تتاح بعد ' + s + 'ث');
-            } else {
-              waitEl.textContent = '';
-            }
-          }
-          if (remMs === 0 && !activeQuestion._optUnlocked) {
-            activeQuestion._optUnlocked = true;
-            if (isAuthority && Array.isArray(activeQuestion.options) && activeQuestion.options.length >= 2) {
-              activeQuestion.optionsReady = true;
-            }
-            render();
-            if (isAuthority) broadcastState();
-          }
-        }
+      if (mode === 'quiz' && activeQuestion && activeQuestion.status === 'open' && !activeQuestion.choicesVisible) {
+        const leftMs = Math.max(0, getChoiceDeadline() - Date.now());
+        const wait = $('aiChoiceWaitTxt');
+        const showBtn = $('aiShowChoicesBtn');
+        if (wait) wait.textContent = leftMs > 0 ? ('⏳ الاختيارات هتظهر بعد ' + Math.ceil(leftMs / 1000) + ' ثانية') : '✅ الاختيارات جاهزة';
+        if (showBtn) showBtn.style.display = leftMs > 0 ? 'none' : 'inline-flex';
+      } else if (mode === 'quiz' && activeQuestion && activeQuestion.status === 'claimed') {
+        const leftMs = Math.max(0, activeQuestion.claimEndsAt - Date.now());
+        const sec = (leftMs / 1000).toFixed(1) + 'ث';
+        const pct = Math.max(0, Math.min(100, (leftMs / BUZZ_MS) * 100));
+        const fill = $('aiBuzzTimerFill');
+        const txt = $('aiBuzzTimerTxt');
+        const barTxt = $('aiAnswerTimerTxt');
+        if (fill) fill.style.width = pct + '%';
+        if (txt) txt.textContent = sec;
+        if (barTxt) barTxt.textContent = sec;
       } else if (mode === 'autobus' && autoGraceEndsAt > 0) {
-        const leftMs = autoGraceEndsAt - Date.now();
-        const leftSec = Math.max(0, Math.ceil(leftMs / 1000));
+        const leftSec = Math.max(0, Math.ceil((autoGraceEndsAt - Date.now()) / 1000));
         const stLbl = $('aiAutoStateLbl');
         if (stLbl) stLbl.textContent = leftSec > 0 ? ('⏱️ باقي ' + leftSec + 'ث قبل التحكيم!') : '⏳ جاري التحكيم...';
-        if (!isAuthority && !autoSubmittedLocal && !autoSubmissions[myId()] && autoPhase === 'playing' && leftMs <= 300) {
-          autoSubmittedLocal = true;
-          submitAutobus();
-        }
       }
     }, 100);
   }
 
   function getSnapshot() {
-    const nowSnap = Date.now();
-    const qHasOpts = !!(activeQuestion && Array.isArray(activeQuestion.options) && activeQuestion.options.length >= 2);
-    const qOptionsReady = !!(activeQuestion && qHasOpts && nowSnap >= Number(activeQuestion.optionsUnlockAt || 0));
-    const qClosed = !!(activeQuestion && activeQuestion.status === 'closed');
     return {
       type: 'game:ai-state',
       round: S.round,
-      serverNow: nowSnap,
       mode,
-      quizTargetScore,
-      quizCategory,
-      quizDifficulty,
       players,
       scores,
       allowedAiIds,
       busy,
       questionNumber,
+      serverNow: Date.now(),
       activeQuestion: activeQuestion
         ? {
             id: activeQuestion.id,
@@ -14586,18 +14315,10 @@ const AiChat = (() => {
             claimedName: activeQuestion.claimedName,
             claimEndsAt: activeQuestion.claimEndsAt,
             attemptedIds: activeQuestion.attemptedIds.slice(),
-            askedAt: Number(activeQuestion.askedAt || 0),
-            optionsUnlockAt: Number(activeQuestion.optionsUnlockAt || 0),
-            optionsReady: qOptionsReady,
-            optionsShown: !!activeQuestion.optionsShown,
-            options: activeQuestion.optionsShown && qHasOpts ? activeQuestion.options.slice() : [],
-            wrongOptionIndices:
-              activeQuestion.optionsShown && Array.isArray(activeQuestion.wrongOptionIndices)
-                ? activeQuestion.wrongOptionIndices.slice()
-                : [],
-            winningOptionIndex: qClosed ? Number(activeQuestion.winningOptionIndex ?? -1) : -1,
-            correctOptionIndex: qClosed ? Number(activeQuestion.correctOptionIndex ?? -1) : -1,
-            canonicalAnswer: qClosed ? activeQuestion.canonicalAnswer : '',
+            choices: Array.isArray(activeQuestion.choices) ? activeQuestion.choices.slice() : [],
+            choicesVisible: !!activeQuestion.choicesVisible,
+            choicesAvailableAt: Number(activeQuestion.choicesAvailableAt || 0),
+            canonicalAnswer: activeQuestion.status === 'closed' ? activeQuestion.canonicalAnswer : '',
           }
         : null,
       autoRound,
@@ -14617,33 +14338,128 @@ const AiChat = (() => {
     Net.broadcast(getSnapshot());
   }
 
-  async function apiCall(url, payload) {
-    if (!sessionToken) {
-      const authErr = new Error('يلزم إدخال كلمة سر اللعبة أولاً 🔒');
-      authErr.status = 401;
-      throw authErr;
+  // وضع تجريبي محلي: المفاتيح موجودة في الواجهة الأمامية بناءً على طلب صاحب الملف.
+  // أي شخص يحصل على الملف أو يفتح DevTools يستطيع استخراجها؛ لا تستخدم مفاتيح إنتاج هنا.
+  // Single-model configuration. Keep the API key private; a key embedded in a public HTML file can be extracted.
+  const GEMINI_API_KEY = 'AQ.Ab8RN6LXj7qwRSpqc87qilPvUyYif9OGz5Shj5wRXgkfD4X-Xw';
+  const GEMINI_MODEL = 'gemini-3.5-flash-lite';
+
+  function extractGeminiJson(raw) {
+    let text = String(raw || '').trim();
+    text = text.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '').trim();
+    try { return JSON.parse(text); } catch (_) {}
+    const first = text.indexOf('{'), last = text.lastIndexOf('}');
+    if (first >= 0 && last > first) {
+      try { return JSON.parse(text.slice(first, last + 1)); } catch (_) {}
     }
-    const { res, data } = await fetchJsonWithRetry(
-      url,
-      {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: 'Bearer ' + sessionToken,
-        },
-        body: JSON.stringify(payload || {}),
-      },
-      1,
-    );
-    if (!res.ok) {
-      const err = new Error(data?.error || ('خطأ من السيرفر (HTTP ' + res.status + ')'));
-      err.status = res.status;
+    return null;
+  }
+
+  function makeAiPrompt(url, payload) {
+    if (url.includes('/judge')) {
+      return [
+        'أنت حكم عربي موضوعي في لعبة أسئلة عامة. قيّم إجابة اللاعب مقارنة بالإجابة النموذجية.',
+        'اعتبر المرادفات والصياغات المختلفة صحيحة إذا كان المعنى صحيحاً. لا تتشدد في الإملاء.',
+        'أخرج JSON فقط بهذا الشكل: {"correct":true,"feedback":"تعليق عربي قصير"}.',
+        'السؤال: ' + (payload.questionText || ''),
+        'الإجابة النموذجية: ' + (payload.canonicalAnswer || ''),
+        'اسم اللاعب: ' + (payload.playerName || ''),
+        'إجابة اللاعب: ' + (payload.playerAnswer || '')
+      ].join('\n');
+    }
+    const history = payload.action === 'chat' && Array.isArray(payload.recentMessages)
+      ? payload.recentMessages.slice(-4).map(m => (m.sender || '') + ': ' + String(m.text || '').slice(0, 180)).join('\n')
+      : '';
+    if (payload.mode === 'quiz') {
+      return [
+        'أنت مقدم لعبة مسابقات باللغة العربية المصرية الواضحة.',
+        'أخرج JSON فقط ولا تضف Markdown.',
+        'عند action=start أو next: أنشئ سؤالاً جديداً غير مكرر، واضحاً وله إجابة واحدة دقيقة.',
+        'الشكل المطلوب: {"isQuestion":true,"questionText":"...","canonicalAnswer":"...","choices":["اختيار 1","اختيار 2","اختيار 3","اختيار 4"],"difficulty":"easy|medium|hard","reply":"تمهيد قصير اختياري"}.',
+        'أنشئ أربعة اختيارات قصيرة وواضحة فقط، بينها إجابة صحيحة واحدة تطابق canonicalAnswer في المعنى، وثلاثة مشتتات معقولة. لا تضع علامة تكشف الإجابة الصحيحة.',
+        'عند action=chat: أجب عن رسالة اللاعب بشكل طبيعي، والشكل {"reply":"..."} فقط.',
+        'لا تخترع معلومات، وتجنب الأسئلة الملتبسة.',
+        'رقم السؤال: ' + (payload.quizState?.questionNumber || 1),
+        'الأسئلة السابقة: ' + JSON.stringify((payload.quizState?.askedQuestions || []).slice(-8)),
+        'اللاعبون: ' + JSON.stringify((payload.players || []).map(p => ({name:p.name,score:p.score}))),
+        ...(history ? ['سياق مختصر للمحادثة:\n' + history] : []),
+        'اسم المرسل: ' + (payload.senderName || ''),
+        'الطلب: ' + (payload.prompt || ''),
+        'نوع الإجراء: ' + (payload.action || '')
+      ].join('\n');
+    }
+    return [
+      'أنت مدير لعبة أتوبيس كومبليت باللغة العربية.',
+      'أخرج JSON فقط دون Markdown.',
+      'عند action=start أو next اختر حرفاً عربياً مناسباً غير مستخدم، وفئات متنوعة.',
+      'الشكل: {"letter":"م","categories":["ولد","بنت","حيوان","نبات","جماد","بلد"],"reply":"تعليق قصير"}.',
+      'عند action=chat أجب عن رسالة اللاعب بشكل طبيعي، والشكل {"reply":"..."} فقط. عند action=round_complete قيّم إجابات كل لاعب بإنصاف. اقبل الكلمات الصحيحة التي تبدأ بالحرف المحدد، ولا تمنح نقاطاً للإجابة الفارغة أو غير الصحيحة.',
+      'الشكل: {"roundResults":[{"playerId":"...","totalPoints":0,"breakdown":[{"category":"...","word":"...","points":0}]}],"reply":"ملخص عربي"}.',
+      'الحرف الحالي: ' + (payload.autobusState?.letter || ''),
+      'الفئات: ' + JSON.stringify(payload.autobusState?.categories || []),
+      'الإجابات: ' + JSON.stringify(payload.autobusState?.submissions || []),
+      'اللاعبون: ' + JSON.stringify(payload.players || []),
+      'المستخدم: ' + (payload.senderName || ''),
+      'الطلب: ' + (payload.prompt || ''),
+      'نوع الإجراء: ' + (payload.action || '')
+    ].join('\n');
+  }
+
+  async function apiCall(url, payload) {
+    const request = payload || {};
+    const prompt = makeAiPrompt(url, request);
+    const action = request.action || (url.includes('/judge') ? 'judge' : '');
+    const maxOutputTokens = url.includes('/judge') ? 120
+      : action === 'round_complete' ? 900
+      : action === 'chat' ? 180
+      : 320;
+
+    const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const timeoutId = controller ? setTimeout(() => controller.abort(), 30000) : null;
+    let response;
+    try {
+      response = await fetch(
+        'https://generativelanguage.googleapis.com/v1beta/models/' +
+        encodeURIComponent(GEMINI_MODEL) + ':generateContent',
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'x-goog-api-key': GEMINI_API_KEY },
+          signal: controller ? controller.signal : undefined,
+          body: JSON.stringify({
+            contents: [{ role: 'user', parts: [{ text: prompt }] }],
+            generationConfig: {
+              responseMimeType: 'application/json',
+              maxOutputTokens,
+              thinkingConfig: { thinkingLevel: 'MINIMAL' }
+            }
+          })
+        }
+      );
+    } catch (err) {
+      if (err?.name === 'AbortError') throw new Error('Gemini اتأخر في الرد (30 ثانية). جرّب مرة أخرى.');
+      throw new Error('تعذر الاتصال بخدمة Gemini. تحقق من الإنترنت أو إعدادات مفتاح API.');
+    } finally {
+      if (timeoutId) clearTimeout(timeoutId);
+    }
+
+    const body = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      const rawMsg = body?.error?.message || ('Gemini HTTP ' + response.status);
+      const msg = response.status === 400 ? ('طلب Gemini غير مقبول: ' + rawMsg)
+        : response.status === 401 || response.status === 403 ? 'مفتاح Gemini غير صالح أو غير مصرح له باستخدام هذا النموذج.'
+        : response.status === 429 ? 'تم تجاوز حد طلبات Gemini أو الحصة المتاحة. انتظر قليلًا ثم حاول.'
+        : response.status >= 500 ? 'خدمة Gemini تواجه عطلًا مؤقتًا. حاول لاحقًا.' : rawMsg;
+      const err = new Error(msg);
+      err.status = response.status;
       throw err;
     }
-    if (data && data.switchedKey) {
-      toast('تم التبديل تلقائياً للمفتاح الاحتياطي لاستكمال اللعب 🔄', 'info', 2600);
+
+    const raw = body?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('\n') || '';
+    const parsed = extractGeminiJson(raw);
+    if (!parsed || typeof parsed !== 'object') {
+      throw new Error('وصل رد من Gemini لكن تعذر قراءة JSON. جرّب مرة أخرى.');
     }
-    return data;
+    return parsed;
   }
 
   function resetRoundData(nextMode) {
@@ -14660,7 +14476,6 @@ const AiChat = (() => {
     autoPhase = 'idle';
     autoSubmissions = {};
     autoGraceEndsAt = 0;
-    autoSubmittedLocal = false;
     winnerId = '';
     winnerName = '';
     scores = {};
@@ -14692,6 +14507,80 @@ const AiChat = (() => {
     return 'متوسط 🟡';
   }
 
+  function normalizeQuizChoice(value) {
+    return String(value || '')
+      .normalize('NFKC')
+      .toLocaleLowerCase('ar')
+      .replace(/[\u064B-\u065F\u0670]/g, '')
+      .replace(/[أإآ]/g, 'ا')
+      .replace(/ى/g, 'ي')
+      .replace(/ـ/g, '')
+      .replace(/[^\p{L}\p{N}]+/gu, ' ')
+      .trim()
+      .replace(/\s+/g, ' ');
+  }
+
+  function prepareQuizChoices(rawChoices, canonicalAnswer) {
+    const answer = String(canonicalAnswer || '').trim().slice(0, 180);
+    const answerKey = normalizeQuizChoice(answer);
+    let choices = Array.isArray(rawChoices)
+      ? rawChoices.map(v => String(v || '').trim().slice(0, 180)).filter(Boolean)
+      : [];
+    const seen = new Set();
+    choices = choices.filter(v => {
+      const key = normalizeQuizChoice(v);
+      if (!key || seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    }).slice(0, 4);
+    if (answer && !choices.some(v => normalizeQuizChoice(v) === answerKey)) {
+      if (choices.length >= 4) choices[3] = answer;
+      else choices.push(answer);
+    }
+    const fallbacks = ['اختيار آخر', 'إجابة مختلفة', 'لا شيء مما سبق'];
+    for (const fallback of fallbacks) {
+      if (choices.length >= 4) break;
+      if (!choices.some(v => normalizeQuizChoice(v) === normalizeQuizChoice(fallback))) choices.push(fallback);
+    }
+    // Shuffle on the host once; the same order is then sent to every player.
+    for (let i = choices.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [choices[i], choices[j]] = [choices[j], choices[i]];
+    }
+    return choices.slice(0, 4);
+  }
+
+  function getChoiceDeadline() {
+    if (!activeQuestion) return 0;
+    return Number(activeQuestion.localChoicesAvailableAt || activeQuestion.choicesAvailableAt || 0);
+  }
+
+  function requestShowChoices() {
+    if (mode !== 'quiz' || !activeQuestion || activeQuestion.status !== 'open' || activeQuestion.choicesVisible) return;
+    if (Date.now() < getChoiceDeadline()) return;
+    if (isAuthority) handleShowChoices(myId(), activeQuestion.id);
+    else Net.sendToHost({ type: 'game:ai-act', act: 'show-choices', qId: activeQuestion.id });
+  }
+
+  function handleShowChoices(pid, qId) {
+    if (!isAuthority || mode !== 'quiz' || !activeQuestion || activeQuestion.id !== qId) return;
+    if (activeQuestion.status !== 'open' || activeQuestion.choicesVisible) return;
+    if (!players.some(p => p.id === pid) || Date.now() < Number(activeQuestion.choicesAvailableAt || 0)) return;
+    activeQuestion.choicesVisible = true;
+    render();
+    broadcastState();
+  }
+
+  function submitQuizChoice(choiceIndex) {
+    if (!activeQuestion || activeQuestion.status !== 'open' || !activeQuestion.choicesVisible) return;
+    if (!Number.isInteger(choiceIndex) || choiceIndex < 0 || choiceIndex >= activeQuestion.choices.length) return;
+    if (activeQuestion.attemptedIds.includes(myId())) return;
+    const card = $('aiStream');
+    if (card) card.querySelectorAll('.ai-choice-btn').forEach(btn => { btn.disabled = true; });
+    if (isAuthority) handleQuizChoice(myId(), choiceIndex, activeQuestion.id);
+    else Net.sendToHost({ type: 'game:ai-act', act: 'choice', qId: activeQuestion.id, choiceIndex });
+  }
+
   function renderScoresBar() {
     const bar = $('aiScoresBar');
     if (!bar) return;
@@ -14706,7 +14595,7 @@ const AiChat = (() => {
       const sc = document.createElement('span');
       sc.className = 'ai-score-val';
       const val = Number(scores[p.id] || 0);
-      sc.textContent = mode === 'quiz' ? (val + '/' + quizTargetScore) : (val + ' ن');
+      sc.textContent = mode === 'quiz' ? (val + '/' + TARGET_SCORE) : (val + ' ن');
       box.appendChild(nm);
       box.appendChild(sc);
       frag.appendChild(box);
@@ -14732,7 +14621,7 @@ const AiChat = (() => {
     $('aiAutoRoundLbl').textContent = 'الجولة ' + autoRound;
     const stLbl = $('aiAutoStateLbl');
     if (stLbl && !autoGraceEndsAt) {
-      if (autoPhase === 'judging') stLbl.textContent = '⏳ ميمي بيصحح الإجابات...';
+      if (autoPhase === 'judging') stLbl.textContent = '⏳ الذكاء الاصطناعي بيصحح الإجابات...';
       else if (autoPhase === 'done') stLbl.textContent = '✅ انتهت الجولة — اضغط جولة جديدة';
       else if (autoLetter) stLbl.textContent = 'اكتب كلمات تبدأ بحرف "' + autoLetter + '"';
       else stLbl.textContent = 'في انتظار بدء الجولة';
@@ -14823,138 +14712,75 @@ const AiChat = (() => {
           const row = document.createElement('div');
           row.className = 'ai-buzz-row';
           const isPlayer = players.some((p) => p.id === myId());
-          const attempted = activeQuestion.attemptedIds.includes(myId());
+          const attempted = Array.isArray(activeQuestion.attemptedIds) && activeQuestion.attemptedIds.includes(myId());
 
-          if (activeQuestion.status === 'open' && !winnerName) {
-            if (activeQuestion.optionsShown && Array.isArray(activeQuestion.options) && activeQuestion.options.length >= 2) {
-              const info = document.createElement('span');
-              info.style.cssText = 'font-size:12.5px;font-weight:800;color:#38bdf8';
-              info.textContent = attempted
-                ? 'تمت محاولتك في هذا السؤال — انتظر باقي اللاعبين'
-                : '⚡ أسرع إجابة صح = +1 نقطة وينتهي السؤال (والغلط -1):';
-              row.appendChild(info);
-              card.appendChild(row);
-
-              const optGrid = document.createElement('div');
-              optGrid.className = 'ai-opt-grid';
-              const wrongSet = Array.isArray(activeQuestion.wrongOptionIndices) ? activeQuestion.wrongOptionIndices : [];
-              activeQuestion.options.forEach((optText, idx) => {
-                const ob = document.createElement('button');
-                ob.type = 'button';
-                const isWrong = wrongSet.includes(idx);
-                ob.className = 'ai-opt-btn' + (isWrong ? ' wrong' : '');
-                ob.textContent = (idx + 1) + '. ' + optText;
-                ob.disabled = !isPlayer || attempted || isWrong;
-                ob.onclick = () => pickQuizOption(idx);
-                optGrid.appendChild(ob);
-              });
-              card.appendChild(optGrid);
-              frag.appendChild(card);
-              return;
-            }
-
-            const btn = document.createElement('button');
-            btn.type = 'button';
-            btn.className = 'ai-buzz-btn';
-            btn.textContent = attempted ? 'تمت محاولتك في هذا السؤال' : '🔔 أنا عارف الإجابة!';
-            btn.disabled = !isPlayer || attempted;
-            btn.onclick = () => pressBuzzer();
-            row.appendChild(btn);
-            card.appendChild(row);
-
-            const unlockAt = Number(activeQuestion.optionsUnlockAt || 0);
-            const remMs = unlockAt ? Math.max(0, unlockAt - Date.now()) : 0;
-            const hasOpts = isAuthority
-              ? Array.isArray(activeQuestion.options) && activeQuestion.options.length >= 2
-              : !!activeQuestion.optionsReady;
-            if (unlockAt) {
-              const optRow = document.createElement('div');
-              optRow.className = 'ai-opt-unlock-row';
-              if (remMs > 0) {
-                const waitSpan = document.createElement('span');
-                waitSpan.id = 'aiOptWaitTxt';
-                waitSpan.className = 'ai-opt-wait';
-                const s = Math.ceil(remMs / 1000);
-                waitSpan.textContent = isAuthority
-                  ? ('⏳ زر «إضافة اختيارات» سيظهر بعد ' + s + 'ث')
-                  : ('⏳ الاختيارات قد تتاح بعد ' + s + 'ث');
-                optRow.appendChild(waitSpan);
-                card.appendChild(optRow);
-              } else if (isAuthority && hasOpts) {
-                const unlockBtn = document.createElement('button');
-                unlockBtn.type = 'button';
-                unlockBtn.className = 'ai-opt-unlock-btn';
-                unlockBtn.textContent = '📋 إضافة اختيارات';
-                unlockBtn.onclick = () => hostShowOptions();
-                const hintSpan = document.createElement('span');
-                hintSpan.className = 'ai-opt-wait';
-                hintSpan.textContent = 'مرت 15ث — اضغط لإظهار الاختيارات للجميع';
-                optRow.appendChild(unlockBtn);
-                optRow.appendChild(hintSpan);
-                card.appendChild(optRow);
-              }
-            }
-            frag.appendChild(card);
-            return;
-          } else if (activeQuestion.status === 'claimed') {
+          if (activeQuestion.status === 'closed') {
             const st = document.createElement('span');
-            st.style.cssText = 'font-size:13px;font-weight:800;color:#facc15';
-            st.textContent = '🔔 ' + activeQuestion.claimedName + ' ضغط الجرس وبيجاوب...';
-            const tm = document.createElement('span');
-            tm.id = 'aiBuzzTimerTxt';
-            tm.style.cssText = 'font-size:14px;font-weight:900;color:#fff;font-variant-numeric:tabular-nums';
-            const secLeft = Math.max(0, (activeQuestion.claimEndsAt - Date.now()) / 1000).toFixed(1) + 'ث';
-            tm.textContent = secLeft;
-            row.appendChild(st);
-            row.appendChild(tm);
-            card.appendChild(row);
-
-            const track = document.createElement('div');
-            track.className = 'ai-timer-track';
-            const fill = document.createElement('div');
-            fill.className = 'ai-timer-fill';
-            fill.id = 'aiBuzzTimerFill';
-            fill.style.width = Math.max(0, Math.min(100, ((activeQuestion.claimEndsAt - Date.now()) / BUZZ_MS) * 100)) + '%';
-            track.appendChild(fill);
-            card.appendChild(track);
-            frag.appendChild(card);
-            return;
-          } else if (activeQuestion.status === 'judging') {
-            const st = document.createElement('span');
-            st.style.cssText = 'font-size:13px;font-weight:800;color:#38bdf8';
-            st.textContent = '⏳ ميمي بيصحح إجابة ' + activeQuestion.claimedName + '...';
-            row.appendChild(st);
-          } else if (activeQuestion.status === 'closed') {
-            const st = document.createElement('span');
-            st.style.cssText = 'font-size:12.5px;font-weight:700;color:#86efac';
+            st.style.cssText = 'font-size:12.5px;font-weight:800;color:#86efac';
             st.textContent = activeQuestion.canonicalAnswer
-              ? ('✅ الإجابة: ' + activeQuestion.canonicalAnswer)
+              ? ('✅ الإجابة الصحيحة: ' + activeQuestion.canonicalAnswer)
               : '✅ انتهى السؤال';
             row.appendChild(st);
             card.appendChild(row);
-            if (activeQuestion.optionsShown && Array.isArray(activeQuestion.options) && activeQuestion.options.length >= 2) {
-              const optGrid = document.createElement('div');
-              optGrid.className = 'ai-opt-grid';
-              const wrongSet = Array.isArray(activeQuestion.wrongOptionIndices) ? activeQuestion.wrongOptionIndices : [];
-              const winIdx =
-                Number.isInteger(activeQuestion.winningOptionIndex) && activeQuestion.winningOptionIndex >= 0
-                  ? activeQuestion.winningOptionIndex
-                  : Number(activeQuestion.correctOptionIndex ?? -1);
-              activeQuestion.options.forEach((optText, idx) => {
-                const ob = document.createElement('button');
-                ob.type = 'button';
-                const cls = idx === winIdx ? ' correct' : wrongSet.includes(idx) ? ' wrong' : '';
-                ob.className = 'ai-opt-btn' + cls;
-                ob.textContent = (idx + 1) + '. ' + optText;
-                ob.disabled = true;
-                optGrid.appendChild(ob);
+          } else if (activeQuestion.status === 'open' && !winnerName) {
+            if (!activeQuestion.choicesVisible) {
+              const wait = document.createElement('span');
+              wait.id = 'aiChoiceWaitTxt';
+              wait.className = 'ai-choice-wait';
+              const remaining = Math.max(0, getChoiceDeadline() - Date.now());
+              wait.textContent = remaining > 0
+                ? ('⏳ الاختيارات هتظهر بعد ' + Math.ceil(remaining / 1000) + ' ثانية')
+                : '✅ الاختيارات جاهزة';
+              row.appendChild(wait);
+              const showBtn = document.createElement('button');
+              showBtn.type = 'button';
+              showBtn.id = 'aiShowChoicesBtn';
+              showBtn.className = 'ai-buzz-btn';
+              showBtn.textContent = '➕ إضافة اختيارات';
+              showBtn.style.display = remaining > 0 ? 'none' : 'inline-flex';
+              showBtn.disabled = !isPlayer;
+              showBtn.onclick = () => requestShowChoices();
+              row.appendChild(showBtn);
+              card.appendChild(row);
+            } else if (attempted) {
+              const st = document.createElement('span');
+              st.style.cssText = 'font-size:13px;font-weight:800;color:#fbbf24';
+              st.textContent = 'تم تسجيل إجابتك — انتظر إجابات باقي اللاعبين';
+              row.appendChild(st);
+              card.appendChild(row);
+            } else {
+              const hint = document.createElement('span');
+              hint.style.cssText = 'width:100%;font-size:13px;font-weight:800;color:#bae6fd';
+              hint.textContent = 'اختار إجابتك بسرعة — أول إجابة صحيحة تكسب نقطة';
+              row.appendChild(hint);
+              const choices = document.createElement('div');
+              choices.className = 'ai-choice-area';
+              const options = Array.isArray(activeQuestion.choices) ? activeQuestion.choices : [];
+              options.forEach((choice, index) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'ai-choice-btn';
+                btn.textContent = String(choice);
+                btn.disabled = !isPlayer;
+                btn.onclick = () => submitQuizChoice(index);
+                choices.appendChild(btn);
               });
-              card.appendChild(optGrid);
+              card.appendChild(row);
+              card.appendChild(choices);
             }
-            frag.appendChild(card);
-            return;
+          } else if (activeQuestion.status === 'claimed') {
+            const st = document.createElement('span');
+            st.style.cssText = 'font-size:13px;font-weight:800;color:#facc15';
+            st.textContent = '🔔 ' + activeQuestion.claimedName + ' بيجاوب...';
+            row.appendChild(st);
+            card.appendChild(row);
+          } else if (activeQuestion.status === 'judging') {
+            const st = document.createElement('span');
+            st.style.cssText = 'font-size:13px;font-weight:800;color:#38bdf8';
+            st.textContent = '⏳ جاري تصحيح الإجابة...';
+            row.appendChild(st);
+            card.appendChild(row);
           }
-          card.appendChild(row);
         }
 
         frag.appendChild(card);
@@ -14969,7 +14795,7 @@ const AiChat = (() => {
       if (m.kind === 'chat' || m.kind === 'ai') {
         const meta = document.createElement('div');
         meta.className = 'ai-msg-meta';
-        meta.textContent = m.kind === 'ai' ? '🤖 ميمي' : m.sender;
+        meta.textContent = m.kind === 'ai' ? '🤖 Gemini AI' : m.sender;
         bubble.appendChild(meta);
       }
       const txt = document.createElement('div');
@@ -14991,7 +14817,7 @@ const AiChat = (() => {
     if (sub) {
       sub.textContent =
         mode === 'quiz'
-          ? ('سؤال #' + questionNumber + ' · الهدف ' + quizTargetScore + ' نقاط')
+          ? ('سؤال #' + questionNumber + ' · الهدف ' + TARGET_SCORE + ' نقاط')
           : ('الجولة ' + autoRound + (autoLetter ? ' · حرف "' + autoLetter + '"' : ''));
     }
 
@@ -15013,42 +14839,27 @@ const AiChat = (() => {
       switchBtn.textContent = mode === 'quiz' ? 'تبديل لأتوبيس 🚌' : 'تبديل لأسئلة 🧠';
     }
 
-    const quizCfgBtn = $('aiQuizCfgBtn');
-    if (quizCfgBtn) {
-      quizCfgBtn.style.display = isAuthority && mode === 'quiz' ? 'inline-flex' : 'none';
-    }
-
-    const cfgBtn = $('aiConfigBtn');
-    if (cfgBtn) {
-      cfgBtn.style.display = isAuthority ? 'inline-flex' : 'none';
-    }
-
     const permBtn = $('aiPermBtn');
     if (permBtn) {
       permBtn.style.display = isAuthority && isMulti ? 'inline-flex' : 'none';
-    }
-
-    const clearBtn = $('aiClearMemBtn');
-    if (clearBtn) {
-      clearBtn.style.display = isAuthority ? 'inline-flex' : 'none';
     }
 
     const askBtn = $('aiAskToggleBtn');
     if (askBtn) {
       askBtn.style.display = isAuthority ? 'inline-flex' : 'none';
       askBtn.className = 'ai-tbtn' + (askAiToggle ? ' primary' : '');
-      askBtn.textContent = askAiToggle ? '🤖 ميمي: مفعّل للرسالة' : '🤖 ميمي: مغلق (شات عادي)';
+      askBtn.textContent = askAiToggle ? '🤖 الـ AI: مفعّل للرسالة' : '🤖 الـ AI: مغلق (شات عادي)';
     }
 
     const hint = $('aiPermHint');
     if (hint) {
       const canPrefix = isAuthority || allowedAiIds.includes(myId());
       if (isAuthority) {
-        hint.textContent = askAiToggle ? 'رسالتك القادمة موجهة لميمي مباشرة' : 'شات عادي • فعّل الزر أو ابدأ بـ ai:';
+        hint.textContent = askAiToggle ? 'رسالتك القادمة موجهة للـ AI مباشرة' : 'شات عادي • فعّل الزر أو ابدأ بـ ai:';
       } else {
         hint.textContent = canPrefix
-          ? 'مسموح لك استخدام ai: في بداية رسالتك لسؤال ميمي ✅'
-          : 'الشات العادي لا يستهلك الرصيد • صلاحية ai: بيد الهوست';
+          ? 'مسموح لك استخدام ai: في بداية رسالتك لسؤال الـ AI ✅'
+          : 'الشات العادي لا يستهلك الـ AI • صلاحية ai: بيد الهوست';
       }
     }
 
@@ -15057,7 +14868,7 @@ const AiChat = (() => {
       winEl.classList.toggle('show', !!winnerName);
       if (winnerName) {
         $('aiWinTitle').textContent = '🏆 مبروك ' + winnerName + '!';
-        $('aiWinSub').textContent = 'وصل لـ ' + quizTargetScore + ' نقاط وفاز في التحدي!';
+        $('aiWinSub').textContent = 'وصل لـ ' + TARGET_SCORE + ' نقاط وفاز في تحدي الأسئلة والألغاز!';
         const ranks = $('aiWinRanks');
         if (ranks) {
           const sorted = players.slice().sort((a, b) => (scores[b.id] || 0) - (scores[a.id] || 0));
@@ -15115,8 +14926,6 @@ const AiChat = (() => {
     activeMultiRound = false;
     $('aiWinModal')?.classList.remove('show');
     $('aiPermPop')?.classList.remove('show');
-    $('aiConfigPop')?.classList.remove('show');
-    $('aiQuizCfgPop')?.classList.remove('show');
     pauseView();
     if (release) {
       players = [];
@@ -15136,41 +14945,11 @@ const AiChat = (() => {
 
   function resume() {
     if (!activeMultiRound || !S.connected) return;
-    if (!sessionToken) {
+    if (!sessionToken && S.isHost) {
       toast('أدخل كلمة سر لعبة الـ AI أولاً 🔒', 'warn');
       return;
     }
     openView();
-  }
-
-  function applyScoreUpdates(updates) {
-    if (!isAuthority || !Array.isArray(updates) || !updates.length) return;
-    const notes = [];
-    updates.forEach((u) => {
-      const p = players.find((x) => x.id === u?.playerId);
-      const rawDelta = Math.trunc(Number(u?.delta || 0));
-      if (!p || !Number.isFinite(rawDelta) || rawDelta === 0) return;
-      const delta = Math.max(-5, Math.min(10, rawDelta));
-      scores[p.id] = (scores[p.id] || 0) + delta;
-      const sign = delta > 0 ? '+' + delta : String(delta);
-      const reasonTxt = u?.reason ? (' (' + String(u.reason).slice(0, 60) + ')') : '';
-      notes.push(`${p.name}: ${sign} (الإجمالي ${scores[p.id]})${reasonTxt}`);
-    });
-    if (notes.length) {
-      pushMessage({ sender: 'النتيجة', text: '⚖️ ' + notes.join(' · '), kind: 'sys' });
-      if (mode === 'quiz' && !winnerName) {
-        const winPlayer = players.find((p) => (scores[p.id] || 0) >= quizTargetScore);
-        if (winPlayer) {
-          winnerId = winPlayer.id;
-          winnerName = winPlayer.name;
-          pushMessage({
-            sender: 'النظام',
-            text: '🏆 مبروك ' + winPlayer.name + ' وصل لـ ' + quizTargetScore + ' نقاط وكسب التحدي!',
-            kind: 'sys',
-          });
-        }
-      }
-    }
   }
 
   async function hostCallAiTurn(action, senderName, prompt) {
@@ -15184,14 +14963,11 @@ const AiChat = (() => {
         action,
         senderName,
         prompt,
-        preferredModel: selectedModel,
-        recentMessages: memory.slice(-MEM_MAX),
+        recentMessages: action === 'chat' ? memory.slice(-5) : [],
         players: players.map((p) => ({ id: p.id, name: p.name, score: scores[p.id] || 0 })),
         quizState: {
           questionNumber,
-          targetScore: quizTargetScore,
-          category: quizCategory,
-          difficultyPref: quizDifficulty,
+          targetScore: TARGET_SCORE,
           activeQuestion: activeQuestion?.text || '',
           askedQuestions: askedQuestions.slice(-15),
         },
@@ -15209,66 +14985,61 @@ const AiChat = (() => {
       };
 
       const data = await apiCall('/api/ai-game/turn', payload);
-      if (data.keySlot) activeKeySlot = Number(data.keySlot);
 
       if (mode === 'quiz') {
         if (data.isQuestion && data.questionText) {
+          const canonicalAnswer = String(data.canonicalAnswer || '').trim().slice(0, 180);
+          if (!canonicalAnswer) {
+            pushMessage({ sender: 'تنبيه', text: 'السؤال وصل من غير إجابة نموذجية؛ اطلب سؤالاً جديداً.', kind: 'err' });
+            render();
+            broadcastState();
+            return;
+          }
+          const preparedChoices = prepareQuizChoices(data.choices, canonicalAnswer);
           const qId = 'q_' + Date.now() + '_' + questionNumber;
-          const nowTs = Date.now();
-          const qOpts = Array.isArray(data.options)
-            ? data.options.map((x) => String(x || '').trim()).filter(Boolean).slice(0, 4)
-            : [];
-          const qCorrectIdx =
-            Number.isInteger(data.correctOptionIndex) && data.correctOptionIndex >= 0 && data.correctOptionIndex < qOpts.length
-              ? data.correctOptionIndex
-              : -1;
           askedQuestions.push(data.questionText);
           if (data.reply && data.reply.trim() !== data.questionText.trim()) {
-            pushMessage({ sender: 'ميمي', text: data.reply, kind: 'ai' });
+            pushMessage({ sender: 'Gemini AI', text: data.reply, kind: 'ai' });
           }
           pushMessage({
             id: qId,
-            sender: 'ميمي',
+            sender: 'Gemini AI',
             text: data.questionText,
             kind: 'question',
             qNum: questionNumber,
             difficulty: data.difficulty || 'medium',
           });
+          const choicesAvailableAt = Date.now() + 15000;
           activeQuestion = {
             id: qId,
             number: questionNumber,
             text: data.questionText,
-            canonicalAnswer: data.canonicalAnswer || '',
+            canonicalAnswer,
+            choices: preparedChoices,
+            choicesVisible: false,
+            choicesAvailableAt,
+            localChoicesAvailableAt: choicesAvailableAt,
             difficulty: data.difficulty || 'medium',
             status: 'open',
             claimedBy: '',
             claimedName: '',
             claimEndsAt: 0,
             attemptedIds: [],
-            askedAt: nowTs,
-            optionsUnlockAt: nowTs + OPTIONS_DELAY_MS,
-            optionsShown: false,
-            options: qOpts,
-            correctOptionIndex: qCorrectIdx,
-            wrongOptionIndices: [],
-            winningOptionIndex: -1,
-            _optUnlocked: false,
           };
           questionNumber += 1;
         } else if (data.reply) {
-          pushMessage({ sender: 'ميمي', text: data.reply, kind: 'ai' });
+          pushMessage({ sender: 'Gemini AI', text: data.reply, kind: 'ai' });
         }
-        applyScoreUpdates(data.scoreUpdates);
       } else {
         if (action === 'start' || action === 'next') {
           autoLetter = data.letter || 'أ';
-          autoCategories = Array.isArray(data.categories) && data.categories.length ? data.categories.slice() : DEFAULT_CATS.slice();
+          autoCategories = Array.isArray(data.categories) && data.categories.length ? data.categories : DEFAULT_CATS.slice();
           if (!usedLetters.includes(autoLetter)) usedLetters.push(autoLetter);
           autoSubmissions = {};
           autoGraceEndsAt = 0;
           autoPhase = 'playing';
           autobusOpen = true;
-          if (data.reply) pushMessage({ sender: 'ميمي', text: data.reply, kind: 'ai' });
+          if (data.reply) pushMessage({ sender: 'Gemini AI', text: data.reply, kind: 'ai' });
           pushMessage({
             sender: 'النظام',
             text: '🚌 الجولة #' + autoRound + ' • الحرف: "' + autoLetter + '" • الفئات: ' + autoCategories.join('، '),
@@ -15277,7 +15048,7 @@ const AiChat = (() => {
         } else if (action === 'round_complete') {
           autoPhase = 'done';
           autoGraceEndsAt = 0;
-          if (data.reply) pushMessage({ sender: 'ميمي', text: data.reply, kind: 'ai' });
+          if (data.reply) pushMessage({ sender: 'Gemini AI', text: data.reply, kind: 'ai' });
           const results = Array.isArray(data.roundResults) ? data.roundResults : [];
           const summaryLines = [];
           results.forEach((r) => {
@@ -15296,8 +15067,7 @@ const AiChat = (() => {
           }
           autoRound += 1;
         } else if (data.reply) {
-          pushMessage({ sender: 'ميمي', text: data.reply, kind: 'ai' });
-          applyScoreUpdates(data.scoreUpdates);
+          pushMessage({ sender: 'Gemini AI', text: data.reply, kind: 'ai' });
         }
       }
     } catch (err) {
@@ -15307,7 +15077,7 @@ const AiChat = (() => {
       }
       pushMessage({
         sender: 'تنبيه',
-        text: err?.message || 'حدث خطأ أثناء الاتصال بميمي',
+        text: err?.message || 'حدث خطأ أثناء الاتصال بالـ AI',
         kind: 'err',
       });
     } finally {
@@ -15410,7 +15180,7 @@ const AiChat = (() => {
   }
 
   function resolveQuizPenalty(pid, pname, reasonMsg) {
-    if (!activeQuestion || !players.some((p) => p.id === pid) || activeQuestion.attemptedIds.includes(pid)) return;
+    if (!activeQuestion || !players.some(p => p.id === pid) || activeQuestion.attemptedIds.includes(pid)) return;
     if (buzzHostTimer) { clearTimeout(buzzHostTimer); buzzHostTimer = null; }
     activeQuestion.attemptedIds.push(pid);
     scores[pid] = (scores[pid] || 0) - 1;
@@ -15419,7 +15189,6 @@ const AiChat = (() => {
     const allAttempted = players.every((p) => activeQuestion.attemptedIds.includes(p.id));
     if (allAttempted) {
       activeQuestion.status = 'closed';
-      activeQuestion.winningOptionIndex = Number(activeQuestion.correctOptionIndex ?? -1);
       activeQuestion.claimedBy = '';
       activeQuestion.claimedName = '';
       activeQuestion.claimEndsAt = 0;
@@ -15440,10 +15209,39 @@ const AiChat = (() => {
     broadcastState();
   }
 
-  function handleBuzzClaim(pid, pname, qId) {
+  function handleQuizChoice(pid, choiceIndex, qId) {
+    if (!isAuthority || mode !== 'quiz' || !activeQuestion || activeQuestion.id !== qId) return;
+    if (winnerName || activeQuestion.status !== 'open' || !activeQuestion.choicesVisible) return;
+    if (!players.some(p => p.id === pid) || activeQuestion.attemptedIds.includes(pid)) return;
+    if (!Number.isInteger(choiceIndex) || choiceIndex < 0 || choiceIndex >= activeQuestion.choices.length) return;
+
+    const pname = players.find(p => p.id === pid)?.name || 'لاعب';
+    const selected = activeQuestion.choices[choiceIndex];
+    const correct = normalizeQuizChoice(selected) === normalizeQuizChoice(activeQuestion.canonicalAnswer);
+    if (!correct) {
+      resolveQuizPenalty(pid, pname, '❌ إجابة خاطئة من ' + pname + ' (-1 نقطة)');
+      return;
+    }
+
+    activeQuestion.attemptedIds.push(pid);
+    scores[pid] = (scores[pid] || 0) + 1;
+    activeQuestion.status = 'closed';
+    activeQuestion.claimedBy = '';
+    activeQuestion.claimedName = '';
+    activeQuestion.claimEndsAt = 0;
+    pushMessage({ sender: 'Gemini AI', text: '✅ إجابة صحيحة يا ' + pname + '! (+1 نقطة)', kind: 'ai' });
+    if ((scores[pid] || 0) >= TARGET_SCORE) {
+      winnerId = pid;
+      winnerName = pname;
+      pushMessage({ sender: 'النظام', text: '🏆 مبروك ' + pname + ' وصل لـ ' + TARGET_SCORE + ' نقاط وكسب التحدي!', kind: 'sys' });
+    }
+    render();
+    broadcastState();
+  }
+
+  function handleBuzzClaim(pid, pname) {
     if (!isAuthority || mode !== 'quiz' || !activeQuestion || winnerName) return;
-    if (qId && qId !== activeQuestion.id) return;
-    if (activeQuestion.status !== 'open' || activeQuestion.optionsShown) return;
+    if (activeQuestion.status !== 'open') return;
     if (!players.some((p) => p.id === pid)) return;
     if (activeQuestion.attemptedIds.includes(pid)) return;
 
@@ -15470,94 +15268,12 @@ const AiChat = (() => {
   }
 
   function pressBuzzer() {
-    if (mode !== 'quiz' || !activeQuestion || activeQuestion.status !== 'open' || activeQuestion.optionsShown) return;
+    if (mode !== 'quiz' || !activeQuestion || activeQuestion.status !== 'open') return;
     if (activeQuestion.attemptedIds.includes(myId())) return;
     if (isAuthority) {
-      handleBuzzClaim(myId(), myName(), activeQuestion.id);
+      handleBuzzClaim(myId(), myName());
     } else {
       Net.sendToHost({ type: 'game:ai-act', act: 'buzz', qId: activeQuestion.id });
-    }
-  }
-
-  function hostShowOptions() {
-    if (!isAuthority || mode !== 'quiz' || !activeQuestion || winnerName) return;
-    if (activeQuestion.status !== 'open' || activeQuestion.optionsShown) return;
-    if (Date.now() < Number(activeQuestion.optionsUnlockAt || 0)) {
-      toast('انتظر مرور 15 ثانية قبل إظهار الاختيارات ⏳', 'warn');
-      return;
-    }
-    if (!Array.isArray(activeQuestion.options) || activeQuestion.options.length < 2) {
-      toast('لا تتوفر اختيارات لهذا السؤال', 'warn');
-      return;
-    }
-    activeQuestion.optionsShown = true;
-    pushMessage({
-      sender: 'النظام',
-      text: '📋 الهوست فعّل الاختيارات! أسرع واحد يضغط الإجابة الصح ياخد +1 نقطة والغلط -1.',
-      kind: 'sys',
-    });
-    render();
-    broadcastState();
-  }
-
-  function handleOptionPick(pid, pname, qId, rawOptIndex) {
-    if (!isAuthority || mode !== 'quiz' || !activeQuestion || winnerName) return;
-    if (qId && qId !== activeQuestion.id) return;
-    if (activeQuestion.status !== 'open' || !activeQuestion.optionsShown) return;
-    if (!players.some((p) => p.id === pid)) return;
-    if (activeQuestion.attemptedIds.includes(pid)) return;
-    const optIndex = Number(rawOptIndex);
-    if (!Number.isInteger(optIndex) || optIndex < 0 || optIndex >= activeQuestion.options.length) return;
-
-    const chosenLabel = activeQuestion.options[optIndex] || '';
-    if (optIndex === activeQuestion.correctOptionIndex) {
-      if (buzzHostTimer) { clearTimeout(buzzHostTimer); buzzHostTimer = null; }
-      scores[pid] = (scores[pid] || 0) + 1;
-      activeQuestion.status = 'closed';
-      activeQuestion.winningOptionIndex = optIndex;
-      activeQuestion.claimedBy = '';
-      activeQuestion.claimedName = '';
-      activeQuestion.claimEndsAt = 0;
-      pushMessage({
-        sender: 'ميمي',
-        text: '⚡🏆 أسرع إجابة صح من ' + pname + ': «' + chosenLabel + '» (+1 نقطة)! انتهى السؤال.',
-        kind: 'ai',
-      });
-      if ((scores[pid] || 0) >= quizTargetScore) {
-        winnerId = pid;
-        winnerName = pname;
-        pushMessage({
-          sender: 'النظام',
-          text: '🏆 مبروك ' + pname + ' وصل لـ ' + quizTargetScore + ' نقاط وكسب التحدي!',
-          kind: 'sys',
-        });
-      }
-      render();
-      broadcastState();
-      return;
-    }
-
-    if (!Array.isArray(activeQuestion.wrongOptionIndices)) activeQuestion.wrongOptionIndices = [];
-    if (!activeQuestion.wrongOptionIndices.includes(optIndex)) {
-      activeQuestion.wrongOptionIndices.push(optIndex);
-    }
-    resolveQuizPenalty(
-      pid,
-      pname,
-      '❌ اختيار خاطئ من ' + pname + ' («' + chosenLabel + '») — خصم نقطة (-1)',
-    );
-  }
-
-  function pickQuizOption(optIndex) {
-    if (mode !== 'quiz' || !activeQuestion || activeQuestion.status !== 'open' || !activeQuestion.optionsShown) return;
-    if (activeQuestion.attemptedIds.includes(myId())) return;
-    if (!players.some((p) => p.id === myId())) return;
-    const streamEl = $('aiStream');
-    if (streamEl) streamEl.querySelectorAll('.ai-opt-btn').forEach((btn) => { btn.disabled = true; });
-    if (isAuthority) {
-      handleOptionPick(myId(), myName(), activeQuestion.id, optIndex);
-    } else {
-      Net.sendToHost({ type: 'game:ai-act', act: 'pick-opt', qId: activeQuestion.id, optionIndex: optIndex });
     }
   }
 
@@ -15589,21 +15305,20 @@ const AiChat = (() => {
       if (verdict.correct) {
         scores[pid] = (scores[pid] || 0) + 1;
         activeQuestion.status = 'closed';
-        activeQuestion.winningOptionIndex = Number(activeQuestion.correctOptionIndex ?? -1);
         activeQuestion.claimedBy = '';
         activeQuestion.claimedName = '';
         activeQuestion.claimEndsAt = 0;
         pushMessage({
-          sender: 'ميمي',
+          sender: 'Gemini AI',
           text: verdict.feedback || ('✅ إجابة صحيحة يا ' + pname + '! (+1 نقطة)'),
           kind: 'ai',
         });
-        if ((scores[pid] || 0) >= quizTargetScore) {
+        if ((scores[pid] || 0) >= TARGET_SCORE) {
           winnerId = pid;
           winnerName = pname;
           pushMessage({
             sender: 'النظام',
-            text: '🏆 مبروك ' + pname + ' وصل لـ ' + quizTargetScore + ' نقاط وكسب التحدي!',
+            text: '🏆 مبروك ' + pname + ' وصل لـ ' + TARGET_SCORE + ' نقاط وكسب التحدي!',
             kind: 'sys',
           });
         }
@@ -15762,133 +15477,16 @@ const AiChat = (() => {
     $('aiPermPop')?.classList.remove('show');
   }
 
-  function renderAiConfigStatus() {
-    const st = $('aiConfigKeyStatus');
-    if (st) {
-      if (!keysConfigured) {
-        st.textContent = '⚠️ لا توجد مفاتيح API مضافة حالياً في Settings > Secrets.';
-      } else {
-        st.textContent =
-          `✅ المفاتيح المتصلة: ${keysConfigured} · المفتاح النشط الآن: #${activeKeySlot}` +
-          (coolingKeys > 0 ? ` · مفاتيح في راحة مؤقتة: ${coolingKeys}` : ' · الحالة: جاهز');
-      }
-    }
-    const sel = $('aiModelSelect');
-    if (sel && Array.from(sel.options).some((o) => o.value === selectedModel)) {
-      sel.value = selectedModel;
-    }
-  }
-
-  function openAiConfig() {
-    if (!isAuthority) return;
-    renderAiConfigStatus();
-    $('aiConfigPop')?.classList.add('show');
-    refreshAuthStatus();
-  }
-
-  function closeAiConfig() {
-    $('aiConfigPop')?.classList.remove('show');
-  }
-
-  function openQuizConfig() {
-    if (!isAuthority) return;
-    const tSel = $('aiQuizTargetSelect');
-    const cSel = $('aiQuizCatSelect');
-    const dSel = $('aiQuizDiffSelect');
-    if (tSel) tSel.value = String(quizTargetScore);
-    if (cSel) cSel.value = quizCategory;
-    if (dSel) dSel.value = quizDifficulty;
-    $('aiQuizCfgPop')?.classList.add('show');
-  }
-
-  function closeQuizConfig() {
-    $('aiQuizCfgPop')?.classList.remove('show');
-  }
-
-  function saveQuizConfig() {
-    if (!isAuthority) return;
-    const tVal = Number($('aiQuizTargetSelect')?.value || 10);
-    const cVal = String($('aiQuizCatSelect')?.value || 'mixed');
-    const dVal = String($('aiQuizDiffSelect')?.value || 'auto');
-    quizTargetScore = QUIZ_TARGETS.includes(tVal) ? tVal : 10;
-    quizCategory = QUIZ_CATS.includes(cVal) ? cVal : 'mixed';
-    quizDifficulty = QUIZ_DIFFS.includes(dVal) ? dVal : 'auto';
-    try {
-      localStorage.setItem('ay_ai_quiz_target', String(quizTargetScore));
-      localStorage.setItem('ay_ai_quiz_cat', quizCategory);
-      localStorage.setItem('ay_ai_quiz_diff', quizDifficulty);
-    } catch {}
-    if (mode === 'quiz' && !winnerName) {
-      const winPlayer = players.find((p) => (scores[p.id] || 0) >= quizTargetScore);
-      if (winPlayer) {
-        winnerId = winPlayer.id;
-        winnerName = winPlayer.name;
-      }
-    }
-    closeQuizConfig();
-    syncLobbyUI();
-    render();
-    broadcastState();
-    toast('تم حفظ الإعدادات ✅', 'ok');
-  }
-
-  async function saveModelChoice() {
-    if (!isAuthority) return;
-    const sel = $('aiModelSelect');
-    const btn = $('aiSaveModelBtn');
-    const nextModel = String(sel?.value || 'gemini-3.5-flash-lite').trim();
-    if (btn) btn.disabled = true;
-    try {
-      const data = await apiCall('/api/ai-game/model', { model: nextModel });
-      selectedModel = String(data?.primaryModel || nextModel);
-      keysConfigured = Number(data?.keysConfigured || keysConfigured);
-      activeKeySlot = Number(data?.activeKeySlot || activeKeySlot);
-      renderAiConfigStatus();
-      toast('تم ضبط النموذج على ' + selectedModel + ' ✅', 'ok');
-      closeAiConfig();
-    } catch (err) {
-      toast(err?.message || 'تعذر تحديث النموذج', 'err');
-    } finally {
-      if (btn) btn.disabled = false;
-    }
-  }
-
-  async function resetKeyPool() {
-    if (!isAuthority) return;
-    const btn = $('aiResetKeysBtn');
-    if (btn) btn.disabled = true;
-    try {
-      const data = await apiCall('/api/ai-game/keys/reset', {});
-      keysConfigured = Number(data?.keysConfigured || 0);
-      activeKeySlot = Number(data?.activeKeySlot || 1);
-      coolingKeys = 0;
-      if (data?.primaryModel) selectedModel = String(data.primaryModel);
-      renderAiConfigStatus();
-      toast(
-        keysConfigured > 0
-          ? `تم تحديث حالة المفاتيح (${keysConfigured} مفتاح جاهز) 🔄`
-          : 'أضف مفتاحاً في Settings > Secrets ثم أعد الفحص',
-        keysConfigured > 0 ? 'ok' : 'warn',
-      );
-    } catch (err) {
-      toast(err?.message || 'تعذر فحص المفاتيح', 'err');
-    } finally {
-      if (btn) btn.disabled = false;
-    }
-  }
-
   function onHostAct(pid, data) {
     if (!isAuthority || !activeMultiRound) return;
     const pl = players.find((p) => p.id === pid);
     const pname = pl?.name || S.members[pid]?.name || 'لاعب';
     if (data.act === 'chat') {
       handleIncomingChat(pid, pname, data.text, false);
-    } else if (data.act === 'buzz') {
-      handleBuzzClaim(pid, pname, data.qId);
-    } else if (data.act === 'pick-opt') {
-      handleOptionPick(pid, pname, data.qId, data.optionIndex);
-    } else if (data.act === 'answer') {
-      handleQuizAnswerSubmit(pid, pname, data.text);
+    } else if (data.act === 'show-choices') {
+      handleShowChoices(pid, String(data.qId || ''));
+    } else if (data.act === 'choice') {
+      handleQuizChoice(pid, Number(data.choiceIndex), String(data.qId || ''));
     } else if (data.act === 'autobus-submit') {
       handleAutobusSubmission(pid, pname, data.answers);
     }
@@ -15896,12 +15494,7 @@ const AiChat = (() => {
 
   function onRemoteState(data) {
     if (S.isHost) return;
-    const srvNow = Number(data.serverNow || 0);
-    const localNow = Date.now();
     if (data.mode === 'quiz' || data.mode === 'autobus') mode = data.mode;
-    if (QUIZ_TARGETS.includes(Number(data.quizTargetScore))) quizTargetScore = Number(data.quizTargetScore);
-    if (QUIZ_CATS.includes(String(data.quizCategory || ''))) quizCategory = String(data.quizCategory);
-    if (QUIZ_DIFFS.includes(String(data.quizDifficulty || ''))) quizDifficulty = String(data.quizDifficulty);
     if (Array.isArray(data.players)) players = data.players.slice();
     if (data.scores && typeof data.scores === 'object') scores = { ...data.scores };
     if (Array.isArray(data.allowedAiIds)) allowedAiIds = data.allowedAiIds.slice();
@@ -15909,31 +15502,28 @@ const AiChat = (() => {
     if (Number.isInteger(data.questionNumber)) questionNumber = data.questionNumber;
     if (data.activeQuestion && typeof data.activeQuestion === 'object') {
       const aq = { ...data.activeQuestion };
-      if (srvNow > 0) {
-        if (Number(aq.optionsUnlockAt || 0) > 0) {
-          aq.optionsUnlockAt = localNow + Math.max(0, Number(aq.optionsUnlockAt) - srvNow);
-        }
-        if (Number(aq.claimEndsAt || 0) > 0) {
-          aq.claimEndsAt = localNow + Math.max(0, Number(aq.claimEndsAt) - srvNow);
-        }
-      }
+      aq.attemptedIds = Array.isArray(aq.attemptedIds) ? aq.attemptedIds.slice() : [];
+      aq.choices = Array.isArray(aq.choices) ? aq.choices.slice(0, 4) : [];
+      aq.choicesVisible = !!aq.choicesVisible;
+      const remaining = Math.max(0, Number(aq.choicesAvailableAt || 0) - Number(data.serverNow || Date.now()));
+      aq.localChoicesAvailableAt = Date.now() + remaining;
       activeQuestion = aq;
     } else {
       activeQuestion = null;
     }
-    const prevAutoRound = autoRound;
     if (Number.isInteger(data.autoRound)) autoRound = data.autoRound;
     autoLetter = String(data.autoLetter || '');
     if (Array.isArray(data.autoCategories) && data.autoCategories.length) autoCategories = data.autoCategories.slice();
     autoPhase = String(data.autoPhase || 'idle');
-    if (autoPhase !== 'playing' || autoRound !== prevAutoRound) autoSubmittedLocal = false;
-    const srvGrace = Number(data.autoGraceEndsAt || 0);
-    autoGraceEndsAt = srvGrace > 0 ? (srvNow > 0 ? (localNow + Math.max(0, srvGrace - srvNow)) : srvGrace) : 0;
+    const prevGrace = autoGraceEndsAt;
+    autoGraceEndsAt = Number(data.autoGraceEndsAt || 0);
     if (Array.isArray(data.submittedIds)) {
       const nextSub = {};
       data.submittedIds.forEach((id) => { nextSub[id] = true; });
       autoSubmissions = nextSub;
-      if (autoSubmissions[myId()]) autoSubmittedLocal = true;
+      if (autoGraceEndsAt > 0 && prevGrace === 0 && !autoSubmissions[myId()] && autoPhase === 'playing') {
+        submitAutobus();
+      }
     }
     winnerId = String(data.winnerId || '');
     winnerName = String(data.winnerName || '');
@@ -15986,12 +15576,14 @@ const AiChat = (() => {
   function startMultiplayer({ players: pIds = [], round = 1, mode: startMode } = {}) {
     activeMultiRound = true;
     setupParticipants(true, pIds.slice());
+    // Only the host uses Gemini/API credentials. Guests join the host-authorized round.
+    if (!isAuthority) sessionToken = 'host-authorized-session';
     loadMemory();
     resetRoundData(startMode || mode);
-    if (!sessionToken) {
+    if (!sessionToken && isAuthority) {
       pendingPassStart = true;
       syncLobbyUI();
-      toast('أدخل كلمة سر لعبة الـ AI للانضمام للشات 🔒', 'warn', 3500);
+      toast('الهوست لازم يفتح لعبة الـ AI أولاً 🔒', 'warn', 3500);
       return;
     }
     openView();
@@ -16064,15 +15656,6 @@ const AiChat = (() => {
     toggleAutobusPanel,
     openPermissions,
     closePermissions,
-    openAiConfig,
-    closeAiConfig,
-    openQuizConfig,
-    closeQuizConfig,
-    saveQuizConfig,
-    saveModelChoice,
-    resetKeyPool,
-    hostShowOptions,
-    pickQuizOption,
     onHostAct,
     onRemoteState,
     onMemberJoined,
