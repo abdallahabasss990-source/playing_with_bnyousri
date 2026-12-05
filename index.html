@@ -695,6 +695,15 @@ crossorigin="anonymous"></script>
   .ai-pass-row input{flex:1;min-width:0;font-size:15px;letter-spacing:1px}
   .ai-pass-row button{flex-shrink:0;padding:10px 14px;font-size:13px}
   .ai-pass-err{font-size:12px;color:#f87171;margin-top:6px;min-height:16px}
+  .ai-key-setup input,.ai-settings-card input,.ai-model-select{width:100%;min-width:0;margin:5px 0 8px;padding:11px 12px;border-radius:10px;border:1px solid #475569;background:#071522;color:#f8fafc;font-size:14px;direction:ltr;text-align:left}
+  .ai-model-select{direction:rtl;text-align:right}
+  .ai-settings-modal{display:none;position:fixed;inset:0;z-index:240;background:rgba(2,6,14,.84);align-items:center;justify-content:center;padding:16px}
+  .ai-settings-modal.show{display:flex}
+  .ai-settings-card{width:min(100%,460px);max-height:90dvh;overflow:auto;background:#101d2d;border:1px solid rgba(56,189,248,.35);border-radius:17px;padding:16px;color:#f8fafc;box-shadow:0 20px 70px rgba(0,0,0,.5);text-align:right}
+  .ai-settings-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}
+  .ai-settings-head h3{margin:0;font-size:16px}
+  .ai-settings-card label{display:block;font-size:12px;font-weight:800;color:#cbd5e1;margin-top:8px}
+  .ai-settings-note{font-size:11px;line-height:1.6;color:#94a3b8;background:rgba(30,41,59,.7);padding:9px;border-radius:9px;margin-top:8px}
   #aiChatWrap{display:none;position:fixed;inset:0;z-index:35;background:radial-gradient(circle at top,#0f2430 0%,#071018 75%);color:#f8fafc;flex-direction:column;overflow:hidden}
   body.aichat-playing #aiChatWrap{display:flex}
   .ai-topbar{flex-shrink:0;padding:calc(46px + env(safe-area-inset-top)) 12px 8px;background:rgba(10,18,29,.92);border-bottom:1px solid rgba(148,163,184,.16);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;max-width:960px;width:100%;margin:0 auto}
@@ -904,7 +913,7 @@ crossorigin="anonymous"></script>
   </button>
   <button type="button" class="gameOption" data-game="aichat" onclick="Game.selectGame('aichat')">
     <span class="gameIcon">🤖</span>
-    <span class="gameInfo"><strong>اللعب مع ال AI</strong><small>أتوبيس كومبليت • أسئلة وألغاز بكلمة سر</small></span>
+    <span class="gameInfo"><strong>اللعب مع ميمي</strong><small>أتوبيس كومبليت • مسابقة الأسئلة والذكاء الاصطناعي</small></span>
     <span class="gameState"></span>
   </button>
 </div>
@@ -1027,7 +1036,7 @@ crossorigin="anonymous"></script>
   </div>
 </div>
 <div id="aiChatLobbyCard">
-  <h3>🤖 اللعب مع ال AI</h3>
+  <h3>🧑🏻 اللعب مع ميمي</h3>
   <p>اختر المود وأدخل كلمة السر للبدء فردي أو جماعي</p>
   <div class="ai-mode-grid" id="aiLobbyModes">
     <button type="button" class="ai-mode-card" data-aimode="autobus" onclick="AiChat.setMode('autobus')">
@@ -1037,20 +1046,28 @@ crossorigin="anonymous"></script>
     </button>
     <button type="button" class="ai-mode-card on" data-aimode="quiz" onclick="AiChat.setMode('quiz')">
       <span>🧠</span>
-      <strong>أسئلة وألغاز</strong>
-      <small>جرس 7 ثواني • الأول لـ 10 نقاط</small>
+      <strong>اللعب مع ميمي</strong>
+      <small>15 ثانية للإجابة • محاولتان لكل لاعب • 50 ثانية للسؤال</small>
     </button>
   </div>
-  <div id="aiPassGate" class="ai-pass-box">
-    <label id="aiPassLabel" for="aiPassInput">🔒 كلمة سر لعبة الـ AI</label>
-    <div class="ai-pass-row">
-      <input id="aiPassInput" type="password" inputmode="numeric" placeholder="أدخل كلمة السر" autocomplete="off">
-      <button type="button" id="aiPassSubmitBtn" onclick="AiChat.submitPasscode()">دخول 🔓</button>
-    </div>
-    <div id="aiPassErr" class="ai-pass-err"></div>
+  <div id="aiPassGate" class="ai-pass-box ai-key-setup">
+    <label for="aiLobbyApiKey">🔑 مفتاح Gemini API الأساسي</label>
+    <input id="aiLobbyApiKey" type="password" autocomplete="off" spellcheck="false" placeholder="الصق API Key الأساسي هنا">
+    <label for="aiLobbyModel" style="margin-top:10px">🧠 اختر نموذج الذكاء الاصطناعي</label>
+    <select id="aiLobbyModel" class="ai-model-select">
+      <option value="gemini-3.5-flash-lite" selected>Gemini 3.5 Flash Lite — الافتراضي</option>
+      <option value="gemini-3.8-flash">Gemini 3.8 Flash</option>
+      <option value="gemini-4-hydrogen">Gemini 4 Hydrogen</option>
+      <option value="gemini-3.6-flash">Gemini 3.6 Flash</option>
+      <option value="gemini-3.1-flash-lite">Gemini 3.1 Flash Lite</option>
+      <option value="gemini-4-neon">Gemini 4 Neon</option>
+    </select>
+    <button type="button" class="ai-tbtn primary" id="aiSaveLobbySettingsBtn" onclick="AiChat.saveLobbySettings()" style="width:100%;margin-top:10px">حفظ إعدادات Gemini</button>
+    <div id="aiPassErr" class="ai-pass-err">المفتاح يُحفظ على هذا الجهاز فقط.</div>
   </div>
   <div id="aiLobbyActions" class="row" style="justify-content:center;display:none">
     <button id="aiResumeBtn" onclick="AiChat.resume()" style="display:none">العودة للشات 🤖</button>
+    <button id="aiRequestJoinBtn" onclick="AiChat.requestJoinGame()" style="display:none">طلب الانضمام للعبة 🙋</button>
     <button id="aiStartGroupBtn" onclick="AiChat.quickHostStart()" style="display:none">بدء اللعب الجماعي ▶️</button>
     <button id="aiSoloBtn" class="blue" onclick="AiChat.startSoloPractice()">بدء اللعب مع الـ AI 🤖</button>
   </div>
@@ -1405,7 +1422,8 @@ crossorigin="anonymous"></script>
       <button type="button" class="ai-tbtn" id="aiSwitchModeBtn" onclick="AiChat.hostToggleMode()" style="display:none">تبديل المود 🔄</button>
       <button type="button" class="ai-tbtn" id="aiPermBtn" onclick="AiChat.openPermissions()" style="display:none">🔐 صلاحيات ai:</button>
       <button type="button" class="ai-tbtn warn" id="aiAutoToggleBtn" onclick="AiChat.toggleAutobusPanel()" style="display:none">لوحة الكلمات 🚌</button>
-      <button type="button" class="ai-tbtn" onclick="AiChat.clearMemory()" title="مسح ذاكرة آخر 30 رسالة">مسح الذاكرة 🗑️</button>
+      <button type="button" class="ai-tbtn" id="aiSettingsOpenBtn" onclick="AiChat.openSettings()" title="إعدادات Gemini">⚙️ الإعدادات</button>
+      <button type="button" class="ai-tbtn" id="aiClearMemoryBtn" onclick="AiChat.clearMemory()" title="مسح ذاكرة المحادثة">مسح المحادثة 🗑️</button>
       <button type="button" class="ai-tbtn danger" onclick="AiChat.exitToLobby()">خروج</button>
     </div>
   </div>
@@ -1428,7 +1446,7 @@ crossorigin="anonymous"></script>
     </div>
     <div id="aiStream"></div>
     <div id="aiAnswerBar" class="ai-answer-bar">
-      <span id="aiAnswerTimerTxt" style="font-weight:900;color:#facc15;font-size:13px;white-space:nowrap">7.0ث</span>
+      <span id="aiAnswerTimerTxt" style="font-weight:900;color:#facc15;font-size:13px;white-space:nowrap">15.0ث</span>
       <input id="aiQuickAnswerInput" placeholder="اكتب إجابتك السريعة هنا..." autocomplete="off" enterkeyhint="send">
       <button type="button" class="ai-tbtn primary" onclick="AiChat.submitQuickAnswer()">إرسال ⚡</button>
     </div>
@@ -1440,8 +1458,9 @@ crossorigin="anonymous"></script>
         </div>
         <span class="ai-comp-hint" id="aiMemCountLbl">الذاكرة: 0/30</span>
       </div>
-      <div class="ai-comp-row">
-        <input id="aiChatInput" placeholder="اكتب رسالة للشات..." autocomplete="off" enterkeyhint="send">
+      <div class="ai-comp-row" style="position:relative">
+        <span id="aiToMimiLabel" style="display:none;position:absolute;top:-19px;right:4px;font-size:11px;font-weight:800;color:#93c5fd">إلى ميمي</span>
+        <input id="aiChatInput" placeholder="اكتب رسالة لميمي أو للشات..." autocomplete="off" enterkeyhint="send">
         <button type="button" class="blue" id="aiSendBtn" onclick="AiChat.sendChat()" style="width:58px;padding:0;min-height:44px">➤</button>
       </div>
     </div>
@@ -1454,6 +1473,38 @@ crossorigin="anonymous"></script>
     <p style="margin:0 0 10px;font-size:12px;color:#94a3b8;line-height:1.5">المعلم عليه ✅ يقدر يبدأ رسالته بـ <b>ai:</b> ويسأل الذكاء الاصطناعي.</p>
     <div id="aiPermList"></div>
     <button type="button" class="gray" onclick="AiChat.closePermissions()" style="width:100%;margin-top:10px">إغلاق</button>
+  </div>
+</div>
+
+<div id="aiSettingsModal" class="ai-settings-modal" onclick="if(event.target===this)AiChat.closeSettings()">
+  <div class="ai-settings-card" role="dialog" aria-modal="true" aria-labelledby="aiSettingsTitle">
+    <div class="ai-settings-head"><h3 id="aiSettingsTitle">⚙️ إعدادات Gemini AI</h3><button type="button" class="ai-tbtn" onclick="AiChat.closeSettings()">إغلاق ✕</button></div>
+    <label for="aiSettingsApiKey">مفتاح API الأساسي الحالي</label>
+    <input id="aiSettingsApiKey" type="text" autocomplete="off" spellcheck="false" placeholder="مفتاح API الأساسي">
+    <label for="aiSettingsBackupKey">مفتاح API احتياطي (اختياري)</label>
+    <input id="aiSettingsBackupKey" type="text" autocomplete="off" spellcheck="false" placeholder="اتركه فارغًا إذا لا تحتاج مفتاحًا احتياطيًا">
+    <label for="aiSettingsModel">نموذج Gemini</label>
+    <select id="aiSettingsModel" class="ai-model-select">
+      <option value="gemini-3.5-flash-lite">Gemini 3.5 Flash Lite — الافتراضي</option>
+      <option value="gemini-3.8-flash">Gemini 3.8 Flash</option>
+      <option value="gemini-4-hydrogen">Gemini 4 Hydrogen</option>
+      <option value="gemini-3.6-flash">Gemini 3.6 Flash</option>
+      <option value="gemini-3.1-flash-lite">Gemini 3.1 Flash Lite</option>
+      <option value="gemini-4-neon">Gemini 4 Neon</option>
+    </select>
+    <div class="ai-settings-note">يُجرّب المفتاح الأساسي أولًا، ثم الاحتياطي تلقائيًا عند استجابة تجاوز الحصة أو حد الطلبات (429). التغيير يسري على طلبات AI التالية.</div>
+    <div class="ai-quiz-config" style="margin-top:14px;padding:12px;border:1px solid #334155;border-radius:12px;background:#0b1220">
+      <h4 style="margin:0 0 10px">🧠 إعدادات مسابقة الأسئلة</h4>
+      <label>أنواع الأسئلة (يمكن اختيار أكثر من نوع)</label>
+      <div id="aiQuizCategories" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0 12px"></div>
+      <label for="aiQuizTargetScore">الفوز عند الوصول إلى</label>
+      <select id="aiQuizTargetScore" class="ai-model-select"><option value="5">5 نقاط</option><option value="10">10 نقاط</option><option value="15">15 نقطة</option></select>
+      <label for="aiQuizDifficultySpan" style="margin-top:10px">التدرج من السهل إلى الصعب</label>
+      <select id="aiQuizDifficultySpan" class="ai-model-select"><option value="3">سريع — خلال 3 أسئلة</option><option value="5">متوسط — خلال 5 أسئلة</option><option value="10">تدريجي — خلال 10 أسئلة</option><option value="15">طويل — خلال 15 سؤالًا</option></select>
+      <div class="ai-settings-note">تُطبّق الإعدادات على الأسئلة الجديدة بعد الحفظ. اختيار أكثر من فئة يجعل ميمي تنوّع بينها.</div>
+    </div>
+    <div id="aiSettingsError" class="ai-pass-err"></div>
+    <button type="button" class="ai-tbtn primary" onclick="AiChat.saveGameSettings()" style="width:100%;margin-top:10px">حفظ وتطبيق الإعدادات</button>
   </div>
 </div>
 
@@ -1475,7 +1526,7 @@ crossorigin="anonymous"></script>
 
 const C4_ROWS = 6, C4_COLS = 7;
 const S = {
-  peer:null, peerConnecting:false, conn:null, fastConn:null, conns:{}, fastConns:{}, members:{}, hostId:"", peerReconnectTried:false,
+  peer:null, peerConnecting:false, conn:null, fastConn:null, conns:{}, fastConns:{}, members:{}, hostId:"", peerReconnectTried:false, peerSignalRetryTimer:null, peerSignalRetryAttempts:0, raceRosterVersion:0, snakeRosterVersion:0,
   fastReconnectTimer:null, fastReconnectAttempts:0, fastReconnectBusy:false,
   usingTurn:false, turnPeers:new Set(),
   myName:"", myPeerId:"", roomCode:"", roomMode:"duo", isHost:false, approved:false, connected:false, pendingJoin:false,
@@ -1602,6 +1653,8 @@ function makePeerConfig(servers){
   return {host:'0.peerjs.com',port:443,path:'/',secure:true,config:{iceServers:_cloneIceList(servers),iceCandidatePoolSize:2},sdpTransform:tuneOpusSdp};
 }
 const PEER_OPTIONS=makePeerConfig(ICE_SERVERS);
+// Warm the short-lived TURN credentials before a room is created/joined.
+setTimeout(()=>{ if(canRequestTurnCredentials()) warmTurnServers(); }, 250);
 
 const _iceCache={servers:null,expiresAt:0,promise:null,lastErr:""};
 function _iceKey(s){ return Array.isArray(s?.urls)?s.urls.join(','):String(s?.urls||''); }
@@ -1678,6 +1731,26 @@ async function ensureTurnServers(){
 }
 function warmTurnServers(){
   if(canRequestTurnCredentials()) resolveTurnServers().catch(()=>{});
+}
+function schedulePeerSignalingReconnect(peer, delay){
+  if(!peer || peer!==S.peer || peer.destroyed || S.manualLeave) return;
+  if(S.peerSignalRetryTimer) return;
+  const wait = Number.isFinite(delay) ? delay : Math.min(8000, 700 * Math.pow(1.7, Math.min(S.peerSignalRetryAttempts, 6)));
+  S.peerSignalRetryTimer = setTimeout(()=>{
+    S.peerSignalRetryTimer = null;
+    if(peer!==S.peer || peer.destroyed || S.manualLeave) return;
+    try{
+      if(peer.disconnected) peer.reconnect();
+      S.peerSignalRetryAttempts++;
+    }catch(e){ S.peerSignalRetryAttempts++; }
+    // PeerJS does not guarantee another disconnected event after a failed reconnect.
+    S.peerSignalRetryTimer = setTimeout(()=>{
+      S.peerSignalRetryTimer = null;
+      if(peer===S.peer && !peer.destroyed && !S.manualLeave && peer.disconnected){
+        schedulePeerSignalingReconnect(peer);
+      }
+    }, 1800);
+  }, wait);
 }
 // TURN credentials are fetched only after the STUN-first connection attempt needs a relay.
 async function resolvePeerOptions(){
@@ -1800,7 +1873,7 @@ const FastBin = (() => {
         dv.setUint8(23, u8(obj.hp));
         dv.setUint8(24, slot);
         dv.setUint8(25, 0);
-        dv.setUint16(26, 0, true);
+        dv.setUint16(26, (Number.isInteger(obj.rosterVersion) ? obj.rosterVersion : S.raceRosterVersion) & 0xffff, true);
         if(hasWTime) dv.setFloat32(28, obj.wTime, true);
         return buf;
       }
@@ -1814,7 +1887,7 @@ const FastBin = (() => {
           if(slot<0 || slot>=250) return null;
         }
         const len=pCells.length;
-        const buf=new ArrayBuffer(26+len*2), dv=new DataView(buf);
+        const buf=new ArrayBuffer(28+len*2), dv=new DataView(buf);
         const tIdx=Number.isInteger(obj.tIdx)?((obj.tIdx%5)+5)%5:0;
         const flags=(obj.started?1:0)|(obj.alive!==false?2:0)|(hasId?4:0)|((tIdx&7)<<3);
         dv.setUint8(0, T_SNAKE_STATE);
@@ -1832,7 +1905,8 @@ const FastBin = (() => {
         dv.setUint8(22, slot);
         dv.setUint8(23, 0);
         dv.setUint16(24, len, true);
-        for(let i=0;i<len;i++) dv.setUint16(26+i*2, u16(pCells[i]), true);
+        dv.setUint16(26, (Number.isInteger(obj.rosterVersion) ? obj.rosterVersion : S.snakeRosterVersion) & 0xffff, true);
+        for(let i=0;i<len;i++) dv.setUint16(28+i*2, u16(pCells[i]), true);
         return buf;
       }
     }catch(e){}
@@ -1897,8 +1971,11 @@ const FastBin = (() => {
         if(dv.byteLength<28) return null;
         const flags=dv.getUint8(1);
         const slot=dv.getUint8(24);
+        const rosterVersion=dv.getUint16(26, true);
+        if(rosterVersion !== (S.raceRosterVersion & 0xffff)) return null;
         const out={
           type:'game:race-state',
+          rosterVersion,
           round:dv.getUint16(2, true),
           seq:dv.getUint32(4, true),
           ts:dv.getUint32(8, true),
@@ -1921,12 +1998,15 @@ const FastBin = (() => {
         if(dv.byteLength<26) return null;
         const flags=dv.getUint8(1);
         const len=dv.getUint16(24, true);
-        if(len<1 || len>320 || dv.byteLength<26+len*2) return null;
+        if(len<1 || len>320 || dv.byteLength<28+len*2) return null;
+        const rosterVersion=dv.getUint16(26, true);
+        if(rosterVersion !== (S.snakeRosterVersion & 0xffff)) return null;
         const pCells=new Array(len);
-        for(let i=0;i<len;i++) pCells[i]=dv.getUint16(26+i*2, true);
+        for(let i=0;i<len;i++) pCells[i]=dv.getUint16(28+i*2, true);
         const slot=dv.getUint8(22);
         const out={
           type:'game:snake-state',
+          rosterVersion,
           round:dv.getUint16(2, true),
           seq:dv.getUint32(4, true),
           sc:dv.getUint32(8, true),
@@ -2257,7 +2337,29 @@ const NetStats = (() => {
 })();
 
 const Room = {
-
+  _setupTimer:null,
+  clearSetupTimer(){ if(this._setupTimer){ clearTimeout(this._setupTimer); this._setupTimer=null; } },
+  armSetupTimer(ms, message){
+    this.clearSetupTimer();
+    const peer=S.peer;
+    this._setupTimer=setTimeout(()=>{
+      this._setupTimer=null;
+      if(peer!==S.peer || S.connected) return;
+      setStatus('red',message||'انتهت مهلة الاتصال بالغرفة');
+      log(message||'انتهت مهلة الاتصال بالغرفة');
+      this.failPeerSetup(true);
+      toast('تعذر إنشاء الاتصال. راجع الإنترنت أو جرّب كودًا جديدًا','err',4200);
+    },ms);
+  },
+  _aiLeaveTimers: {},
+  _aiLeaveFinalizing: new Set(),
+  cancelAiLeave(id){
+    const timer=this._aiLeaveTimers[id];
+    if(timer){ clearTimeout(timer); delete this._aiLeaveTimers[id]; }
+    const m=S.members[id];
+    if(m && m.status==='leaving'){ m.status='approved'; delete m._aiLeavingAt; this.broadcastMembers(); }
+    if(typeof AiChat!=='undefined' && AiChat.onPlayerRejoined) AiChat.onPlayerRejoined(id);
+  },
   cancelAutoRejoin(){
     if(S.reconnectTimer){ clearTimeout(S.reconnectTimer); S.reconnectTimer=null; }
   },
@@ -2398,6 +2500,9 @@ const Room = {
     },8000);
   },
   destroyPeer(){
+    this.clearSetupTimer();
+    S.peerConnecting=false;
+    if(S.peerSignalRetryTimer){ clearTimeout(S.peerSignalRetryTimer); S.peerSignalRetryTimer=null; }
     Room.clearStunTimers();
     if(Room._clientTurnResetTimer){ clearTimeout(Room._clientTurnResetTimer); Room._clientTurnResetTimer=null; }
     const p=S.peer;
@@ -2405,16 +2510,22 @@ const Room = {
     S.peerReconnectTried=false;
     if(p){ try{p.destroy();}catch(e){} }
   },
-  create(){
+  async create(){
     if(S.peer || S.peerConnecting){ toast("انت خلاص في غرفة","warn"); return; }
     $('kickedBox').style.display='none';
     if(!S.myName){ toast("اختار اسمك الأول","warn"); $('nameModal').style.display='flex'; return; }
     const code=cleanCode($('room').value); if(!code){ toast("دوس كود آمن الأول","warn"); return; }
+    S.peerConnecting=true;
     S.manualLeave=false; Room.cancelAutoRejoin(); S.lastRoomCode=""; S.reconnectAttempts=0;
     Room.resetRoster();
     S.roomCode=code; S.roomMode=$('roomMode').value; S.isHost=true; S.approved=true; S.mySymbol="X";
     setStatus('yellow','بتعمل غرفة '+code+'...'); log("عملت غرفة: "+code);
-    const p=new Peer("xo-"+code,makePeerConfig(ICE_SERVERS));
+    let initialIce;
+    try{ initialIce=await resolveTurnServers(); }
+    catch(e){ initialIce=ICE_SERVERS; log("تعذر تحميل إعدادات TURN، هنحاول اتصالًا مباشرًا"); }
+    if(S.manualLeave){ S.peerConnecting=false; return; }
+    S.peerConnecting=false;
+    const p=new Peer("xo-"+code,makePeerConfig(initialIce));
     S.peer=p;
     let openedOnce=false;
     Voice.setupIncoming(p);
@@ -2422,7 +2533,8 @@ const Room = {
       if(p!==S.peer) return;
       const isReconnect=openedOnce;
       openedOnce=true;
-      S.peerReconnectTried=false;
+      S.peerReconnectTried=false; S.peerSignalRetryAttempts=0;
+      if(S.peerSignalRetryTimer){ clearTimeout(S.peerSignalRetryTimer); S.peerSignalRetryTimer=null; }
       if(isReconnect){ Room.restoreConnectedStatus(); log("رجع الاتصال بسيرفر الإشارات"); return; }
       S.myPeerId=id; S.hostId=id; S.members[id]={name:S.myName,status:"approved"}; S.connected=true; S.approved=true; Room.updateEye(); Room.render(); Voice.enableBtn(); setStatus('yellow','مستني صاحبك يدخل... '+code);
     });
@@ -2467,11 +2579,11 @@ const Room = {
       });
     });
     p.on('disconnected', ()=>{
-      if(p!==S.peer || p.destroyed || S.peerReconnectTried) return;
+      if(p!==S.peer || p.destroyed || S.manualLeave) return;
       S.peerReconnectTried=true;
-      setStatus('yellow','اتقطع بسيرفر الإشارات، جاري المحاولة...');
-      log('فقدت الاتصال بسيرفر الإشارات، جاري إعادة المحاولة...');
-      try{ p.reconnect(); }catch(e){}
+      setStatus('yellow','اتقطع بسيرفر الإشارات، جاري إعادة الاتصال تلقائياً...');
+      log('فقدت الاتصال بسيرفر الإشارات، هنعيد المحاولة تلقائياً');
+      schedulePeerSignalingReconnect(p);
     });
     p.on('error', err=>{
       if(p!==S.peer) return;
@@ -2483,18 +2595,24 @@ const Room = {
       else { setStatus('red','خطأ: '+err.type); log('مشكلة اتصال: '+err.type); Room.failPeerSetup(); }
     });
   },
-  join(codeArg, isAuto=false){
+  async join(codeArg, isAuto=false){
     if(S.peer || S.peerConnecting){ if(!isAuto) toast("انت خلاص في غرفة","warn"); return; }
     $('kickedBox').style.display='none';
     if(!S.myName){ if(!isAuto){ toast("اختار اسمك الأول","warn"); $('nameModal').style.display='flex'; } return; }
     const code=cleanCode(typeof codeArg==='string'?codeArg:$('room').value); if(!code){ if(!isAuto) toast("اكتب الكود اللي صاحبك بعتهولك","warn"); return; }
+    S.peerConnecting=true;
     S.manualLeave=false;
     if(!isAuto){ Room.cancelAutoRejoin(); S.reconnectAttempts=0; }
     S.lastRoomCode=code;
     Room.resetRoster();
     S.isHost=false; S.mySymbol="O"; S.pendingJoin=true; S.roomCode=code; S.hostId="xo-"+code;
     setStatus('yellow',isAuto?'جاري الرجوع للغرفة '+code+'...':'بتحاول تدخل '+code+'...'); log(isAuto?("محاولة رجوع: "+code):("بتحاول تدخل: "+code));
-    const p=new Peer(makePeerConfig(ICE_SERVERS));
+    let initialIce;
+    try{ initialIce=await resolveTurnServers(); }
+    catch(e){ initialIce=ICE_SERVERS; log("تعذر تحميل إعدادات TURN، هنحاول اتصالًا مباشرًا"); }
+    if(S.manualLeave){ S.peerConnecting=false; return; }
+    S.peerConnecting=false;
+    const p=new Peer(makePeerConfig(initialIce));
     S.peer=p;
     let openedOnce=false;
     let connOpened=false;
@@ -2630,7 +2748,8 @@ const Room = {
       if(p!==S.peer) return;
       const isReconnect=openedOnce;
       openedOnce=true;
-      S.peerReconnectTried=false;
+      S.peerReconnectTried=false; S.peerSignalRetryAttempts=0;
+      if(S.peerSignalRetryTimer){ clearTimeout(S.peerSignalRetryTimer); S.peerSignalRetryTimer=null; }
       if(isReconnect){ Room.restoreConnectedStatus(); log("رجع الاتصال بسيرفر الإشارات"); return; }
       S.myPeerId=id;
       if(isAuto && S.usingTurn && hasTurnBackup()){
@@ -2642,14 +2761,14 @@ const Room = {
           return;
         }
       }
-      openChannels(false);
+      openChannels(_hasTurnRelay(initialIce));
     });
     p.on('disconnected', ()=>{
-      if(p!==S.peer || p.destroyed || S.peerReconnectTried) return;
+      if(p!==S.peer || p.destroyed || S.manualLeave) return;
       S.peerReconnectTried=true;
-      setStatus('yellow','اتقطع بسيرفر الإشارات، جاري المحاولة...');
-      log('فقدت الاتصال بسيرفر الإشارات، جاري إعادة المحاولة...');
-      try{ p.reconnect(); }catch(e){}
+      setStatus('yellow','اتقطع بسيرفر الإشارات، جاري إعادة الاتصال تلقائياً...');
+      log('فقدت الاتصال بسيرفر الإشارات، هنعيد المحاولة تلقائياً');
+      schedulePeerSignalingReconnect(p);
     });
     p.on('error', err=>{
       if(p!==S.peer) return;
@@ -2670,13 +2789,25 @@ const Room = {
     });
   },
   failPeerSetup(cancelReconnect=true){
+    S.peerConnecting=false;
+    Room.clearSetupTimer();
+    if(S.peerSignalRetryTimer){ clearTimeout(S.peerSignalRetryTimer); S.peerSignalRetryTimer=null; }
     Room.clearStunTimers();
-    if(!S.peer) return;
     if(S.isHost && S.peer) Net.broadcast({type:"room:host-closed"},{includePending:true});
-    Room.resetState({releaseGpu:true,destroyPeer:true,clearSlots:true,cancelReconnect,disableVoice:true});
+    Room.resetState({releaseGpu:true,destroyPeer:true,clearSlots:true,cancelReconnect,disableVoice:true,hideModals:true,turnText:"اعمل غرفة أو ادخل غرفة"});
+    S.peerConnecting=false; S.connected=false; S.pendingJoin=false; S.approved=false;
+    setStatus('red','مش متصل');
+    if(typeof AiChat!=='undefined' && AiChat.syncLobbyUI) AiChat.syncLobbyUI();
   },
   onDisconnect(){
-    if(!S.connected && !S.pendingJoin) return;
+    if(!S.connected && !S.pendingJoin){
+      if(S.peerConnecting || S.peer){
+        setStatus('red','فشل الاتصال بالغرفة');
+        Room.failPeerSetup(true);
+        toast('الاتصال بالغرفة اتقفل قبل اكتمال الانضمام','err',3800);
+      }
+      return;
+    }
     const keepHostMembers=S.isHost;
     const shouldRejoin=!S.isHost && !S.manualLeave && S.approved && !!S.lastRoomCode;
     const hadVoice=S.inCall || S.localStream || Object.keys(S.callMap).length>0;
@@ -2707,9 +2838,9 @@ const Room = {
     Room.resetState({releaseGpu:true,destroyPeer:true,clearSlots:true,cancelReconnect:true,clearChat:true,hideModals:true,disableVoice:true,turnText:"اعمل غرفة أو ادخل غرفة"});
     setStatus('red','خرجت من الغرفة');
   },
-  updateEye(list){ const n=list?list.length:Object.keys(S.members).length; $('eyeNum').innerText=n; $('eyeCount').innerText="("+n+")"; },
+  updateEye(list){ const source=Array.isArray(list)?list:Object.values(S.members); const n=source.filter(m=>m && m.status==='approved').length; $('eyeNum').innerText=n; $('eyeCount').innerText="("+n+")"; },
   broadcastMembers(){
-    const list=Object.entries(S.members).map(([id,m])=>({id,name:m.name,status:m.status}));
+    const list=Object.entries(S.members).map(([id,m])=>({id,name:m.name,status:m.status,aiGameLeft:!!m._aiGameLeft,aiJoinRequested:!!m._aiJoinRequested}));
     Net.broadcast({type:"room:members",list,hostId:S.hostId||(S.isHost?S.myPeerId:""),playerXId:S.playerXId,playerOId:S.playerOId,racePlayers:S.racePlayers,snakePlayers:S.snakePlayers,unoPlayers:S.unoPlayers,dominoPlayers:S.dominoPlayers,aiPlayers:S.aiPlayers});
     Room.updateEye(list); Room.render();
   },
@@ -2936,6 +3067,8 @@ const Room = {
       div.appendChild(left);
       const right=document.createElement('div'); right.style.display='flex'; right.style.gap='4px'; right.style.alignItems='center';
       if(hostCanManage && m.status==="pending"){
+        if(m._aiJoinRequested){ const req=document.createElement("span"); req.className="m-badge spec"; req.textContent="بيطلب الانضمام"; left.appendChild(req); }
+        else if(m._aiGameLeft){ const leftTag=document.createElement("span"); leftTag.className="m-badge spec"; leftTag.textContent="خرج من ميمي"; left.appendChild(leftTag); }
         const b=document.createElement('button'); b.innerText="إضافة ✅"; b.onclick=()=>Room.approve(id); right.appendChild(b);
       }
       if(canSelect){
@@ -2968,11 +3101,12 @@ const Room = {
   approve(id, isRejoin=false){
     if(!S.members[id] || (!isRejoin && S.members[id].status!=="pending") || !S.conns[id] || !S.conns[id].open) return;
     S.members[id].status="approved";
+    delete S.members[id]._aiGameLeft; delete S.members[id]._aiJoinRequested;
     Net.sendTo(id,{type:"room:approved",mode:S.roomMode,gameType:S.gameType});
     if(S.gameType==="race" && S.racePlayers.length>=2){
-      Net.sendTo(id,{type:"game:start",gameType:"race",playerXId:S.playerXId,playerOId:S.playerOId,racePlayers:S.racePlayers,raceScores:S.raceScores,raceSeed:S.raceSeed,raceWTime:typeof Race!=='undefined'?Race.getWorldTime():0,board:[],round:S.round,scoreX:S.scoreX,scoreO:S.scoreO,seq:S.seq,gameOver:S.gameOver,raceFinish:typeof Race!=='undefined'?Race.getFinishPayload():null});
+      Net.sendTo(id,{type:"game:start",gameType:"race",playerXId:S.playerXId,playerOId:S.playerOId,racePlayers:S.racePlayers,raceScores:S.raceScores,raceSeed:S.raceSeed,raceRosterVersion:S.raceRosterVersion,raceWTime:typeof Race!=='undefined'?Race.getWorldTime():0,board:[],round:S.round,scoreX:S.scoreX,scoreO:S.scoreO,seq:S.seq,gameOver:S.gameOver,raceFinish:typeof Race!=='undefined'?Race.getFinishPayload():null});
     } else if(S.gameType==="snake" && S.snakePlayers.length>=2){
-      Net.sendTo(id,{type:"game:start",gameType:"snake",playerXId:S.playerXId,playerOId:S.playerOId,snakePlayers:S.snakePlayers,snakeScores:S.snakeScores,board:[],round:S.round,scoreX:S.scoreX,scoreO:S.scoreO,seq:S.seq,gameOver:S.gameOver,snakeFinish:typeof Snake!=='undefined'?Snake.getFinishPayload():null});
+      Net.sendTo(id,{type:"game:start",gameType:"snake",playerXId:S.playerXId,playerOId:S.playerOId,snakePlayers:S.snakePlayers,snakeScores:S.snakeScores,snakeRosterVersion:S.snakeRosterVersion,board:[],round:S.round,scoreX:S.scoreX,scoreO:S.scoreO,seq:S.seq,gameOver:S.gameOver,snakeFinish:typeof Snake!=='undefined'?Snake.getFinishPayload():null});
     } else if(S.gameType==="hockey" && S.playerXId && S.playerOId){
       Net.sendTo(id,{type:"game:start",gameType:"hockey",playerXId:S.playerXId,playerOId:S.playerOId,board:[],round:S.round,scoreX:S.scoreX,scoreO:S.scoreO,seq:S.seq,gameOver:S.gameOver,hockeySync:typeof Hockey!=='undefined'?Hockey.getSyncPayload():null,hockeyFinish:typeof Hockey!=='undefined'?Hockey.getFinishPayload():null});
     } else if(S.gameType==="uno" && typeof Uno!=='undefined' && Uno.hasActiveRound()){
@@ -2982,8 +3116,8 @@ const Room = {
       Net.sendTo(id,{type:"game:start",gameType:"domino",playerXId:S.playerXId,playerOId:S.playerOId,dominoPlayers:S.dominoPlayers,board:[],round:S.round,scoreX:S.scoreX,scoreO:S.scoreO,seq:S.seq,gameOver:S.gameOver});
       Domino.onMemberJoined(id, S.members[id].name);
     } else if(S.gameType==="aichat" && typeof AiChat!=='undefined' && AiChat.hasActiveRound()){
-      Net.sendTo(id,{type:"game:start",gameType:"aichat",playerXId:S.playerXId,playerOId:S.playerOId,aiPlayers:S.aiPlayers,aiMode:AiChat.getMode(),board:[],round:S.round,scoreX:S.scoreX,scoreO:S.scoreO,seq:S.seq,gameOver:S.gameOver});
       AiChat.onMemberJoined(id, S.members[id].name);
+      Net.sendTo(id,{type:"game:start",gameType:"aichat",playerXId:S.playerXId,playerOId:S.playerOId,aiPlayers:S.aiPlayers,aiMode:AiChat.getMode(),board:[],round:S.round,scoreX:S.scoreX,scoreO:S.scoreO,seq:S.seq,gameOver:S.gameOver});
     } else if(S.playerXId && S.playerOId){
       const result=S.gameOver?Game.checkWin():null;
       Net.sendTo(id,{type:"game:start",gameType:S.gameType,playerXId:S.playerXId,playerOId:S.playerOId,board:S.board,round:S.round,scoreX:S.scoreX,scoreO:S.scoreO,seq:S.seq,gameOver:S.gameOver,winner:result?.winner||null,line:result?.line||[]});
@@ -3018,8 +3152,27 @@ const Room = {
     if(!S.members[id]) return;
     const member=S.members[id];
     const nm=member.name||"العضو";
+    // AI game only: keep a short, visible departure grace period so everyone
+    // sees who left, while excluding that player from the live room count.
+    if(S.isHost && S.gameType==="aichat" && S.aiPlayers.includes(id) && member.status==="approved" && !this._aiLeaveFinalizing.has(id)){
+      member.status='leaving';
+      member._aiLeavingAt=Date.now()+5000;
+      if(typeof AiChat!=='undefined' && AiChat.onPlayerLeaving) AiChat.onPlayerLeaving(id,nm,member._aiLeavingAt);
+      this.broadcastMembers();
+      if(this._aiLeaveTimers[id]) clearTimeout(this._aiLeaveTimers[id]);
+      this._aiLeaveTimers[id]=setTimeout(()=>{
+        delete this._aiLeaveTimers[id];
+        // A reconnect/join during the grace period already cancels this timer
+        // in hostRoom; otherwise the five-second deadline is authoritative.
+        this._aiLeaveFinalizing.add(id);
+        if(S.members[id]){ S.members[id].status='approved'; delete S.members[id]._aiLeavingAt; }
+        this.removeMember(id);
+        this._aiLeaveFinalizing.delete(id);
+      },5000);
+      return;
+    }
     const wasActive=(id===S.playerXId || id===S.playerOId || S.racePlayers.includes(id) || S.snakePlayers.includes(id) || S.unoPlayers.includes(id) || S.dominoPlayers.includes(id) || S.aiPlayers.includes(id));
-    if(S.isHost && !member._kicked && member.status==="approved" && id!==S.myPeerId){
+    if(S.isHost && !member._kicked && member.status==="approved" && id!==S.myPeerId && S.gameType!=="aichat"){
       S.rejoinSlots[normName(nm)]={expiresAt:Date.now()+30000,raceScore:S.raceScores[id]||0,snakeScore:S.snakeScores[id]||0};
     }
     if(S.voiceSessionActive && S.voiceInviterId===id){
@@ -3064,7 +3217,8 @@ const Room = {
           turnEl.innerText="توقف السباق";
         } else {
           S.playerXId=S.racePlayers[0]||""; S.playerOId=S.racePlayers[1]||"";
-          Net.broadcast({type:"game:race-roster",racePlayers:S.racePlayers,leftId:id,leftName:nm});
+          S.raceRosterVersion=(S.raceRosterVersion+1)&0xffff;
+          Net.broadcast({type:"game:race-roster",racePlayers:S.racePlayers,rosterVersion:S.raceRosterVersion,leftId:id,leftName:nm});
         }
       } else if(S.gameType==="snake"){
         if(typeof Snake!=='undefined') Snake.onPlayerLeft(id);
@@ -3080,7 +3234,8 @@ const Room = {
           turnEl.innerText="توقفت اللعبة";
         } else {
           S.playerXId=S.snakePlayers[0]||""; S.playerOId=S.snakePlayers[1]||"";
-          Net.broadcast({type:"game:snake-roster",snakePlayers:S.snakePlayers,leftId:id,leftName:nm});
+          S.snakeRosterVersion=(S.snakeRosterVersion+1)&0xffff;
+          Net.broadcast({type:"game:snake-roster",snakePlayers:S.snakePlayers,rosterVersion:S.snakeRosterVersion,leftId:id,leftName:nm});
           if(typeof Snake!=='undefined') Snake.hostCheckRoundEnd();
         }
       } else if(S.gameType==="hockey"){
@@ -3140,6 +3295,11 @@ const Room = {
       }
     }
     Room.broadcastMembers();
+    if(S.isHost && id!==S.myPeerId){
+      const departureMsg = "صديقك " + nm + " خرج من الغرفة";
+      toast(departureMsg, 'warn', 4200);
+      Chat.add(departureMsg, 'sys');
+    }
     if(typeof NetStats!=='undefined') NetStats.sync();
     log(nm+" خرج من الغرفة");
   },
@@ -3285,7 +3445,7 @@ const Game = {
         S.playerXId=S.myPeerId; S.playerOId=duoPartner;
         S.mySymbol="X";
         Game.applyGameTypeUI("race");
-        Net.broadcast({type:"game:start",gameType:"race",playerXId:S.playerXId,playerOId:S.playerOId,racePlayers:S.racePlayers,raceScores:S.raceScores,raceSeed:S.raceSeed,board:[],round:1,scoreX:0,scoreO:0,seq:0,gameOver:false});
+        Net.broadcast({type:"game:start",gameType:"race",playerXId:S.playerXId,playerOId:S.playerOId,racePlayers:S.racePlayers,raceScores:S.raceScores,raceSeed:S.raceSeed,raceRosterVersion:S.raceRosterVersion,board:[],round:1,scoreX:0,scoreO:0,seq:0,gameOver:false});
         if(typeof Race!=='undefined') Race.startMultiplayer({racers:S.racePlayers,round:1,scores:S.raceScores,seed:S.raceSeed});
       } else {
         S.selectedPlayers=[]; S.team1=[]; S.team2=[]; S.racePlayers=[]; S.raceScores={}; S.playerXId=""; S.playerOId=""; S.mySymbol="";
@@ -3312,7 +3472,7 @@ const Game = {
         S.playerXId=S.myPeerId; S.playerOId=duoPartner;
         S.mySymbol="X";
         Game.applyGameTypeUI("snake");
-        Net.broadcast({type:"game:start",gameType:"snake",playerXId:S.playerXId,playerOId:S.playerOId,snakePlayers:S.snakePlayers,snakeScores:S.snakeScores,board:[],round:1,scoreX:0,scoreO:0,seq:0,gameOver:false});
+        Net.broadcast({type:"game:start",gameType:"snake",playerXId:S.playerXId,playerOId:S.playerOId,snakePlayers:S.snakePlayers,snakeScores:S.snakeScores,snakeRosterVersion:S.snakeRosterVersion,board:[],round:1,scoreX:0,scoreO:0,seq:0,gameOver:false});
         if(typeof Snake!=='undefined') Snake.startMultiplayer({players:S.snakePlayers,round:1,scores:S.snakeScores});
       } else {
         S.selectedPlayers=[]; S.team1=[]; S.team2=[]; S.snakePlayers=[]; S.snakeScores={}; S.playerXId=""; S.playerOId=""; S.mySymbol="";
@@ -3690,6 +3850,7 @@ const Game = {
       if(S.selectedPlayers.length<2 || S.selectedPlayers.length>8){ toast("اختار من 2 إلى 8 متسابقين للسباق","warn"); return; }
       if(S.selectedPlayers.some(id=>!S.members[id] || S.members[id].status!=="approved" || !isLiveMember(id))){ toast("فيه متسابق مختار مش متصل حاليًا. حدّث القائمة","warn"); Room.broadcastMembers(); return; }
       S.racePlayers=S.selectedPlayers.slice();
+      S.raceRosterVersion=0;
       S.raceSeed=makeRaceSeed();
       S.playerXId=S.racePlayers[0]; S.playerOId=S.racePlayers[1]||"";
       Game.clearReset();
@@ -3699,7 +3860,7 @@ const Game = {
       Game.updateScore();
       turnEl.innerText=S.racePlayers.includes(S.myPeerId)?"بدأ السباق الجماعي! 🏎️":"بتتفرج على السباق 👀";
       starterEl.innerText="المتسابقين ("+S.racePlayers.length+"): "+S.racePlayers.map(id=>S.members[id]?.name||"").join(" • ");
-      Net.broadcast({type:"game:start",gameType:"race",playerXId:S.playerXId,playerOId:S.playerOId,racePlayers:S.racePlayers,raceScores:S.raceScores,raceSeed:S.raceSeed,board:[],round:1,scoreX:0,scoreO:0,seq:0,gameOver:false});
+      Net.broadcast({type:"game:start",gameType:"race",playerXId:S.playerXId,playerOId:S.playerOId,racePlayers:S.racePlayers,raceScores:S.raceScores,raceSeed:S.raceSeed,raceRosterVersion:S.raceRosterVersion,board:[],round:1,scoreX:0,scoreO:0,seq:0,gameOver:false});
       if(typeof Race!=='undefined') Race.startMultiplayer({racers:S.racePlayers,round:1,scores:S.raceScores,seed:S.raceSeed});
       Room.broadcastMembers(); Room.closeEye(); log("بدأ السباق الجماعي");
       return;
@@ -3709,6 +3870,7 @@ const Game = {
       if(S.selectedPlayers.some(id=>!S.members[id] || S.members[id].status!=="approved" || !isLiveMember(id))){ toast("فيه لاعب مختار مش متصل حاليًا. حدّث القائمة","warn"); Room.broadcastMembers(); return; }
       if(typeof Router!=='undefined') Router._snakeSeq={};
       S.snakePlayers=S.selectedPlayers.slice();
+      S.snakeRosterVersion=0;
       S.playerXId=S.snakePlayers[0]; S.playerOId=S.snakePlayers[1]||"";
       Game.clearReset();
       S.mySymbol=(S.myPeerId===S.playerXId)?"X":(S.myPeerId===S.playerOId)?"O":"";
@@ -3717,7 +3879,7 @@ const Game = {
       Game.updateScore();
       turnEl.innerText=S.snakePlayers.includes(S.myPeerId)?"بدأت لعبة الثعبان الجماعية! 🐍":"بتتفرج على الثعبان 👀";
       starterEl.innerText="اللاعبين ("+S.snakePlayers.length+"): "+S.snakePlayers.map(id=>S.members[id]?.name||"").join(" • ");
-      Net.broadcast({type:"game:start",gameType:"snake",playerXId:S.playerXId,playerOId:S.playerOId,snakePlayers:S.snakePlayers,snakeScores:S.snakeScores,board:[],round:1,scoreX:0,scoreO:0,seq:0,gameOver:false});
+      Net.broadcast({type:"game:start",gameType:"snake",playerXId:S.playerXId,playerOId:S.playerOId,snakePlayers:S.snakePlayers,snakeScores:S.snakeScores,snakeRosterVersion:S.snakeRosterVersion,board:[],round:1,scoreX:0,scoreO:0,seq:0,gameOver:false});
       if(typeof Snake!=='undefined') Snake.startMultiplayer({players:S.snakePlayers,round:1,scores:S.snakeScores});
       Room.broadcastMembers(); Room.closeEye(); log("بدأت لعبة الثعبان الجماعية");
       return;
@@ -3801,7 +3963,7 @@ const Game = {
     if(S.gameType==="aichat"){
       if(typeof AiChat!=='undefined' && !AiChat.isUnlocked()){
         Room.closeEye();
-        toast("أدخل كلمة سر لعبة الـ AI أولاً 🔒","warn");
+        toast("أضف مفتاح Gemini API أولًا 🔑","warn");
         return;
       }
       const chosen=S.selectedPlayers.length>=1 ? S.selectedPlayers.slice(0,8) : Object.keys(S.members).filter(id=>isApproved(id)&&isLiveMember(id)).slice(0,8);
@@ -3852,7 +4014,7 @@ const Game = {
       S.raceSeed=makeRaceSeed();
       turnEl.innerText="بدأ السباق ضد "+(S.members[guestId]?.name||"صاحبك")+" 🏎️";
       starterEl.innerText="المتسابقين: "+S.myName+" ضد "+(S.members[guestId]?.name||"");
-      Net.sendTo(guestId,{type:"game:start",gameType:"race",playerXId:S.playerXId,playerOId:S.playerOId,racePlayers:S.racePlayers,raceScores:S.raceScores,raceSeed:S.raceSeed,board:[],round:1,scoreX:0,scoreO:0,seq:0,gameOver:false});
+      Net.sendTo(guestId,{type:"game:start",gameType:"race",playerXId:S.playerXId,playerOId:S.playerOId,racePlayers:S.racePlayers,raceScores:S.raceScores,raceSeed:S.raceSeed,raceRosterVersion:S.raceRosterVersion,board:[],round:1,scoreX:0,scoreO:0,seq:0,gameOver:false});
       if(typeof Race!=='undefined') Race.startMultiplayer({racers:S.racePlayers,round:1,scores:S.raceScores,seed:S.raceSeed});
       Room.broadcastMembers(); log("بدأ السباق");
       return;
@@ -3863,7 +4025,7 @@ const Game = {
       S.snakeScores={[S.myPeerId]:0,[guestId]:0};
       turnEl.innerText="بدأت لعبة الثعبان ضد "+(S.members[guestId]?.name||"صاحبك")+" 🐍";
       starterEl.innerText="اللاعبين: "+S.myName+" ضد "+(S.members[guestId]?.name||"");
-      Net.sendTo(guestId,{type:"game:start",gameType:"snake",playerXId:S.playerXId,playerOId:S.playerOId,snakePlayers:S.snakePlayers,snakeScores:S.snakeScores,board:[],round:1,scoreX:0,scoreO:0,seq:0,gameOver:false});
+      Net.sendTo(guestId,{type:"game:start",gameType:"snake",playerXId:S.playerXId,playerOId:S.playerOId,snakePlayers:S.snakePlayers,snakeScores:S.snakeScores,snakeRosterVersion:S.snakeRosterVersion,board:[],round:1,scoreX:0,scoreO:0,seq:0,gameOver:false});
       if(typeof Snake!=='undefined') Snake.startMultiplayer({players:S.snakePlayers,round:1,scores:S.snakeScores});
       Room.broadcastMembers(); log("بدأت لعبة الثعبان 3D");
       return;
@@ -4446,6 +4608,7 @@ const Router={
     if(data.type!=="room:join") return;
     const joinName=typeof data.name==="string"?data.name.trim().slice(0,20):"";
     if(!joinName){ Room.reject(pid,"room:name-taken"); return; }
+    Room.cancelAiLeave(pid);
     const normalizedJoinName=normName(joinName);
     const now=Date.now();
     Object.keys(S.rejoinSlots).forEach(k=>{ if(!S.rejoinSlots[k] || S.rejoinSlots[k].expiresAt<=now) delete S.rejoinSlots[k]; });
@@ -4468,7 +4631,7 @@ const Router={
       Chat.add(joinName+" دخل","sys"); log(joinName+" دخل");
       Game.autoStartDuo(pid); return;
     }
-    const grace=S.rejoinSlots[normalizedJoinName];
+    const grace=S.gameType==="aichat" ? null : S.rejoinSlots[normalizedJoinName];
     if(grace && grace.expiresAt>now){
       delete S.rejoinSlots[normalizedJoinName];
       S.members[pid]={name:joinName,status:"approved"};
@@ -4615,7 +4778,8 @@ const Router={
       return;
     }
     if(data.type==="game:ai-act"){
-      if(S.gameType!=="aichat" || !isApproved(pid)) return;
+      const joinRequest = data.act==="request-join" && S.members[pid]?.status==="pending" && S.members[pid]?._aiGameLeft;
+      if(S.gameType!=="aichat" || (!isApproved(pid) && !joinRequest)) return;
       if(typeof AiChat!=='undefined') AiChat.onHostAct(pid, data);
       return;
     }
@@ -4785,8 +4949,8 @@ const Router={
     if(data.type==="room:pong"){ if(Number.isFinite(data.t) && typeof NetStats!=='undefined') NetStats.onPong(data.t); return; }
     if(data.type==="room:name-taken"){ Room.resetAfterReject("ذلك الاسم موجود بالفعل"); return; }
     if(data.type==="room:full"){ Room.resetAfterReject("الغرفة ممتلئة"); return; }
-    if(data.type==="room:waiting"){ if(data.mode) S.roomMode=data.mode; if(isValidGameType(data.gameType) && data.gameType!==S.gameType){ S.board=makeEmptyBoard(data.gameType); Game.applyGameTypeUI(data.gameType); } S.pendingJoin=true; S.approved=false; S.connected=true; $('waitingBox').style.display='block'; setStatus('yellow','دخلت - مستني الهوست يضيفك'); log("دخلت - مستني موافقة"); return; }
-    if(data.type==="room:approved"){ if(data.mode) S.roomMode=data.mode; if(isValidGameType(data.gameType) && data.gameType!==S.gameType){ S.board=makeEmptyBoard(data.gameType); Game.applyGameTypeUI(data.gameType); } S.approved=true; S.pendingJoin=false; S.reconnectAttempts=0; if(S.roomCode) S.lastRoomCode=S.roomCode; $('waitingBox').style.display='none'; S.connected=true; setStatus('green','اتقبلت ✅'); Chat.add("اتقبلت ✅","sys"); Voice.enableBtn(); if(typeof NetStats!=='undefined') NetStats.sync(true); return; }
+    if(data.type==="room:waiting"){ Room.clearSetupTimer(); S.peerConnecting=false; if(data.mode) S.roomMode=data.mode; if(isValidGameType(data.gameType) && data.gameType!==S.gameType){ S.board=makeEmptyBoard(data.gameType); Game.applyGameTypeUI(data.gameType); } S.pendingJoin=true; S.approved=false; S.connected=true; $('waitingBox').style.display='block'; setStatus('yellow','دخلت - مستني الهوست يضيفك'); log("دخلت - مستني موافقة"); return; }
+    if(data.type==="room:approved"){ Room.clearSetupTimer(); S.peerConnecting=false; if(data.mode) S.roomMode=data.mode; if(isValidGameType(data.gameType) && data.gameType!==S.gameType){ S.board=makeEmptyBoard(data.gameType); Game.applyGameTypeUI(data.gameType); } S.approved=true; S.pendingJoin=false; S.reconnectAttempts=0; if(S.roomCode) S.lastRoomCode=S.roomCode; $('waitingBox').style.display='none'; S.connected=true; setStatus('green','اتقبلت ✅'); Chat.add("اتقبلت ✅","sys"); Voice.enableBtn(); if(typeof NetStats!=='undefined') NetStats.sync(true); return; }
     if(data.type==="room:kicked"){
       S.manualLeave=true;
       $('kickedName').innerText=S.myName;
@@ -4803,7 +4967,7 @@ const Router={
     }
     if(data.type==="room:members"){
       if(!Array.isArray(data.list)) return;
-      S.members={}; data.list.forEach(m=>{ if(m && typeof m.id==="string") S.members[m.id]={name:String(m.name||"عضو").slice(0,20),status:m.status==="approved"?"approved":"pending"}; });
+      S.members={}; data.list.forEach(m=>{ if(m && typeof m.id==="string") S.members[m.id]={name:String(m.name||"عضو").slice(0,20),status:m.status==="approved"?"approved":"pending",_aiGameLeft:!!m.aiGameLeft,_aiJoinRequested:!!m.aiJoinRequested}; });
       S.hostId=typeof data.hostId==="string"?data.hostId:S.hostId;
       S.playerXId=data.playerXId||""; S.playerOId=data.playerOId||"";
       if(Array.isArray(data.racePlayers)) S.racePlayers=data.racePlayers.slice();
@@ -4854,6 +5018,7 @@ const Router={
         if(typeof Hockey!=='undefined') Hockey.stop(true);
         S.snakePlayers=[]; S.snakeScores={};
         S.racePlayers=Array.isArray(data.racePlayers)?data.racePlayers.slice():[S.playerXId,S.playerOId].filter(Boolean);
+        S.raceRosterVersion=Number.isInteger(data.raceRosterVersion)?(data.raceRosterVersion&0xffff):0;
         S.raceScores=(data.raceScores && typeof data.raceScores==="object")?{...data.raceScores}:{};
         S.raceSeed=isValidSeed(data.raceSeed)?data.raceSeed:1;
         Game.applyGameTypeUI("race");
@@ -4871,6 +5036,7 @@ const Router={
         if(typeof Hockey!=='undefined') Hockey.stop(true);
         S.racePlayers=[]; S.raceScores={};
         S.snakePlayers=Array.isArray(data.snakePlayers)?data.snakePlayers.slice():[S.playerXId,S.playerOId].filter(Boolean);
+        S.snakeRosterVersion=Number.isInteger(data.snakeRosterVersion)?(data.snakeRosterVersion&0xffff):0;
         S.snakeScores=(data.snakeScores && typeof data.snakeScores==="object")?{...data.snakeScores}:{};
         Game.applyGameTypeUI("snake");
         if($('gamesModal').style.display==='flex') Game.renderGamesModal();
@@ -4996,6 +5162,7 @@ const Router={
     if(data.type==="game:race-roster"){
       if(S.gameType!=="race") return;
       if(Array.isArray(data.racePlayers)) S.racePlayers=data.racePlayers.slice();
+      if(Number.isInteger(data.rosterVersion)) S.raceRosterVersion=data.rosterVersion&0xffff;
       if(data.leftId && typeof Race!=='undefined') Race.onRacerLeft(data.leftId);
       if(data.leftName) log(data.leftName+" خرج من السباق");
       return;
@@ -5014,6 +5181,7 @@ const Router={
     if(data.type==="game:snake-roster"){
       if(S.gameType!=="snake") return;
       if(Array.isArray(data.snakePlayers)) S.snakePlayers=data.snakePlayers.slice();
+      if(Number.isInteger(data.rosterVersion)) S.snakeRosterVersion=data.rosterVersion&0xffff;
       if(data.leftId && typeof Snake!=='undefined') Snake.onPlayerLeft(data.leftId);
       if(data.leftName) log(data.leftName+" خرج من لعبة الثعبان");
       return;
@@ -5168,7 +5336,7 @@ const Gfx = (() => {
   return { get, set, cycle, label, isMobile };
 })();
 
-const Race = (() => {
+var Race = (() => {
   const SECRET_NITRO = 'hazombol';
   const SECRET_HEARTS = 'eg';
   const MAX_HEARTS = 5;
@@ -7492,8 +7660,19 @@ const Race = (() => {
   }
 
   function exitToLobby() {
-    if (!activeMultiRound) stop(true);
-    else pauseView();
+    if (!activeMultiRound) { stop(true); return; }
+    if (isMulti && !S.isHost && !hasLeftGame) {
+      Net.sendToHost({ type:'game:ai-act', act:'leave-game' });
+      hasLeftGame = true;
+      syncLobbyUI();
+    }
+    pauseView();
+  }
+
+  function requestJoinGame() {
+    if (!isMulti || !S.connected || S.isHost || !hasLeftGame) return;
+    Net.sendToHost({ type:'game:ai-act', act:'request-join' });
+    toast('تم إرسال طلب الانضمام للهوست ⏳', 'info');
   }
 
   function resume() {
@@ -7657,7 +7836,7 @@ const Race = (() => {
   };
 })();
 
-const Snake = (() => {
+var Snake = (() => {
   const G = 17, H = 8;
   const themes = [
     { bg: 0x0f0f1a, fl: 0x1a1a2e, g1: 0x00ffcc, g2: 0x2a2a4a, w: 0x16427b, sh: 0x00ffcc, sb: 0x008866, fd: 0xff0055, css: 'rgb(0,255,204)', hexBg: '#0f0f1a', hexG1: 'rgba(0,255,204,0.16)', hexSh: '#00ffcc', hexSb: '#009973', hexFd: '#ff0055' },
@@ -8990,7 +9169,7 @@ const Snake = (() => {
   };
 })();
 
-const Hockey = (() => {
+var Hockey = (() => {
   const WIN_SCORE = 5;
   const TW = 100, TH = 166, HALF_Y = 83;
   const CORNER_R = 12, GOAL_W = 34, GOAL_X1 = (TW - GOAL_W) * 0.5, GOAL_X2 = (TW + GOAL_W) * 0.5;
@@ -9066,9 +9245,9 @@ const Hockey = (() => {
   const parts = new Array(PART_MAX);
   for (let i = 0; i < PART_MAX; i++) parts[i] = { active: false, x: 0, y: 0, vx: 0, vy: 0, life: 0, maxLife: 1, col: '#fff', r: 1.5 };
 
-  let activePointerId = null, pointerTarget = null;
+  let activePointerId = null, pointerTarget = null, lastPointerAt = 0;
   const keys = { l: false, r: false, u: false, d: false };
-  let localSeq = 0, lastNetSendAt = 0, lastPaddleSendAt = 0;
+  let localSeq = 0, lastNetSendAt = 0, lastPaddleSendAt = 0, lastReliableStateAt = 0;
   let lastClientStateAt = 0, hitEventId = 0, lastAppliedHitId = 0;
   let echoTsX = 0, echoTsO = 0, lastEchoAck = -1, rtt = 65;
   let graceUntil = 0, graceStart = 0, lastLocalHitAt = 0, localHitEchoTarget = 0, adoptVel = false, netWeakShown = false;
@@ -9520,6 +9699,7 @@ const Hockey = (() => {
     localSeq = 0;
     lastNetSendAt = 0;
     lastPaddleSendAt = 0;
+    lastReliableStateAt = 0;
     lastClientStateAt = 0;
     hitEventId = 0;
     lastAppliedHitId = 0;
@@ -9991,8 +10171,18 @@ const Hockey = (() => {
       echoX: echoTsX,
       echoO: echoTsO
     };
-    if (force) Net.broadcast(pkt);
-    else Net.broadcastFast(pkt);
+    // Keep the 60 Hz low-latency channel for motion, with a small reliable
+    // checkpoint so score/phase/position recover even if an unreliable packet drops.
+    if (force) {
+      Net.broadcast(pkt);
+      lastReliableStateAt = now;
+    } else {
+      Net.broadcastFast(pkt);
+      if (now - lastReliableStateAt >= 500) {
+        Net.broadcast(pkt);
+        lastReliableStateAt = now;
+      }
+    }
   }
 
   function sendLocalPaddle(now, flushFast) {
@@ -10306,10 +10496,18 @@ const Hockey = (() => {
     lastBgAt = now;
     if (!(rem > 0)) return;
     if (rem > 0.25) rem = 0.25;
+    let renderDt = Math.min(0.05, rem);
     while (rem > 0.0005) {
       const step = rem > 0.05 ? 0.05 : rem;
       stepHostSim(step, now);
       rem -= step;
+    }
+    // RAF can be throttled on some devices/tabs even while the worker ticker
+    // keeps the authoritative simulation alive. Draw the same authoritative
+    // state here so the host never sees a frozen table while peers keep moving.
+    if (active && ctx && cw > 0 && ch > 0) {
+      updateNetWeakBadge(now);
+      render(Math.max(0.001, renderDt || 0.016));
     }
   }
 
@@ -10382,14 +10580,37 @@ const Hockey = (() => {
       activePointerId = e.pointerId;
       try { stageEl.setPointerCapture(e.pointerId); } catch (err) {}
       const pt = screenToTable(e.clientX, e.clientY, e.pointerType === 'touch');
-      if (pt) pointerTarget = pt;
+      if (pt) {
+        pointerTarget = pt;
+        if (isAuthority) {
+          const me = mySide === 'O' ? padO : padX;
+          me.x = pt.x; me.y = pt.y;
+          clampPaddlePos(me, mySide);
+          me.tx = me.x; me.ty = me.y;
+          lastPointerAt = performance.now();
+        }
+      }
     }, { passive: false });
 
     stageEl.addEventListener('pointermove', e => {
       if (!active || e.pointerId !== activePointerId) return;
       e.preventDefault();
       const pt = screenToTable(e.clientX, e.clientY, e.pointerType === 'touch');
-      if (pt) pointerTarget = pt;
+      if (pt) {
+        pointerTarget = pt;
+        if (isAuthority) {
+          const me = mySide === 'O' ? padO : padX;
+          const now = performance.now();
+          const prevX = me.x, prevY = me.y;
+          me.x = pt.x; me.y = pt.y;
+          clampPaddlePos(me, mySide);
+          const invDt = 1 / Math.max(0.001, (now - lastPointerAt) * 0.001 || 0.016);
+          me.vx = clamp((me.x - prevX) * invDt, -280, 280);
+          me.vy = clamp((me.y - prevY) * invDt, -280, 280);
+          me.tx = me.x; me.ty = me.y;
+          lastPointerAt = now;
+        }
+      }
     }, { passive: false });
 
     const releasePtr = e => {
@@ -10602,6 +10823,35 @@ const Hockey = (() => {
     }
   }
 
+  function handlePlayerLeaveGame(pid) {
+    if (!isAuthority || !activeMultiRound || !S.members[pid] || !players.some(p => p.id === pid)) return;
+    const pl = players.find(p => p.id === pid);
+    players = players.filter(p => p.id !== pid);
+    allowedAiIds = allowedAiIds.filter(id => id !== pid);
+    S.aiPlayers = S.aiPlayers.filter(id => id !== pid);
+    if (S.playerXId === pid) S.playerXId = players[0]?.id || S.myPeerId;
+    if (S.playerOId === pid) S.playerOId = players.find(p => p.id !== S.playerXId)?.id || '';
+    S.members[pid].status = 'pending';
+    S.members[pid]._aiGameLeft = true;
+    S.members[pid]._aiJoinRequested = false;
+    pushMessage({ sender:'النظام', text:(pl?.name || S.members[pid].name || 'لاعب') + ' خرج من لعبة ميمي، وتم استبعاده من عدد اللاعبين والتصويت.', kind:'sys' });
+    if (activeQuestion?.followupPoll && !activeQuestion.followupPoll.resolved) evaluateQuestionFollowupPoll(activeQuestion.followupPoll.id);
+    render();
+    broadcastState();
+    Room.broadcastMembers();
+  }
+
+  function handlePlayerJoinRequest(pid) {
+    if (!isAuthority || !activeMultiRound || !S.members[pid] || players.some(p => p.id === pid)) return;
+    const member = S.members[pid];
+    if (member.status !== 'pending' || !member._aiGameLeft) return;
+    member._aiJoinRequested = true;
+    pushMessage({ sender:'النظام', text:'🙋 ' + (member.name || 'لاعب') + ' بيطلب الانضمام تاني للعبة ميمي. الهوست يقدر يوافق من قائمة الموجودين.', kind:'sys' });
+    Room.broadcastMembers();
+    render();
+    broadcastState();
+  }
+
   function onRemoteState(data) {
     if (!isMulti || S.isHost || data.round !== S.round) return;
     const now = performance.now();
@@ -10643,10 +10893,14 @@ const Hockey = (() => {
       padO.tvy = Number.isFinite(data.vyO) ? clamp(data.vyO, -280, 280) : 0;
     }
 
-    if (Number.isInteger(data.scX) && Number.isInteger(data.scO) && (data.scX !== scX || data.scO !== scO)) {
-      scX = clamp(data.scX, 0, WIN_SCORE);
-      scO = clamp(data.scO, 0, WIN_SCORE);
-      updateScoreboardDOM();
+    if (Number.isInteger(data.scX) && Number.isInteger(data.scO)) {
+      const nextX = clamp(data.scX, 0, WIN_SCORE);
+      const nextO = clamp(data.scO, 0, WIN_SCORE);
+      if (nextX !== scX || nextO !== scO) {
+        scX = nextX;
+        scO = nextO;
+        updateScoreboardDOM();
+      }
     }
 
     if (typeof data.phase === 'string' && data.phase !== phase && phase !== 'over') {
@@ -10683,6 +10937,7 @@ const Hockey = (() => {
     goalWho = data.scorerSide === 'O' ? 'O' : 'X';
     goalFlash = 1;
     phase = 'goal';
+    phaseTimer = 1.05;
     if (Gfx.get() === 'ultra' && active) shakeMag = 3.5;
     if (active) spawnSparks(puck.x, goalWho === 'X' ? 4 : TH - 4, goalWho === 'X' ? activeBotCol() : activeTopCol(), 22, 1.2);
     updateScoreboardDOM();
@@ -10861,7 +11116,7 @@ const BoardSfx = (() => {
   return { play, toggle, apply };
 })();
 
-const Uno = (() => {
+var Uno = (() => {
   const COLORS = ['r', 'y', 'g', 'b'];
   const COLOR_ORDER = { r: 0, y: 1, g: 2, b: 3, w: 4 };
   const VAL_ORDER = {
@@ -10883,6 +11138,7 @@ const Uno = (() => {
 
   let active = false;
   let activeMultiRound = false;
+  let hasLeftGame = false;
   let isMulti = false;
   let isAuthority = true;
   let mySeatIdx = -1;
@@ -11394,7 +11650,7 @@ const Uno = (() => {
         winnerName = seat.name;
         eventTxt = '🏆 فاز ' + seat.name + '!';
         if (isMulti) {
-          S.unoScores[seat.id] = (S.unoScores[seat.id] || 0) + 1;
+          if (!seat.isBot) S.unoScores[seat.id] = (S.unoScores[seat.id] || 0) + 1;
           S.gameOver = true;
           Game.updateScore();
         }
@@ -12142,7 +12398,7 @@ const Uno = (() => {
       const rawSlots = seats.length === 4
         ? seats.map(s => (!s.isBot && s.id && S.members[s.id] && isLiveMember(s.id)) ? s.id : null)
         : null;
-      const useSlots = !!(rawSlots && (botsOn || rawSlots.every(Boolean)));
+      const useSlots = !!(rawSlots && (seats.length === 4 || botsOn || rawSlots.every(Boolean)));
       const liveHumans = useSlots
         ? rawSlots.filter(Boolean)
         : S.unoPlayers.filter(id => S.members[id] && isLiveMember(id));
@@ -12219,15 +12475,11 @@ const Uno = (() => {
   function onMemberJoined(id, name) {
     if (!isAuthority || !activeMultiRound || !id) return;
     const nNorm = normName(name || '');
-    const seat = seats.find(s => s.isBot && s.reclaimNorm && s.reclaimNorm === nNorm);
-    if (seat) {
-      seat.id = id;
-      seat.isBot = false;
-      seat.name = name || 'لاعب';
-      seat.reclaimNorm = '';
-      if (!S.unoPlayers.includes(id)) S.unoPlayers.push(id);
-      eventTxt = seat.name + ' رجع للطاولة';
-      sendAllState();
+    const seatIdx = seats.findIndex(s => s.isBot && s.reclaimNorm && s.reclaimNorm === nNorm);
+    if (seatIdx >= 0) {
+      // Reuse the same authoritative replacement path so roster IDs, team slots,
+      // player symbols, and the private hand all update together.
+      replacePlayer(seatIdx, id);
     } else {
       sendStateTo(id);
     }
@@ -12396,7 +12648,7 @@ const Uno = (() => {
 })();
 
 
-const Domino = (() => {
+var Domino = (() => {
   const PIP_VERT = {
     0: [],
     1: [4],
@@ -13804,15 +14056,10 @@ const Domino = (() => {
   function onMemberJoined(id, name) {
     if (!isAuthority || !activeMultiRound || !id) return;
     const nNorm = normName(name || '');
-    const seat = seats.find(s => s.isBot && s.reclaimNorm && s.reclaimNorm === nNorm);
-    if (seat) {
-      seat.id = id;
-      seat.isBot = false;
-      seat.name = name || 'لاعب';
-      seat.reclaimNorm = '';
-      if (!S.dominoPlayers.includes(id)) S.dominoPlayers.push(id);
-      eventTxt = seat.name + ' رجع للطاولة';
-      sendAllState();
+    const seatIdx = seats.findIndex(s => s.isBot && s.reclaimNorm && s.reclaimNorm === nNorm);
+    if (seatIdx >= 0) {
+      // Restore the player through the full replacement routine, not just seat.id.
+      replacePlayer(seatIdx, id);
     } else {
       sendStateTo(id);
     }
@@ -13985,11 +14232,42 @@ const Domino = (() => {
   };
 })();
 
-const AiChat = (() => {
+var AiChat = (() => {
   const MEM_KEY_PREFIX = 'ay_ai_chat_mem_v1_';
   const MEM_MAX = 30;
-  const TARGET_SCORE = 10;
-  const BUZZ_MS = 7000;
+  const DEFAULT_TARGET_SCORE = 10;
+  const BUZZ_MS = 15000;
+  const QUESTION_MS = 50000;
+  const MAX_QUIZ_ATTEMPTS = 2;
+  const QUIZ_CATEGORY_OPTIONS = ['معلومات عامة','علوم','ديني','فنون','ألغاز','رياضة','تاريخ','جغرافيا','تكنولوجيا'];
+  function loadQuizSettings(){
+    const fallback={categories:QUIZ_CATEGORY_OPTIONS.slice(0,6),targetScore:10,difficultySpan:5};
+    try{ const v=JSON.parse(localStorage.getItem('ay_ai_quiz_settings_v1')||'null');
+      if(!v||!Array.isArray(v.categories)) return fallback;
+      const categories=v.categories.filter(x=>QUIZ_CATEGORY_OPTIONS.includes(x));
+      return {categories:categories.length?categories:fallback.categories,targetScore:[5,10,15].includes(Number(v.targetScore))?Number(v.targetScore):10,difficultySpan:[3,5,10,15].includes(Number(v.difficultySpan))?Number(v.difficultySpan):5};
+    }catch(_){return fallback;}
+  }
+  let quizSettings = loadQuizSettings();
+  let pendingRetryRequests = {};
+  function targetScore(){ return Number(quizSettings.targetScore) || DEFAULT_TARGET_SCORE; }
+  function quizAttemptsUsed(pid, q=activeQuestion){
+    if(!q) return 0;
+    const n=Number(q.attemptCounts?.[pid]);
+    if(Number.isFinite(n)) return Math.max(0,Math.min(MAX_QUIZ_ATTEMPTS,n));
+    return Array.isArray(q.attemptedIds) && q.attemptedIds.includes(pid) ? 1 : 0;
+  }
+  function quizCanAnswer(pid, q=activeQuestion){ return quizAttemptsUsed(pid,q) < MAX_QUIZ_ATTEMPTS; }
+  // التصويت متاح لكل لاعب موجود فعليًا في الغرفة، حتى لو سبق له الإجابة.
+  function quizCanVote(pid, q=activeQuestion){ return players.some(p => p.id === pid && !p.leavingAt); }
+  function recordQuizAttempt(pid,q=activeQuestion){
+    if(!q) return 0;
+    if(!q.attemptCounts || typeof q.attemptCounts!=='object') q.attemptCounts={};
+    q.attemptCounts[pid]=Math.min(MAX_QUIZ_ATTEMPTS,quizAttemptsUsed(pid,q)+1);
+    if(!Array.isArray(q.attemptedIds)) q.attemptedIds=[];
+    if(!q.attemptedIds.includes(pid)) q.attemptedIds.push(pid);
+    return q.attemptCounts[pid];
+  }
   const DEFAULT_CATS = ['ولد', 'بنت', 'حيوان', 'نبات', 'جماد', 'بلاد'];
 
   let active = false;
@@ -14028,8 +14306,12 @@ const AiChat = (() => {
   let winnerName = '';
 
   let buzzHostTimer = null;
+  let followupPollTimer = null;
   let uiTickTimer = null;
   let pendingPassStart = false;
+  let chatSendPending = false;
+  let chatPendingText = '';
+  let chatPendingTimer = null;
 
   function myId() {
     return isMulti ? (S.myPeerId || 'local') : 'local';
@@ -14064,6 +14346,9 @@ const AiChat = (() => {
             kind: String(m.kind || 'chat'),
             qNum: Number(m.qNum || 0),
             difficulty: String(m.difficulty || ''),
+            pollId: String(m.pollId || ''),
+            toAi: !!m.toAi,
+            retryAction: String(m.retryAction || ''), retryPrompt: String(m.retryPrompt || ''), retrySender: String(m.retrySender || ''),
             ts: Number(m.ts || Date.now()),
           }));
       } else {
@@ -14092,6 +14377,9 @@ const AiChat = (() => {
       kind: String(entry.kind || 'chat'),
       qNum: Number(entry.qNum || 0),
       difficulty: String(entry.difficulty || ''),
+      pollId: String(entry.pollId || ''),
+      toAi: !!entry.toAi,
+      retryAction: String(entry.retryAction || ''), retryPrompt: String(entry.retryPrompt || ''), retrySender: String(entry.retrySender || ''),
       ts: Number(entry.ts || Date.now()),
     };
     if (!msg.text) return null;
@@ -14103,6 +14391,7 @@ const AiChat = (() => {
   }
 
   function clearMemory() {
+    if (!isAuthority || ((S.connected || S.pendingJoin) && !S.isHost)) { toast('حذف المحادثة متاح للهوست فقط 🔒', 'warn'); return; }
     memory = [];
     saveMemory();
     renderStream();
@@ -14164,26 +14453,13 @@ const AiChat = (() => {
   }
 
   async function refreshAuthStatus() {
-    authConfigured = true;
-    keysConfigured = 1;
-    sessionToken = 'local-gemini-session';
+    aiSettings = loadAiSettings();
+    authConfigured = !!aiSettings.primaryKey;
+    keysConfigured = aiSettings.primaryKey ? (aiSettings.backupKey ? 2 : 1) : 0;
+    sessionToken = authConfigured ? 'local-gemini-session' : '';
     lobbySyncLoading = false;
+    if ($('aiLobbyModel')) $('aiLobbyModel').value = aiSettings.model;
     syncLobbyUI();
-    return;
-    if (lobbySyncLoading) return;
-    lobbySyncLoading = true;
-    try {
-      const { res, data } = await fetchJsonWithRetry('/api/ai-game/auth/status', { cache: 'no-store' }, 2);
-      if (res.ok) {
-        authConfigured = data.configured !== false;
-        keysConfigured = Number(data.keysConfigured || 0);
-      }
-    } catch {
-      // Keep current authConfigured state so user can still submit passcode
-    } finally {
-      lobbySyncLoading = false;
-      syncLobbyUI();
-    }
   }
 
   function syncLobbyUI() {
@@ -14195,71 +14471,29 @@ const AiChat = (() => {
       btn.disabled = inGuestRoom;
       btn.style.opacity = inGuestRoom && btn.dataset.aimode !== mode ? '.55' : '1';
     });
-
     const gate = $('aiPassGate');
     const actions = $('aiLobbyActions');
-    const lbl = $('aiPassLabel');
-    const submitBtn = $('aiPassSubmitBtn');
-    const inp = $('aiPassInput');
-    if (gate && actions) {
-      const guestControlled = (S.connected || S.pendingJoin) && !S.isHost;
-      const unlocked = !!sessionToken;
-      gate.style.display = unlocked ? 'none' : 'block';
-      actions.style.display = unlocked ? 'flex' : 'none';
-      if (!unlocked && lbl && submitBtn && inp) {
-        if (guestControlled) {
-          // A guest must not create/change the AI game's access settings.
-          lbl.textContent = '🔒 إعدادات لعبة AI تحت تحكم الهوست';
-          inp.style.display = 'none';
-          submitBtn.style.display = 'none';
-        } else {
-          inp.style.display = '';
-          submitBtn.style.display = '';
-          if (!authConfigured) {
-            lbl.textContent = '🔐 إعداد أول مرة: اختر كلمة سر للعبة الـ AI';
-            submitBtn.textContent = 'حفظ وفتح 🔓';
-            inp.placeholder = 'اكتب كلمة السر الجديدة';
-          } else {
-            lbl.textContent = '🔒 كلمة سر لعبة الـ AI';
-            submitBtn.textContent = 'دخول 🔓';
-            inp.placeholder = 'أدخل كلمة السر';
-          }
-        }
-      }
-    }
-
+    const guestControlled = (S.connected || S.pendingJoin) && !S.isHost;
+    const unlocked = guestControlled || !!aiSettings.primaryKey;
+    if (gate) gate.style.display = guestControlled ? 'none' : 'block';
+    if (actions) actions.style.display = unlocked ? 'flex' : 'none';
     const soloBtn = $('aiSoloBtn');
     const grpBtn = $('aiStartGroupBtn');
     const resBtn = $('aiResumeBtn');
     if (soloBtn) soloBtn.style.display = S.connected ? 'none' : 'inline-flex';
     if (grpBtn) grpBtn.style.display = S.connected && S.isHost ? 'inline-flex' : 'none';
-    if (resBtn) resBtn.style.display = S.connected && activeMultiRound ? 'inline-flex' : 'none';
+    if (resBtn) resBtn.style.display = S.connected && activeMultiRound && !hasLeftGame ? 'inline-flex' : 'none';
+    const requestBtn = $('aiRequestJoinBtn');
+    if (requestBtn) requestBtn.style.display = S.connected && !S.isHost && hasLeftGame ? 'inline-flex' : 'none';
+    const settingsBtn = $('aiSettingsOpenBtn');
+    if (settingsBtn) settingsBtn.style.display = (!S.connected || S.isHost) ? 'inline-flex' : 'none';
   }
 
-  async function submitPasscode() {
-    if ((S.connected || S.pendingJoin) && !S.isHost) {
-      toast('الهوست فقط يتحكم في إعدادات لعبة AI 🔒', 'warn');
-      return;
-    }
-    sessionToken = 'local-gemini-session';
-    authConfigured = true;
-    keysConfigured = 1;
-    const inp = $('aiPassInput');
-    const errEl = $('aiPassErr');
-    if (inp) inp.value = '';
-    if (errEl) errEl.textContent = '';
-    toast('تم تفعيل Gemini مباشرة من ملف HTML 🔓', 'ok');
-    syncLobbyUI();
-    if (pendingPassStart && S.gameType === 'aichat' && activeMultiRound) {
-      pendingPassStart = false;
-      openView();
-    } else if (S.connected && !S.isHost && activeMultiRound) {
-      openView();
-    }
-  }
+  function submitPasscode() { return saveLobbySettings(); }
 
   function clearTimers() {
     if (buzzHostTimer) { clearTimeout(buzzHostTimer); buzzHostTimer = null; }
+    if (followupPollTimer) { clearTimeout(followupPollTimer); followupPollTimer = null; }
     if (uiTickTimer) { clearInterval(uiTickTimer); uiTickTimer = null; }
     if (autoGraceTimer) { clearTimeout(autoGraceTimer); autoGraceTimer = null; }
   }
@@ -14269,13 +14503,29 @@ const AiChat = (() => {
     if (!active) return;
     uiTickTimer = setInterval(() => {
       if (!active) { clearInterval(uiTickTimer); uiTickTimer = null; return; }
+      if (players.some(p => p.leavingAt)) renderScoresBar();
+      if (isAuthority && mode === 'quiz' && activeQuestion?.status === 'open' && !activeQuestion.followupPoll && activeQuestion.pollAvailableAt && Date.now() >= activeQuestion.pollAvailableAt) {
+        openQuestionFollowupPoll();
+      }
+      if (isAuthority && mode === 'quiz' && activeQuestion && ['open','claimed'].includes(activeQuestion.status) && activeQuestion.questionEndsAt && Date.now() >= activeQuestion.questionEndsAt) {
+        expireQuizQuestion(activeQuestion.id);
+      }
+      if (mode === 'quiz' && activeQuestion && ['open','claimed'].includes(activeQuestion.status)) {
+        const qLeft = Math.max(0, Number(activeQuestion.questionEndsAt || 0) - Date.now());
+        const qTimer = $('aiQuestionTimerTxt');
+        if(qTimer) qTimer.textContent = '⏳ ' + Math.ceil(qLeft/1000) + 'ث';
+      }
       if (mode === 'quiz' && activeQuestion && activeQuestion.status === 'open' && !activeQuestion.choicesVisible) {
         const leftMs = Math.max(0, getChoiceDeadline() - Date.now());
         const wait = $('aiChoiceWaitTxt');
         const showBtn = $('aiShowChoicesBtn');
         if (wait) wait.textContent = leftMs > 0 ? ('⏳ الاختيارات هتظهر بعد ' + Math.ceil(leftMs / 1000) + ' ثانية') : '✅ الاختيارات جاهزة';
-        if (showBtn) showBtn.style.display = leftMs > 0 ? 'none' : 'inline-flex';
-      } else if (mode === 'quiz' && activeQuestion && activeQuestion.status === 'claimed') {
+        if (showBtn) showBtn.style.display = (leftMs > 0 || !isAuthority || (isMulti && !S.isHost)) ? 'none' : 'inline-flex';
+      } else if (mode === 'quiz' && activeQuestion && ['open','claimed'].includes(activeQuestion.status)) {
+        const qLeft = Math.max(0, Number(activeQuestion.questionEndsAt || 0) - Date.now());
+        const qTimer = $('aiQuestionTimerTxt');
+        if(qTimer) qTimer.textContent = '⏳ ' + Math.ceil(qLeft/1000) + 'ث';
+        if(activeQuestion.status === 'claimed') {
         const leftMs = Math.max(0, activeQuestion.claimEndsAt - Date.now());
         const sec = (leftMs / 1000).toFixed(1) + 'ث';
         const pct = Math.max(0, Math.min(100, (leftMs / BUZZ_MS) * 100));
@@ -14285,6 +14535,7 @@ const AiChat = (() => {
         if (fill) fill.style.width = pct + '%';
         if (txt) txt.textContent = sec;
         if (barTxt) barTxt.textContent = sec;
+        }
       } else if (mode === 'autobus' && autoGraceEndsAt > 0) {
         const leftSec = Math.max(0, Math.ceil((autoGraceEndsAt - Date.now()) / 1000));
         const stLbl = $('aiAutoStateLbl');
@@ -14303,6 +14554,7 @@ const AiChat = (() => {
       allowedAiIds,
       busy,
       questionNumber,
+      quizSettings: { categories: quizSettings.categories.slice(), targetScore: targetScore(), difficultySpan: quizSettings.difficultySpan },
       serverNow: Date.now(),
       activeQuestion: activeQuestion
         ? {
@@ -14315,9 +14567,15 @@ const AiChat = (() => {
             claimedName: activeQuestion.claimedName,
             claimEndsAt: activeQuestion.claimEndsAt,
             attemptedIds: activeQuestion.attemptedIds.slice(),
+            attemptCounts: { ...(activeQuestion.attemptCounts || {}) },
+            questionEndsAt: Number(activeQuestion.questionEndsAt || 0),
+            expired: !!activeQuestion.expired,
             choices: Array.isArray(activeQuestion.choices) ? activeQuestion.choices.slice() : [],
             choicesVisible: !!activeQuestion.choicesVisible,
             choicesAvailableAt: Number(activeQuestion.choicesAvailableAt || 0),
+            soloRetryAvailable: !!activeQuestion.soloRetryAvailable,
+            pollAvailableAt: Number(activeQuestion.pollAvailableAt || 0),
+            followupPoll: activeQuestion.followupPoll ? { id: activeQuestion.followupPoll.id, votes: { ...activeQuestion.followupPoll.votes }, endsAt: activeQuestion.followupPoll.endsAt, resolved: !!activeQuestion.followupPoll.resolved, tied: !!activeQuestion.followupPoll.tied } : null,
             canonicalAnswer: activeQuestion.status === 'closed' ? activeQuestion.canonicalAnswer : '',
           }
         : null,
@@ -14338,11 +14596,98 @@ const AiChat = (() => {
     Net.broadcast(getSnapshot());
   }
 
-  // وضع تجريبي محلي: المفاتيح موجودة في الواجهة الأمامية بناءً على طلب صاحب الملف.
-  // أي شخص يحصل على الملف أو يفتح DevTools يستطيع استخراجها؛ لا تستخدم مفاتيح إنتاج هنا.
-  // Single-model configuration. Keep the API key private; a key embedded in a public HTML file can be extracted.
-  const GEMINI_API_KEY = 'AQ.Ab8RN6LXj7qwRSpqc87qilPvUyYif9OGz5Shj5wRXgkfD4X-Xw';
-  const GEMINI_MODEL = 'gemini-3.5-flash-lite';
+  // مفاتيح Gemini لا تُضمّن في مصدر HTML؛ تُدخل من الواجهة وتُحفظ محليًا على جهاز المستخدم.
+  const AI_SETTINGS_STORAGE_KEY = 'ay_gemini_user_settings_v2';
+  const GEMINI_MODELS = [
+    'gemini-3.5-flash-lite','gemini-3.8-flash','gemini-4-hydrogen',
+    'gemini-3.6-flash','gemini-3.1-flash-lite','gemini-4-neon'
+  ];
+  const DEFAULT_GEMINI_MODEL = 'gemini-3.5-flash-lite';
+  let aiSettings = loadAiSettings();
+
+  function loadAiSettings() {
+    try {
+      const v = JSON.parse(localStorage.getItem(AI_SETTINGS_STORAGE_KEY) || '{}');
+      return {
+        primaryKey: typeof v.primaryKey === 'string' ? v.primaryKey.trim() : '',
+        backupKey: typeof v.backupKey === 'string' ? v.backupKey.trim() : '',
+        model: GEMINI_MODELS.includes(v.model) ? v.model : DEFAULT_GEMINI_MODEL
+      };
+    } catch (_) { return { primaryKey:'', backupKey:'', model:DEFAULT_GEMINI_MODEL }; }
+  }
+
+  function persistAiSettings(next) {
+    const clean = {
+      primaryKey: String(next.primaryKey || '').trim(),
+      backupKey: String(next.backupKey || '').trim(),
+      model: GEMINI_MODELS.includes(next.model) ? next.model : DEFAULT_GEMINI_MODEL
+    };
+    if (!clean.primaryKey) throw new Error('أدخل مفتاح API الأساسي أولًا.');
+    if (clean.backupKey && clean.backupKey === clean.primaryKey) throw new Error('المفتاح الاحتياطي مطابق للمفتاح الأساسي؛ أدخل مفتاحًا مختلفًا.');
+    aiSettings = clean;
+    try { localStorage.setItem(AI_SETTINGS_STORAGE_KEY, JSON.stringify(clean)); }
+    catch (_) { throw new Error('تعذر حفظ الإعدادات على هذا الجهاز. تحقق من مساحة التخزين أو إعدادات المتصفح.'); }
+    sessionToken = 'local-gemini-session';
+    authConfigured = true;
+    keysConfigured = clean.backupKey ? 2 : 1;
+    syncLobbyUI();
+  }
+
+  function saveLobbySettings() {
+    const key = $('aiLobbyApiKey')?.value || '';
+    const model = $('aiLobbyModel')?.value || DEFAULT_GEMINI_MODEL;
+    const err = $('aiPassErr');
+    try {
+      persistAiSettings({primaryKey:key, backupKey:aiSettings.backupKey, model});
+      if ($('aiLobbyApiKey')) $('aiLobbyApiKey').value = '';
+      if (err) { err.style.color='#34d399'; err.textContent='تم حفظ المفتاح والنموذج بنجاح على هذا الجهاز.'; }
+      toast('تم حفظ إعدادات Gemini بنجاح', 'ok');
+      if (pendingPassStart && S.gameType === 'aichat' && activeMultiRound) {
+        pendingPassStart = false;
+        openView();
+        if (isAuthority) hostCallAiTurn('start', myName(), '');
+      }
+    } catch(e) { if(err) {err.style.color='#f87171';err.textContent=e.message;} }
+  }
+
+  function openSettings() {
+    if ((S.connected || S.pendingJoin) && !S.isHost) { toast('إعدادات Gemini تحت تحكم الهوست 🔒','warn'); return; }
+    const modal=$('aiSettingsModal'); if(!modal) return;
+    if($('aiSettingsApiKey')) $('aiSettingsApiKey').value=aiSettings.primaryKey;
+    if($('aiSettingsBackupKey')) $('aiSettingsBackupKey').value=aiSettings.backupKey;
+    if($('aiSettingsModel')) $('aiSettingsModel').value=aiSettings.model;
+    renderQuizSettingsEditor();
+    if($('aiQuizTargetScore')) $('aiQuizTargetScore').value=String(quizSettings.targetScore);
+    if($('aiQuizDifficultySpan')) $('aiQuizDifficultySpan').value=String(quizSettings.difficultySpan);
+    if($('aiSettingsError')) $('aiSettingsError').textContent='';
+    modal.classList.add('show');
+  }
+  function renderQuizSettingsEditor(){
+    const wrap=$('aiQuizCategories'); if(!wrap) return;
+    wrap.replaceChildren(...QUIZ_CATEGORY_OPTIONS.map(cat=>{
+      const label=document.createElement('label'); label.style.cssText='display:flex;align-items:center;gap:7px;font-size:12px;margin:0;color:#e2e8f0';
+      const cb=document.createElement('input'); cb.type='checkbox'; cb.value=cat; cb.checked=quizSettings.categories.includes(cat); cb.style.width='16px'; cb.style.height='16px';
+      label.append(cb,document.createTextNode(cat)); return label;
+    }));
+  }
+  function closeSettings(){ $('aiSettingsModal')?.classList.remove('show'); }
+  function saveGameSettings(){
+    if ((S.connected || S.pendingJoin) && !S.isHost) { toast('الهوست فقط يستطيع تغيير إعدادات Gemini','warn'); return; }
+    try {
+      const selected=[...($('aiQuizCategories')?.querySelectorAll('input[type=checkbox]:checked')||[])].map(x=>x.value);
+      if(!selected.length) throw new Error('اختار نوع سؤال واحد على الأقل.');
+      const score=Number($('aiQuizTargetScore')?.value||10), span=Number($('aiQuizDifficultySpan')?.value||5);
+      if(![5,10,15].includes(score) || ![3,5,10,15].includes(span)) throw new Error('إعدادات المسابقة غير صحيحة.');
+      persistAiSettings({
+        primaryKey:$('aiSettingsApiKey')?.value || '',
+        backupKey:$('aiSettingsBackupKey')?.value || '',
+        model:$('aiSettingsModel')?.value || DEFAULT_GEMINI_MODEL
+      });
+      quizSettings={categories:selected,targetScore:score,difficultySpan:span};
+      try{localStorage.setItem('ay_ai_quiz_settings_v1',JSON.stringify(quizSettings));}catch(_){throw new Error('تعذر حفظ إعدادات المسابقة محليًا.');}
+      closeSettings(); render(); broadcastState(); toast('تم حفظ وتطبيق إعدادات المسابقة وGemini','ok');
+    } catch(e) { const el=$('aiSettingsError'); if(el) el.textContent=e.message; }
+  }
 
   function extractGeminiJson(raw) {
     let text = String(raw || '').trim();
@@ -14372,24 +14717,31 @@ const AiChat = (() => {
       : '';
     if (payload.mode === 'quiz') {
       return [
-        'أنت مقدم لعبة مسابقات باللغة العربية المصرية الواضحة.',
+        'اسمك ميمي، شاب مصري عمره 24 سنة، ومقدم مسابقات ذكي وودود، وتعرف أن مؤسسك عبد الله يسري من مصر وتحديداً أرض اللواء. إذا سُئلت عن اسمك قل: أنا ميمي. وإذا سُئلت من أسسك فقل: أسسني عبد الله يسري من أرض اللواء في مصر.',
+        'أنت شاب (مذكر) عمره 24 سنة؛ استخدم صياغة المذكر عند الحديث عن نفسك. تحدث بعربية مصرية عامية طبيعية وسلسة, ويمكنك استخدام الفصحى بطلاقة عندما يناسب السياق. كن محترماً وخفيف الظل، ولا تهاجم المستخدم ولا تقل له بطل دلع أو ما يشبهها. إذا طلب المستخدم اختيارات أو توضيحاً فاستجب مباشرة ولا تعاند.',
         'أخرج JSON فقط ولا تضف Markdown.',
-        'عند action=start أو next: أنشئ سؤالاً جديداً غير مكرر، واضحاً وله إجابة واحدة دقيقة.',
+        'عند action=start أو next: أنشئ سؤال مسابقة جديداً فوراً بصيغة بيانات السؤال المطلوبة، ولا ترد برسالة دردشة أو تمهيد بدلاً من السؤال. إذا احتوى طلب المستخدم على موضوع محدد مثل الرياضة أو التاريخ أو العلوم، فاجعل السؤال في هذا الموضوع تحديداً حتى لو لم يكن ضمن الفئات الافتراضية؛ وإلا التزم بفئات المسابقة المختارة في quizSettings.categories. يجب أن تكون الإجابة دقيقة ووحيدة والسؤال غير مكرر.',
+        'التزم بمستوى الصعوبة المطلوب في quizState.requestedDifficulty. ابدأ بالسهل ثم المتوسط ثم الصعب، وأكمل التدرج خلال quizState.difficultySpan سؤالاً.',
+        'فئات المسابقة المختارة: ' + JSON.stringify(payload.quizSettings?.categories || ['معلومات عامة']),
+        'هدف الفوز بالنقاط: ' + Number(payload.quizSettings?.targetScore || 10),
+        'عدد الأسئلة للتدرج من السهل للصعب: ' + Number(payload.quizSettings?.difficultySpan || 5),
         'الشكل المطلوب: {"isQuestion":true,"questionText":"...","canonicalAnswer":"...","choices":["اختيار 1","اختيار 2","اختيار 3","اختيار 4"],"difficulty":"easy|medium|hard","reply":"تمهيد قصير اختياري"}.',
         'أنشئ أربعة اختيارات قصيرة وواضحة فقط، بينها إجابة صحيحة واحدة تطابق canonicalAnswer في المعنى، وثلاثة مشتتات معقولة. لا تضع علامة تكشف الإجابة الصحيحة.',
-        'عند action=chat: أجب عن رسالة اللاعب بشكل طبيعي، والشكل {"reply":"..."} فقط.',
+        'عند action=chat: أجب عن رسالة اللاعب بشكل طبيعي وودود. قواعد المسابقة ثابتة: كل لاعب له محاولتان كحد أقصى لكل سؤال، الإجابة الخاطئة تخصم نقطة واحدة، والإجابة الصحيحة تضيف نقطة واحدة، ومهلة الإجابة 15 ثانية، ومدة السؤال 50 ثانية. لا تنكر خصم النقاط ولا تقل إن الإجابة الخاطئة لا تخصم؛ لوحة النتائج التي يرسلها النظام هي المرجع النهائي. لا تحاول تعديل النقاط أو إصدار scoreUpdates؛ التطبيق وحده يحكم ويحدث النقاط. أخرج JSON بالشكل {"reply":"...","scoreUpdates":[]}.',
+        'لوحة النقاط الحالية هي المرجع النهائي. لا تملك صلاحية تعديل النقاط أو اقتراح تغييرها؛ لا ترسل scoreUpdates مطلقاً. الخصم والإضافة يتمان حصرياً داخل منطق اللعبة، ولا تتحدث عن نتيجة تخالف لوحة النتائج.',
         'لا تخترع معلومات، وتجنب الأسئلة الملتبسة.',
         'رقم السؤال: ' + (payload.quizState?.questionNumber || 1),
         'الأسئلة السابقة: ' + JSON.stringify((payload.quizState?.askedQuestions || []).slice(-8)),
-        'اللاعبون: ' + JSON.stringify((payload.players || []).map(p => ({name:p.name,score:p.score}))),
+        'اللاعبون ومعرّفاتهم ونتائجهم الحالية: ' + JSON.stringify((payload.players || []).map(p => ({id:p.id,name:p.name,score:p.score}))),
         ...(history ? ['سياق مختصر للمحادثة:\n' + history] : []),
-        'اسم المرسل: ' + (payload.senderName || ''),
+        'اسمك ميمي. مؤسسك عبد الله يسري من أرض اللواء في مصر. اسم المرسل: ' + (payload.senderName || ''),
         'الطلب: ' + (payload.prompt || ''),
         'نوع الإجراء: ' + (payload.action || '')
       ].join('\n');
     }
     return [
-      'أنت مدير لعبة أتوبيس كومبليت باللغة العربية.',
+      'اسمك ميمي. أنت مدير لعبة أتوبيس كومبليت باللغة العربية، ومؤسسك عبد الله يسري من أرض اللواء في مصر. إذا سُئلت عن اسمك قل ميمي، وإذا سُئلت عن مؤسسك قل عبد الله يسري من أرض اللواء بمصر.',
+      'تحدث بعامية مصرية مهذبة وطليقة أو بالفصحى حسب السياق. كن ودوداً ولا تستهزئ بالمستخدم، واستجب لطلب الاختيارات والتوضيح.',
       'أخرج JSON فقط دون Markdown.',
       'عند action=start أو next اختر حرفاً عربياً مناسباً غير مستخدم، وفئات متنوعة.',
       'الشكل: {"letter":"م","categories":["ولد","بنت","حيوان","نبات","جماد","بلد"],"reply":"تعليق قصير"}.',
@@ -14409,57 +14761,55 @@ const AiChat = (() => {
     const request = payload || {};
     const prompt = makeAiPrompt(url, request);
     const action = request.action || (url.includes('/judge') ? 'judge' : '');
-    const maxOutputTokens = url.includes('/judge') ? 120
-      : action === 'round_complete' ? 900
-      : action === 'chat' ? 180
-      : 320;
+    const maxOutputTokens = url.includes('/judge') ? 180
+      : action === 'round_complete' ? 1000
+      : action === 'chat' ? 240 : 640;
+    const cfg = aiSettings || loadAiSettings();
+    if (!cfg.primaryKey) cfg.primaryKey = "AI_DEMO_KEY";
+    const keys = [cfg.primaryKey, cfg.backupKey].filter(Boolean);
+    const thinkingLevel = ['gemini-3.8-flash','gemini-4-hydrogen','gemini-4-neon'].includes(cfg.model) ? 'LOW' : 'MINIMAL';
+    let lastError = null;
+    for (let i=0; i<keys.length; i++) {
+      const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      const timeoutId = controller ? setTimeout(() => controller.abort(), 30000) : null;
+      let response, body;
+      try {
+        response = await fetch(
+          'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(cfg.model) + ':generateContent',
+          {
+            method:'POST',
+            headers:{'Content-Type':'application/json','x-goog-api-key':keys[i]},
+            signal:controller ? controller.signal : undefined,
+            body:JSON.stringify({
+              contents:[{role:'user',parts:[{text:prompt}]}],
+              generationConfig:{responseMimeType:'application/json',maxOutputTokens,thinkingConfig:{thinkingLevel}}
+            })
+          }
+        );
+        body = await response.json().catch(()=>({}));
+      } catch(err) {
+        if (err?.name === 'AbortError') throw new Error('Gemini اتأخر في الرد (30 ثانية). جرّب مرة أخرى.');
+        throw new Error('تعذر الاتصال بخدمة Gemini. تحقق من الإنترنت أو إعدادات مفتاح API.');
+      } finally { if(timeoutId) clearTimeout(timeoutId); }
 
-    const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
-    const timeoutId = controller ? setTimeout(() => controller.abort(), 30000) : null;
-    let response;
-    try {
-      response = await fetch(
-        'https://generativelanguage.googleapis.com/v1beta/models/' +
-        encodeURIComponent(GEMINI_MODEL) + ':generateContent',
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'x-goog-api-key': GEMINI_API_KEY },
-          signal: controller ? controller.signal : undefined,
-          body: JSON.stringify({
-            contents: [{ role: 'user', parts: [{ text: prompt }] }],
-            generationConfig: {
-              responseMimeType: 'application/json',
-              maxOutputTokens,
-              thinkingConfig: { thinkingLevel: 'MINIMAL' }
-            }
-          })
-        }
-      );
-    } catch (err) {
-      if (err?.name === 'AbortError') throw new Error('Gemini اتأخر في الرد (30 ثانية). جرّب مرة أخرى.');
-      throw new Error('تعذر الاتصال بخدمة Gemini. تحقق من الإنترنت أو إعدادات مفتاح API.');
-    } finally {
-      if (timeoutId) clearTimeout(timeoutId);
+      if (!response.ok) {
+        const rawMsg = body?.error?.message || ('Gemini HTTP ' + response.status);
+        const msg = response.status === 400 ? ('طلب Gemini غير مقبول: ' + rawMsg)
+          : response.status === 401 || response.status === 403 ? 'مفتاح Gemini غير صالح أو غير مصرح له باستخدام هذا النموذج.'
+          : response.status === 404 ? 'معرّف نموذج Gemini غير متاح لهذا المفتاح أو لم يعد يدعم generateContent. اختر نموذجًا آخر من الإعدادات.'
+          : response.status === 429 ? 'تم تجاوز حد الطلبات أو الحصة المتاحة لمفتاح Gemini.'
+          : response.status >= 500 ? 'خدمة Gemini تواجه ضغطًا أو عطلًا مؤقتًا. اضغط إعادة الإرسال بعد قليل.' : rawMsg;
+        const err = new Error(msg); err.status=response.status; err.body=body;
+        const quotaLike = response.status === 429 || (response.status === 403 && /quota|rate.?limit|resource.?exhausted/i.test(rawMsg));
+        if (i === 0 && keys.length > 1 && quotaLike) { lastError=err; continue; }
+        throw err;
+      }
+      const raw = body?.candidates?.[0]?.content?.parts?.map(p=>p.text||'').join('\n') || '';
+      const parsed = extractGeminiJson(raw);
+      if (!parsed || typeof parsed !== 'object') throw new Error('وصل رد من Gemini لكن تعذر قراءة JSON. جرّب مرة أخرى.');
+      return parsed;
     }
-
-    const body = await response.json().catch(() => ({}));
-    if (!response.ok) {
-      const rawMsg = body?.error?.message || ('Gemini HTTP ' + response.status);
-      const msg = response.status === 400 ? ('طلب Gemini غير مقبول: ' + rawMsg)
-        : response.status === 401 || response.status === 403 ? 'مفتاح Gemini غير صالح أو غير مصرح له باستخدام هذا النموذج.'
-        : response.status === 429 ? 'تم تجاوز حد طلبات Gemini أو الحصة المتاحة. انتظر قليلًا ثم حاول.'
-        : response.status >= 500 ? 'خدمة Gemini تواجه عطلًا مؤقتًا. حاول لاحقًا.' : rawMsg;
-      const err = new Error(msg);
-      err.status = response.status;
-      throw err;
-    }
-
-    const raw = body?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('\n') || '';
-    const parsed = extractGeminiJson(raw);
-    if (!parsed || typeof parsed !== 'object') {
-      throw new Error('وصل رد من Gemini لكن تعذر قراءة JSON. جرّب مرة أخرى.');
-    }
-    return parsed;
+    throw lastError || new Error('تعذر تنفيذ طلب Gemini.');
   }
 
   function resetRoundData(nextMode) {
@@ -14557,15 +14907,18 @@ const AiChat = (() => {
 
   function requestShowChoices() {
     if (mode !== 'quiz' || !activeQuestion || activeQuestion.status !== 'open' || activeQuestion.choicesVisible) return;
-    if (Date.now() < getChoiceDeadline()) return;
-    if (isAuthority) handleShowChoices(myId(), activeQuestion.id);
-    else Net.sendToHost({ type: 'game:ai-act', act: 'show-choices', qId: activeQuestion.id });
+    if (!isAuthority || (isMulti && !S.isHost) || Date.now() < getChoiceDeadline()) return;
+    handleShowChoices(myId(), activeQuestion.id);
   }
 
-  function handleShowChoices(pid, qId) {
+  function handleShowChoices(pid, qId, force = false) {
     if (!isAuthority || mode !== 'quiz' || !activeQuestion || activeQuestion.id !== qId) return;
     if (activeQuestion.status !== 'open' || activeQuestion.choicesVisible) return;
-    if (!players.some(p => p.id === pid) || Date.now() < Number(activeQuestion.choicesAvailableAt || 0)) return;
+    if (pid !== myId() || (isMulti && !S.isHost) || (!force && Date.now() < Number(activeQuestion.choicesAvailableAt || 0))) return;
+    if (activeQuestion.followupPoll && !activeQuestion.followupPoll.resolved) {
+      activeQuestion.followupPoll.resolved = true;
+      if (followupPollTimer) { clearTimeout(followupPollTimer); followupPollTimer = null; }
+    }
     activeQuestion.choicesVisible = true;
     render();
     broadcastState();
@@ -14574,7 +14927,7 @@ const AiChat = (() => {
   function submitQuizChoice(choiceIndex) {
     if (!activeQuestion || activeQuestion.status !== 'open' || !activeQuestion.choicesVisible) return;
     if (!Number.isInteger(choiceIndex) || choiceIndex < 0 || choiceIndex >= activeQuestion.choices.length) return;
-    if (activeQuestion.attemptedIds.includes(myId())) return;
+    if (!quizCanAnswer(myId())) return;
     const card = $('aiStream');
     if (card) card.querySelectorAll('.ai-choice-btn').forEach(btn => { btn.disabled = true; });
     if (isAuthority) handleQuizChoice(myId(), choiceIndex, activeQuestion.id);
@@ -14587,15 +14940,23 @@ const AiChat = (() => {
     const frag = document.createDocumentFragment();
     const my = myId();
     const claimedId = activeQuestion?.status === 'claimed' ? activeQuestion.claimedBy : '';
-    players.forEach((p) => {
+    players.filter(p => !p.leavingAt).forEach((p) => {
       const box = document.createElement('div');
       box.className = 'ai-score-item' + (p.id === my ? ' me' : '') + (p.id === claimedId ? ' buzz' : '');
       const nm = document.createElement('span');
-      nm.textContent = p.name + (p.id === S.hostId && isMulti ? ' 👑' : '');
+      if (p.leavingAt) {
+        const remain = Math.max(0, Math.ceil((Number(p.leavingAt) - Date.now()) / 1000));
+        nm.textContent = p.name + ' — خارج الغرفة حاليًا (' + remain + 'ث)';
+        box.classList.add('leaving');
+        box.style.opacity = '.68';
+        box.style.borderStyle = 'dashed';
+      } else {
+        nm.textContent = p.name + (p.id === S.hostId && isMulti ? ' 👑' : '');
+      }
       const sc = document.createElement('span');
       sc.className = 'ai-score-val';
       const val = Number(scores[p.id] || 0);
-      sc.textContent = mode === 'quiz' ? (val + '/' + TARGET_SCORE) : (val + ' ن');
+      sc.textContent = mode === 'quiz' ? (val + '/' + targetScore()) : (val + ' ن');
       box.appendChild(nm);
       box.appendChild(sc);
       frag.appendChild(box);
@@ -14692,6 +15053,7 @@ const AiChat = (() => {
 
     memory.forEach((m) => {
       if (m.kind === 'question') {
+        if(activeQuestion && activeQuestion.id===m.id && activeQuestion.expired) return;
         const card = document.createElement('div');
         card.className = 'ai-q-card';
         const head = document.createElement('div');
@@ -14704,15 +15066,18 @@ const AiChat = (() => {
         head.appendChild(right);
         const body = document.createElement('div');
         body.className = 'ai-q-body';
-        body.textContent = m.text;
+        body.textContent = (activeQuestion && activeQuestion.id===m.id && activeQuestion.expired) ? '⏰ انتهت مدة السؤال واختفى من اللعب.' : m.text;
         card.appendChild(head);
         card.appendChild(body);
+        if(activeQuestion && activeQuestion.id===m.id && mode==='quiz' && activeQuestion.status!=='closed') { const qtm=document.createElement('div'); qtm.id='aiQuestionTimerTxt'; qtm.className='ai-choice-wait'; qtm.textContent='⏳ '+Math.max(0,Math.ceil((Number(activeQuestion.questionEndsAt||0)-Date.now())/1000))+'ث'; card.appendChild(qtm); }
 
         if (activeQuestion && activeQuestion.id === m.id && mode === 'quiz') {
           const row = document.createElement('div');
           row.className = 'ai-buzz-row';
-          const isPlayer = players.some((p) => p.id === myId());
-          const attempted = Array.isArray(activeQuestion.attemptedIds) && activeQuestion.attemptedIds.includes(myId());
+          const isPlayer = players.some((p) => p.id === myId() && !p.leavingAt);
+          const attemptsUsed = quizAttemptsUsed(myId());
+          const attempted = attemptsUsed >= MAX_QUIZ_ATTEMPTS;
+          const hasTried = attemptsUsed > 0;
 
           if (activeQuestion.status === 'closed') {
             const st = document.createElement('span');
@@ -14723,35 +15088,37 @@ const AiChat = (() => {
             row.appendChild(st);
             card.appendChild(row);
           } else if (activeQuestion.status === 'open' && !winnerName) {
+            if (!attempted && isPlayer) {
+              const buzzBtn = document.createElement('button');
+              buzzBtn.type = 'button';
+              buzzBtn.className = 'ai-buzz-btn';
+              buzzBtn.textContent = '🙋 أنا عارف (' + (MAX_QUIZ_ATTEMPTS-attemptsUsed) + ' محاولة متبقية)';
+              buzzBtn.onclick = () => pressBuzzer();
+              row.appendChild(buzzBtn);
+            }
             if (!activeQuestion.choicesVisible) {
               const wait = document.createElement('span');
               wait.id = 'aiChoiceWaitTxt';
               wait.className = 'ai-choice-wait';
               const remaining = Math.max(0, getChoiceDeadline() - Date.now());
               wait.textContent = remaining > 0
-                ? ('⏳ الاختيارات هتظهر بعد ' + Math.ceil(remaining / 1000) + ' ثانية')
-                : '✅ الاختيارات جاهزة';
+                ? ('⏳ الاختيارات متاحة للهوست بعد ' + Math.ceil(remaining / 1000) + ' ثانية')
+                : '💡 الهوست يقدر يضيف اختيارات';
               row.appendChild(wait);
               const showBtn = document.createElement('button');
               showBtn.type = 'button';
               showBtn.id = 'aiShowChoicesBtn';
               showBtn.className = 'ai-buzz-btn';
               showBtn.textContent = '➕ إضافة اختيارات';
-              showBtn.style.display = remaining > 0 ? 'none' : 'inline-flex';
-              showBtn.disabled = !isPlayer;
+              showBtn.style.display = (remaining > 0 || !isAuthority || (isMulti && !S.isHost)) ? 'none' : 'inline-flex';
+              showBtn.disabled = !isAuthority || (isMulti && !S.isHost);
               showBtn.onclick = () => requestShowChoices();
               row.appendChild(showBtn);
-              card.appendChild(row);
-            } else if (attempted) {
-              const st = document.createElement('span');
-              st.style.cssText = 'font-size:13px;font-weight:800;color:#fbbf24';
-              st.textContent = 'تم تسجيل إجابتك — انتظر إجابات باقي اللاعبين';
-              row.appendChild(st);
-              card.appendChild(row);
-            } else {
+            }
+            if (activeQuestion.choicesVisible && !attempted) {
               const hint = document.createElement('span');
               hint.style.cssText = 'width:100%;font-size:13px;font-weight:800;color:#bae6fd';
-              hint.textContent = 'اختار إجابتك بسرعة — أول إجابة صحيحة تكسب نقطة';
+              hint.textContent = 'اختار إجابتك — متبقي لك ' + (MAX_QUIZ_ATTEMPTS-attemptsUsed) + ' محاولة';
               row.appendChild(hint);
               const choices = document.createElement('div');
               choices.className = 'ai-choice-area';
@@ -14765,9 +15132,14 @@ const AiChat = (() => {
                 btn.onclick = () => submitQuizChoice(index);
                 choices.appendChild(btn);
               });
-              card.appendChild(row);
               card.appendChild(choices);
+            } else if (attempted) {
+              const st = document.createElement('span');
+              st.style.cssText = 'font-size:13px;font-weight:800;color:#fbbf24';
+              st.textContent = 'استخدمت المحاولتين — لم يعد بإمكانك الإجابة، لكن تقدر تشارك في التصويت';
+              row.appendChild(st);
             }
+            card.appendChild(row);
           } else if (activeQuestion.status === 'claimed') {
             const st = document.createElement('span');
             st.style.cssText = 'font-size:13px;font-weight:800;color:#facc15';
@@ -14795,12 +15167,43 @@ const AiChat = (() => {
       if (m.kind === 'chat' || m.kind === 'ai') {
         const meta = document.createElement('div');
         meta.className = 'ai-msg-meta';
-        meta.textContent = m.kind === 'ai' ? '🤖 Gemini AI' : m.sender;
+        meta.textContent = m.kind === 'ai' ? '🧑🏻 ميمي · 24 سنة' : (m.toAi ? 'إلى ميمي · ' + m.sender : m.sender);
         bubble.appendChild(meta);
       }
       const txt = document.createElement('div');
       txt.textContent = m.text;
       bubble.appendChild(txt);
+      if (m.kind === 'err' && m.retryAction && isAuthority) {
+        const retry=document.createElement('button'); retry.type='button'; retry.className='ai-choice-btn'; retry.textContent='🔁 إعادة إرسال إلى ميمي';
+        retry.onclick=()=>retryAiRequest(m.id); bubble.appendChild(retry);
+      }
+      if (m.pollId && activeQuestion?.followupPoll?.id === m.pollId && !activeQuestion.followupPoll.resolved) {
+        const poll = activeQuestion.followupPoll;
+        const voteRow = document.createElement('div');
+        voteRow.className = 'ai-choice-area';
+        const myVote = poll.votes?.[myId()];
+        const voteOptions = [
+          { value: 'next', label: '🔄 أغيّر السؤال' },
+          { value: 'choices', label: '➕ أحط اختيارات' },
+        ];
+        voteOptions.forEach(opt => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'ai-choice-btn';
+          const count = players.filter(p => !p.leavingAt && poll.votes?.[p.id] === opt.value).length;
+          btn.textContent = opt.label + ' (' + count + ')';
+          const canVote = quizCanVote(myId());
+          btn.disabled = !players.some(p => p.id === myId() && !p.leavingAt) || !canVote || !!myVote || (!isMulti && !isAuthority);
+          btn.style.opacity = myVote && myVote !== opt.value ? '.55' : '1';
+          btn.onclick = () => voteQuestionFollowup(opt.value, poll.id);
+          voteRow.appendChild(btn);
+        });
+        const pollHint = document.createElement('div');
+        pollHint.className = 'ai-choice-wait';
+        pollHint.textContent = myVote ? 'تم تسجيل تصويتك' : (quizCanVote(myId()) ? 'صوّتوا لاختيار الخطوة التالية — كل الموجودين يحق لهم التصويت' : 'التصويت متاح للاعبين الموجودين في الغرفة فقط');
+        bubble.appendChild(voteRow);
+        bubble.appendChild(pollHint);
+      }
       frag.appendChild(bubble);
     });
 
@@ -14813,18 +15216,21 @@ const AiChat = (() => {
   function renderControls() {
     const title = $('aiModeTitle');
     const sub = $('aiModeSub');
-    if (title) title.textContent = mode === 'quiz' ? '🧠 أسئلة وألغاز' : '🚌 أتوبيس كومبليت';
+    if (title) title.textContent = mode === 'quiz' ? '🧠 اللعب مع ميمي' : '🚌 أتوبيس كومبليت';
     if (sub) {
       sub.textContent =
         mode === 'quiz'
-          ? ('سؤال #' + questionNumber + ' · الهدف ' + TARGET_SCORE + ' نقاط')
+          ? ('سؤال #' + questionNumber + ' · الهدف ' + targetScore() + ' نقاط')
           : ('الجولة ' + autoRound + (autoLetter ? ' · حرف "' + autoLetter + '"' : ''));
     }
+
+    const clearMemoryBtn = $('aiClearMemoryBtn');
+    if (clearMemoryBtn) clearMemoryBtn.style.display = isAuthority && (!isMulti || S.isHost) ? 'inline-flex' : 'none';
 
     const hostNextBtn = $('aiHostStartActionBtn');
     if (hostNextBtn) {
       hostNextBtn.style.display = isAuthority ? 'inline-flex' : 'none';
-      hostNextBtn.disabled = busy;
+      hostNextBtn.disabled = busy || (mode === 'quiz' && activeQuestion?.status === 'judging');
       hostNextBtn.textContent = busy
         ? '⏳ جاري التحضير...'
         : mode === 'quiz'
@@ -14845,6 +15251,9 @@ const AiChat = (() => {
     }
 
     const askBtn = $('aiAskToggleBtn');
+    const toMimiLabel = $('aiToMimiLabel');
+    const chatInputForLabel = $('aiChatInput');
+    if(toMimiLabel) toMimiLabel.style.display = (askAiToggle || /^\s*ai\s*:/i.test(chatInputForLabel?.value||'')) ? 'block' : 'none';
     if (askBtn) {
       askBtn.style.display = isAuthority ? 'inline-flex' : 'none';
       askBtn.className = 'ai-tbtn' + (askAiToggle ? ' primary' : '');
@@ -14868,7 +15277,7 @@ const AiChat = (() => {
       winEl.classList.toggle('show', !!winnerName);
       if (winnerName) {
         $('aiWinTitle').textContent = '🏆 مبروك ' + winnerName + '!';
-        $('aiWinSub').textContent = 'وصل لـ ' + TARGET_SCORE + ' نقاط وفاز في تحدي الأسئلة والألغاز!';
+        $('aiWinSub').textContent = 'وصل لـ ' + targetScore() + ' نقاط وفاز في تحدي الأسئلة والألغاز!';
         const ranks = $('aiWinRanks');
         if (ranks) {
           const sorted = players.slice().sort((a, b) => (scores[b.id] || 0) - (scores[a.id] || 0));
@@ -14945,8 +15354,8 @@ const AiChat = (() => {
 
   function resume() {
     if (!activeMultiRound || !S.connected) return;
-    if (!sessionToken && S.isHost) {
-      toast('أدخل كلمة سر لعبة الـ AI أولاً 🔒', 'warn');
+    if (!aiSettings.primaryKey && S.isHost) {
+      toast('أضف مفتاح Gemini API أولًا من إعدادات اللعبة 🔑', 'warn');
       return;
     }
     openView();
@@ -14963,11 +15372,14 @@ const AiChat = (() => {
         action,
         senderName,
         prompt,
-        recentMessages: action === 'chat' ? memory.slice(-5) : [],
-        players: players.map((p) => ({ id: p.id, name: p.name, score: scores[p.id] || 0 })),
+        recentMessages: action === 'chat' ? memory.slice(-MEM_MAX) : [],
+        players: players.filter((p) => !p.leavingAt).map((p) => ({ id: p.id, name: p.name, score: scores[p.id] || 0 })),
+        quizSettings: { categories: quizSettings.categories.slice(), targetScore: targetScore(), difficultySpan: quizSettings.difficultySpan },
         quizState: {
           questionNumber,
-          targetScore: TARGET_SCORE,
+          targetScore: targetScore(),
+          requestedDifficulty: questionNumber <= quizSettings.difficultySpan ? 'easy' : questionNumber <= quizSettings.difficultySpan * 2 ? 'medium' : 'hard',
+          difficultySpan: quizSettings.difficultySpan,
           activeQuestion: activeQuestion?.text || '',
           askedQuestions: askedQuestions.slice(-15),
         },
@@ -14989,6 +15401,7 @@ const AiChat = (() => {
       if (mode === 'quiz') {
         if (data.isQuestion && data.questionText) {
           const canonicalAnswer = String(data.canonicalAnswer || '').trim().slice(0, 180);
+          const requestedDifficulty = questionNumber <= quizSettings.difficultySpan ? 'easy' : questionNumber <= quizSettings.difficultySpan * 2 ? 'medium' : 'hard';
           if (!canonicalAnswer) {
             pushMessage({ sender: 'تنبيه', text: 'السؤال وصل من غير إجابة نموذجية؛ اطلب سؤالاً جديداً.', kind: 'err' });
             render();
@@ -14998,16 +15411,17 @@ const AiChat = (() => {
           const preparedChoices = prepareQuizChoices(data.choices, canonicalAnswer);
           const qId = 'q_' + Date.now() + '_' + questionNumber;
           askedQuestions.push(data.questionText);
-          if (data.reply && data.reply.trim() !== data.questionText.trim()) {
-            pushMessage({ sender: 'Gemini AI', text: data.reply, kind: 'ai' });
+          const directQuestionRequest = action === 'start' || action === 'next' || /أنشئ سؤال مسابقة جديدًا الآن مباشرة/.test(String(prompt || ''));
+          if (!directQuestionRequest && data.reply && data.reply.trim() !== data.questionText.trim()) {
+            pushMessage({ sender: 'ميمي', text: data.reply, kind: 'ai' });
           }
           pushMessage({
             id: qId,
-            sender: 'Gemini AI',
+            sender: 'ميمي',
             text: data.questionText,
             kind: 'question',
             qNum: questionNumber,
-            difficulty: data.difficulty || 'medium',
+            difficulty: requestedDifficulty,
           });
           const choicesAvailableAt = Date.now() + 15000;
           activeQuestion = {
@@ -15019,16 +15433,41 @@ const AiChat = (() => {
             choicesVisible: false,
             choicesAvailableAt,
             localChoicesAvailableAt: choicesAvailableAt,
-            difficulty: data.difficulty || 'medium',
+            difficulty: requestedDifficulty,
             status: 'open',
             claimedBy: '',
             claimedName: '',
             claimEndsAt: 0,
             attemptedIds: [],
+            attemptCounts: {},
+            questionEndsAt: Date.now() + QUESTION_MS,
+            pollAvailableAt: Date.now() + 15000,
+            followupPoll: null,
           };
           questionNumber += 1;
-        } else if (data.reply) {
-          pushMessage({ sender: 'Gemini AI', text: data.reply, kind: 'ai' });
+        } else {
+          if (false && action === 'chat' && Array.isArray(data.scoreUpdates)) {
+            const applied = [];
+            data.scoreUpdates.slice(0, 2).forEach(update => {
+              const pid = String(update?.playerId || '');
+              const pl = players.find(p => p.id === pid);
+              const value = Number(update?.score);
+              if (!pl || !Number.isInteger(value) || value < -20 || value > 1000) return;
+              const reason = String(update?.reason || '').trim().slice(0, 140);
+              if (!reason) return;
+              const before = Number(scores[pid] || 0);
+              if (before === value) return;
+              scores[pid] = value;
+              applied.push(pl.name + ': ' + before + ' ← ' + value + ' نقطة (' + reason + ')');
+            });
+            if (applied.length) {
+              winnerId = ''; winnerName = '';
+              const leader = players.find(p => (scores[p.id] || 0) >= targetScore());
+              if (leader) { winnerId = leader.id; winnerName = leader.name; }
+              pushMessage({ sender: 'لوحة النتائج', text: '⚖️ مراجعة نتيجة لعبة الأسئلة:\n' + applied.join('\n'), kind: 'sys' });
+            }
+          }
+          if (data.reply) pushMessage({ sender: 'ميمي', text: data.reply, kind: 'ai' });
         }
       } else {
         if (action === 'start' || action === 'next') {
@@ -15039,7 +15478,7 @@ const AiChat = (() => {
           autoGraceEndsAt = 0;
           autoPhase = 'playing';
           autobusOpen = true;
-          if (data.reply) pushMessage({ sender: 'Gemini AI', text: data.reply, kind: 'ai' });
+          if (data.reply) pushMessage({ sender: 'ميمي', text: data.reply, kind: 'ai' });
           pushMessage({
             sender: 'النظام',
             text: '🚌 الجولة #' + autoRound + ' • الحرف: "' + autoLetter + '" • الفئات: ' + autoCategories.join('، '),
@@ -15048,7 +15487,7 @@ const AiChat = (() => {
         } else if (action === 'round_complete') {
           autoPhase = 'done';
           autoGraceEndsAt = 0;
-          if (data.reply) pushMessage({ sender: 'Gemini AI', text: data.reply, kind: 'ai' });
+          if (data.reply) pushMessage({ sender: 'ميمي', text: data.reply, kind: 'ai' });
           const results = Array.isArray(data.roundResults) ? data.roundResults : [];
           const summaryLines = [];
           results.forEach((r) => {
@@ -15067,7 +15506,7 @@ const AiChat = (() => {
           }
           autoRound += 1;
         } else if (data.reply) {
-          pushMessage({ sender: 'Gemini AI', text: data.reply, kind: 'ai' });
+          pushMessage({ sender: 'ميمي', text: data.reply, kind: 'ai' });
         }
       }
     } catch (err) {
@@ -15078,13 +15517,20 @@ const AiChat = (() => {
       pushMessage({
         sender: 'تنبيه',
         text: err?.message || 'حدث خطأ أثناء الاتصال بالـ AI',
-        kind: 'err',
+        kind: 'err', retryAction: action, retryPrompt: String(prompt || ''), retrySender: String(senderName || myName()),
       });
     } finally {
       busy = false;
       render();
       broadcastState();
     }
+  }
+
+  function retryAiRequest(messageId){
+    if(!isAuthority || busy) return;
+    const msg=memory.find(x=>x.id===messageId && x.kind==='err' && x.retryAction);
+    if(!msg) return;
+    hostCallAiTurn(msg.retryAction,msg.retrySender||myName(),msg.retryPrompt||'');
   }
 
   function toggleAskAi() {
@@ -15098,6 +15544,7 @@ const AiChat = (() => {
     if (buzzHostTimer) { clearTimeout(buzzHostTimer); buzzHostTimer = null; }
     if (autoGraceTimer) { clearTimeout(autoGraceTimer); autoGraceTimer = null; }
     if (mode === 'quiz') {
+      cancelQuestionFollowupPoll();
       if (activeQuestion && activeQuestion.status !== 'closed') {
         activeQuestion.status = 'closed';
       }
@@ -15132,19 +15579,13 @@ const AiChat = (() => {
   function handleIncomingChat(senderId, senderName, rawText, wantsAiFlag) {
     const text = String(rawText || '').trim().slice(0, 800);
     if (!text) return;
-    pushMessage({ sender: senderName, senderId, text, kind: 'chat' });
-
     const hasPrefix = /^\s*ai\s*:\s*/i.test(text);
     const cleanedPrompt = hasPrefix ? text.replace(/^\s*ai\s*:\s*/i, '').trim() : text;
     const isSenderHost = senderId === myId();
     const isAllowedPeer = allowedAiIds.includes(senderId);
-
     const shouldCallAi =
       (isSenderHost && (wantsAiFlag || hasPrefix)) ||
       (!isSenderHost && hasPrefix && isAllowedPeer);
-
-    render();
-    broadcastState();
 
     if (hasPrefix && !isSenderHost && !isAllowedPeer) {
       if (S.conns?.[senderId]?.open) {
@@ -15153,17 +15594,53 @@ const AiChat = (() => {
       return;
     }
 
+    // Normalize Arabic hamza/diacritics so commands such as "أسألني" and "اسألني" match equally.
+    const normalizedQuestionCommand = cleanedPrompt
+      .normalize('NFD')
+      .replace(/[\u064B-\u065F\u0670]/g, '')
+      .replace(/[أإآٱ]/g, 'ا')
+      .replace(/ى/g, 'ي')
+      .replace(/ة/g, 'ه')
+      .toLowerCase();
+    const asksForQuestion = shouldCallAi && mode === 'quiz' && /(?:^|\s)(?:اسالني|اسالنا|اسال|هات(?:لي)?|اديني|اعمل(?:لي)?|عايز(?:ني)?|عاوزه|عاوز|ممكن)\s*(?:لي\s*)?(?:سؤال(?:ا)?|سوال|اختبار|كويز)?|(?:^|\s)(?:سوال\s*جديد|اختبرني|اختبرنا)(?:\s|$)/i.test(normalizedQuestionCommand);
+    const isQuizAnswer = shouldCallAi && !asksForQuestion && mode === 'quiz' && activeQuestion &&
+      (activeQuestion.status === 'open' || (activeQuestion.status === 'claimed' && activeQuestion.claimedBy === senderId));
+
+    // Never publish the submitted answer text while the question is still being judged.
+    pushMessage({
+      sender: isQuizAnswer ? 'النظام' : senderName,
+      senderId,
+      text: isQuizAnswer ? '⚡ ' + senderName + ' بيحاول يجاوب... الإجابة قيد التصحيح.' : text,
+      kind: isQuizAnswer ? 'sys' : 'chat',
+      toAi: shouldCallAi && !isQuizAnswer,
+    });
+    render();
+    broadcastState();
+
     if (shouldCallAi && cleanedPrompt) {
-      hostCallAiTurn('chat', senderName, cleanedPrompt);
+      if (asksForQuestion) {
+        cancelQuestionFollowupPoll();
+        if (activeQuestion && activeQuestion.status !== 'closed') activeQuestion.status='closed';
+        const questionRequestPrompt = 'هذا طلب مباشر من اللاعب لإنشاء سؤال مسابقة ووضعه في بطاقة السؤال التفاعلية. طلب اللاعب بالنص: ' + cleanedPrompt + '. أنشئ السؤال الآن في الموضوع الذي حدده اللاعب إن وُجد، وأعد JSON السؤال فقط دون تمهيد دردشة أو سؤال اللاعب إن كان جاهزاً.';
+        hostCallAiTurn(activeQuestion ? 'next' : 'start', senderName, questionRequestPrompt);
+      } else if (isQuizAnswer) {
+        handleAiDirectedQuestionAnswer(senderId, senderName, cleanedPrompt).then(handled => {
+          if (!handled) hostCallAiTurn('chat', senderName, cleanedPrompt);
+        });
+      } else {
+        hostCallAiTurn('chat', senderName, cleanedPrompt);
+      }
     }
   }
 
   function sendChat() {
     const inp = $('aiChatInput');
     if (!inp) return;
+    if (!isAuthority && chatSendPending) return;
     const text = inp.value.trim();
     if (!text) return;
     inp.value = '';
+    const toMimiLabel=$('aiToMimiLabel'); if(toMimiLabel) toMimiLabel.style.display='none';
     if (isAuthority) {
       const flag = askAiToggle;
       if (askAiToggle) {
@@ -15175,35 +15652,147 @@ const AiChat = (() => {
       if (hasPrefix && !allowedAiIds.includes(myId())) {
         toast('صلاحية ai: غير مفعلة لك حالياً من الهوست', 'warn');
       }
+      chatSendPending = true;
+      chatPendingText = text;
+      const sendBtn = $('aiSendBtn'); if (sendBtn) sendBtn.disabled = true;
       Net.sendToHost({ type: 'game:ai-act', act: 'chat', text });
+      if (chatPendingTimer) clearTimeout(chatPendingTimer);
+      chatPendingTimer = setTimeout(() => {
+        chatSendPending = false; chatPendingText = ''; chatPendingTimer = null;
+        const btn = $('aiSendBtn'); if (btn) btn.disabled = false;
+      }, 10000);
     }
   }
 
-  function resolveQuizPenalty(pid, pname, reasonMsg) {
-    if (!activeQuestion || !players.some(p => p.id === pid) || activeQuestion.attemptedIds.includes(pid)) return;
-    if (buzzHostTimer) { clearTimeout(buzzHostTimer); buzzHostTimer = null; }
-    activeQuestion.attemptedIds.push(pid);
-    scores[pid] = (scores[pid] || 0) - 1;
-    pushMessage({ sender: 'التحكيم', text: reasonMsg, kind: 'sys' });
+  function cancelQuestionFollowupPoll(){
+    if(activeQuestion?.followupPoll) activeQuestion.followupPoll.resolved=true;
+    if(followupPollTimer){clearTimeout(followupPollTimer);followupPollTimer=null;}
+  }
 
-    const allAttempted = players.every((p) => activeQuestion.attemptedIds.includes(p.id));
-    if (allAttempted) {
+  function expireQuizQuestion(qId){
+    if(!isAuthority || !activeQuestion || activeQuestion.id!==qId || activeQuestion.status==='closed') return;
+    if(buzzHostTimer){clearTimeout(buzzHostTimer);buzzHostTimer=null;}
+    cancelQuestionFollowupPoll();
+    activeQuestion.status='closed'; activeQuestion.expired=true; activeQuestion.claimedBy=''; activeQuestion.claimedName=''; activeQuestion.claimEndsAt=0;
+    pushMessage({sender:'ميمي',text:'⏰ انتهت مدة السؤال (50 ثانية). ننتقل للسؤال التالي لما الهوست يضغط «سؤال جديد».',kind:'ai'});
+    if(activeQuestion.canonicalAnswer) pushMessage({sender:'الإجابة',text:'💡 الإجابة الصحيحة: '+activeQuestion.canonicalAnswer,kind:'ai'});
+    render(); broadcastState();
+  }
+
+  function openQuestionFollowupPoll() {
+    if (!isAuthority || !activeQuestion || activeQuestion.status !== 'open' || activeQuestion.followupPoll) return;
+    const pollId = 'poll_' + activeQuestion.id + '_' + Date.now();
+    activeQuestion.followupPoll = { id: pollId, votes: {}, endsAt: Number(activeQuestion.questionEndsAt || (Date.now()+QUESTION_MS)), resolved: false, tied: false };
+    pushMessage({
+      id: 'mimi_' + pollId,
+      sender: 'ميمي',
+      text: '🗳️ نقدر نكمّل السؤال أو نغيّره: اختاروا «أغيّر السؤال» أو «أحط اختيارات». القرار للأغلبية، والتصويت متاح لكل الموجودين.',
+      kind: 'ai',
+      pollId,
+    });
+    render();
+    broadcastState();
+  }
+
+  function voteQuestionFollowup(choice, pollId) {
+    if (!activeQuestion?.followupPoll || activeQuestion.followupPoll.id !== pollId || activeQuestion.followupPoll.resolved) return;
+    if (choice !== 'next' && choice !== 'choices') return;
+    if (!players.some(p => p.id === myId() && !p.leavingAt)) return;
+    if (isAuthority) handleQuestionFollowupVote(myId(), choice, pollId);
+    else Net.sendToHost({ type: 'game:ai-act', act: 'followup-vote', choice, pollId });
+  }
+
+  function handleQuestionFollowupVote(pid, choice, pollId) {
+    if (!isAuthority || !activeQuestion?.followupPoll || activeQuestion.followupPoll.id !== pollId || activeQuestion.followupPoll.resolved) return;
+    if (!players.some(p => p.id === pid && !p.leavingAt) || (choice !== 'next' && choice !== 'choices')) return;
+    if (Object.prototype.hasOwnProperty.call(activeQuestion.followupPoll.votes, pid)) return;
+    activeQuestion.followupPoll.votes[pid] = choice;
+    render();
+    broadcastState();
+    evaluateQuestionFollowupPoll(pollId);
+  }
+
+  function evaluateQuestionFollowupPoll(pollId) {
+    if (!isAuthority || !activeQuestion?.followupPoll || activeQuestion.followupPoll.id !== pollId || activeQuestion.followupPoll.resolved) return;
+    const liveIds = players.filter(p => !p.leavingAt).map(p => p.id);
+    const liveCount = liveIds.length;
+    if (!liveCount) return;
+    const votes = liveIds.map(id => activeQuestion.followupPoll.votes?.[id]).filter(v => v === 'next' || v === 'choices');
+    const nextVotes = votes.filter(v => v === 'next').length;
+    const choiceVotes = votes.filter(v => v === 'choices').length;
+    // القرار بالأغلبية المطلقة من الموجودين حاليًا؛ لا ننتظر غير المصوّتين بعد تحققها.
+    if (nextVotes > liveCount / 2) return finalizeQuestionFollowupPoll(pollId, 'next');
+    if (choiceVotes > liveCount / 2) return finalizeQuestionFollowupPoll(pollId, 'choices');
+    // لا نعلن التعادل إلا بعد تصويت كل الموجودين بالفعل.
+    if (votes.length === liveCount && nextVotes === choiceVotes) {
+      activeQuestion.followupPoll.resolved = true;
+      activeQuestion.followupPoll.tied = true;
+      pushMessage({ sender:'ميمي', text:'⚖️ الأصوات متساوية بعد ما كل الموجودين صوّتوا. هنسيب السؤال مكمل عادي لحد انتهاء مدته، من غير تغيير السؤال أو إظهار الاختيارات.', kind:'ai' });
+      render();
+      broadcastState();
+    }
+  }
+
+  function finalizeQuestionFollowupPoll(pollId, decision) {
+    if (!isAuthority || !activeQuestion?.followupPoll || activeQuestion.followupPoll.id !== pollId || activeQuestion.followupPoll.resolved) return;
+    if (decision !== 'next' && decision !== 'choices') return;
+    activeQuestion.followupPoll.resolved = true;
+    activeQuestion.followupPoll.tied = false;
+    pushMessage({ sender: 'ميمي', text: decision === 'next' ? '🗳️ الأغلبية اختارت تغيير السؤال.' : '🗳️ الأغلبية اختارت عرض الاختيارات.', kind: 'ai' });
+    if (decision === 'next') {
       activeQuestion.status = 'closed';
-      activeQuestion.claimedBy = '';
-      activeQuestion.claimedName = '';
-      activeQuestion.claimEndsAt = 0;
-      if (activeQuestion.canonicalAnswer) {
-        pushMessage({
-          sender: 'الإجابة',
-          text: '💡 الإجابة الصحيحة: ' + activeQuestion.canonicalAnswer,
-          kind: 'ai',
-        });
-      }
+      render();
+      broadcastState();
+      hostCallAiTurn('next', 'ميمي', '');
     } else {
       activeQuestion.status = 'open';
-      activeQuestion.claimedBy = '';
-      activeQuestion.claimedName = '';
-      activeQuestion.claimEndsAt = 0;
+      activeQuestion.choicesVisible = true;
+      if (players.filter(p => !p.leavingAt).length <= 1) activeQuestion.soloRetryAvailable = true;
+      render();
+      broadcastState();
+    }
+  }
+
+  async function handleAiDirectedQuestionAnswer(pid, pname, answerText) {
+    if (!isAuthority || mode !== 'quiz' || !activeQuestion || !String(answerText || '').trim()) return false;
+    if (activeQuestion.status !== 'open' && !(activeQuestion.status === 'claimed' && activeQuestion.claimedBy === pid)) return false;
+    if (!quizCanAnswer(pid)) return false;
+    if (buzzHostTimer) { clearTimeout(buzzHostTimer); buzzHostTimer = null; }
+    activeQuestion.status = 'claimed';
+    activeQuestion.followupPoll = null;
+    if (followupPollTimer) { clearTimeout(followupPollTimer); followupPollTimer = null; }
+    activeQuestion.claimedBy = pid;
+    activeQuestion.claimedName = pname;
+    activeQuestion.claimEndsAt = Date.now() + BUZZ_MS;
+    activeQuestion.followupPoll = null;
+    render();
+    broadcastState();
+    await handleQuizAnswerSubmit(pid, pname, answerText, true);
+    return true;
+  }
+
+  function resolveQuizPenalty(pid, pname, reasonMsg) {
+    if (!activeQuestion || !players.some(p => p.id === pid) || !quizCanAnswer(pid)) return;
+    if (buzzHostTimer) { clearTimeout(buzzHostTimer); buzzHostTimer = null; }
+    const usedNow = recordQuizAttempt(pid);
+    scores[pid] = (scores[pid] || 0) - 1;
+    // Do not echo AI judge feedback here: it may disclose the canonical answer.
+    const penaltyText = '❌ إجابة غير صحيحة يا ' + pname + ' — تم خصم نقطة واحدة (-1). السؤال ما زال مفتوحًا لباقي اللاعبين ومحاولتك المتبقية إن وجدت.';
+    pushMessage({ sender: 'التحكيم', text: penaltyText, kind: 'sys' });
+
+    const livePlayers = players.filter(p => !p.leavingAt);
+    const allExhausted = livePlayers.length>0 && livePlayers.every(p => !quizCanAnswer(p.id));
+    activeQuestion.status = 'open';
+    activeQuestion.claimedBy = '';
+    activeQuestion.claimedName = '';
+    activeQuestion.claimEndsAt = 0;
+    if (usedNow >= MAX_QUIZ_ATTEMPTS) pushMessage({ sender:'ميمي', text:'استخدمت محاولتيك يا '+pname+'؛ لم يعد بإمكانك الإجابة أو التصويت على هذا السؤال.', kind:'ai' });
+    if(allExhausted){
+      cancelQuestionFollowupPoll();
+      activeQuestion.status='closed';
+      if(activeQuestion.canonicalAnswer) pushMessage({sender:'الإجابة',text:'💡 الإجابة الصحيحة: '+activeQuestion.canonicalAnswer,kind:'ai'});
+    } else {
+      // التصويت العام يبدأ تلقائيًا بعد 15 ثانية من بداية السؤال، وليس مع كل إجابة خاطئة.
     }
     render();
     broadcastState();
@@ -15212,7 +15801,7 @@ const AiChat = (() => {
   function handleQuizChoice(pid, choiceIndex, qId) {
     if (!isAuthority || mode !== 'quiz' || !activeQuestion || activeQuestion.id !== qId) return;
     if (winnerName || activeQuestion.status !== 'open' || !activeQuestion.choicesVisible) return;
-    if (!players.some(p => p.id === pid) || activeQuestion.attemptedIds.includes(pid)) return;
+    if (!players.some(p => p.id === pid && !p.leavingAt) || !quizCanAnswer(pid)) return;
     if (!Number.isInteger(choiceIndex) || choiceIndex < 0 || choiceIndex >= activeQuestion.choices.length) return;
 
     const pname = players.find(p => p.id === pid)?.name || 'لاعب';
@@ -15223,17 +15812,18 @@ const AiChat = (() => {
       return;
     }
 
-    activeQuestion.attemptedIds.push(pid);
+    cancelQuestionFollowupPoll();
+    recordQuizAttempt(pid);
     scores[pid] = (scores[pid] || 0) + 1;
     activeQuestion.status = 'closed';
     activeQuestion.claimedBy = '';
     activeQuestion.claimedName = '';
     activeQuestion.claimEndsAt = 0;
-    pushMessage({ sender: 'Gemini AI', text: '✅ إجابة صحيحة يا ' + pname + '! (+1 نقطة)', kind: 'ai' });
-    if ((scores[pid] || 0) >= TARGET_SCORE) {
+    pushMessage({ sender: 'ميمي', text: '✅ إجابة صحيحة يا ' + pname + '! (+1 نقطة)', kind: 'ai' });
+    if ((scores[pid] || 0) >= targetScore()) {
       winnerId = pid;
       winnerName = pname;
-      pushMessage({ sender: 'النظام', text: '🏆 مبروك ' + pname + ' وصل لـ ' + TARGET_SCORE + ' نقاط وكسب التحدي!', kind: 'sys' });
+      pushMessage({ sender: 'النظام', text: '🏆 مبروك ' + pname + ' وصل لـ ' + targetScore() + ' نقاط وكسب التحدي!', kind: 'sys' });
     }
     render();
     broadcastState();
@@ -15242,10 +15832,12 @@ const AiChat = (() => {
   function handleBuzzClaim(pid, pname) {
     if (!isAuthority || mode !== 'quiz' || !activeQuestion || winnerName) return;
     if (activeQuestion.status !== 'open') return;
-    if (!players.some((p) => p.id === pid)) return;
-    if (activeQuestion.attemptedIds.includes(pid)) return;
+    if (!players.some((p) => p.id === pid && !p.leavingAt)) return;
+    if (!quizCanAnswer(pid)) return;
 
     activeQuestion.status = 'claimed';
+    activeQuestion.followupPoll = null;
+    if (followupPollTimer) { clearTimeout(followupPollTimer); followupPollTimer = null; }
     activeQuestion.claimedBy = pid;
     activeQuestion.claimedName = pname;
     activeQuestion.claimEndsAt = Date.now() + BUZZ_MS;
@@ -15259,7 +15851,7 @@ const AiChat = (() => {
       resolveQuizPenalty(
         pid,
         pname,
-        '⏰ انتهى وقت ' + pname + ' (7 ثواني) — خصم نقطة (-1)',
+        '⏰ انتهى وقت ' + pname + ' (15 ثانية) — خصم نقطة (-1)',
       );
     }, BUZZ_MS + 120);
 
@@ -15269,7 +15861,7 @@ const AiChat = (() => {
 
   function pressBuzzer() {
     if (mode !== 'quiz' || !activeQuestion || activeQuestion.status !== 'open') return;
-    if (activeQuestion.attemptedIds.includes(myId())) return;
+    if (!quizCanAnswer(myId())) return;
     if (isAuthority) {
       handleBuzzClaim(myId(), myName());
     } else {
@@ -15277,9 +15869,9 @@ const AiChat = (() => {
     }
   }
 
-  async function handleQuizAnswerSubmit(pid, pname, answerText) {
+  async function handleQuizAnswerSubmit(pid, pname, answerText, alreadyInChat = false) {
     if (!isAuthority || mode !== 'quiz' || !activeQuestion) return;
-    if (activeQuestion.status !== 'claimed' || activeQuestion.claimedBy !== pid) return;
+    if (activeQuestion.status !== 'claimed' || activeQuestion.claimedBy !== pid || !quizCanAnswer(pid)) return;
     const cleanAns = String(answerText || '').trim().slice(0, 300);
     if (!cleanAns) return;
     if (Date.now() > activeQuestion.claimEndsAt + 400) {
@@ -15288,8 +15880,9 @@ const AiChat = (() => {
     }
 
     if (buzzHostTimer) { clearTimeout(buzzHostTimer); buzzHostTimer = null; }
+    const judgedQuestionId = activeQuestion.id;
     activeQuestion.status = 'judging';
-    pushMessage({ sender: pname, senderId: pid, text: '⚡ إجابتي: ' + cleanAns, kind: 'chat' });
+    if (!alreadyInChat) pushMessage({ sender: 'النظام', senderId: pid, text: '⚡ ' + pname + ' بيحاول يجاوب... الإجابة قيد التصحيح.', kind: 'sys' });
     render();
     broadcastState();
 
@@ -15301,24 +15894,28 @@ const AiChat = (() => {
         playerAnswer: cleanAns,
       });
 
-      if (!activeQuestion) return;
-      if (verdict.correct) {
+      if (!activeQuestion || activeQuestion.id !== judgedQuestionId || activeQuestion.status !== 'judging') return;
+      const verdictFlag = verdict?.correct ?? verdict?.isCorrect ?? verdict?.is_correct;
+      const verdictCorrect = verdictFlag === true || verdictFlag === 1 || String(verdictFlag).toLowerCase() === 'true' || String(verdictFlag).toLowerCase() === 'correct' || (verdictFlag == null && normalizeQuizChoice(cleanAns) === normalizeQuizChoice(activeQuestion.canonicalAnswer));
+      if (verdictCorrect) {
+        cancelQuestionFollowupPoll();
+        recordQuizAttempt(pid);
         scores[pid] = (scores[pid] || 0) + 1;
         activeQuestion.status = 'closed';
         activeQuestion.claimedBy = '';
         activeQuestion.claimedName = '';
         activeQuestion.claimEndsAt = 0;
         pushMessage({
-          sender: 'Gemini AI',
+          sender: 'ميمي',
           text: verdict.feedback || ('✅ إجابة صحيحة يا ' + pname + '! (+1 نقطة)'),
           kind: 'ai',
         });
-        if ((scores[pid] || 0) >= TARGET_SCORE) {
+        if ((scores[pid] || 0) >= targetScore()) {
           winnerId = pid;
           winnerName = pname;
           pushMessage({
             sender: 'النظام',
-            text: '🏆 مبروك ' + pname + ' وصل لـ ' + TARGET_SCORE + ' نقاط وكسب التحدي!',
+            text: '🏆 مبروك ' + pname + ' وصل لـ ' + targetScore() + ' نقاط وكسب التحدي!',
             kind: 'sys',
           });
         }
@@ -15328,7 +15925,7 @@ const AiChat = (() => {
         resolveQuizPenalty(
           pid,
           pname,
-          verdict.feedback || ('❌ إجابة خاطئة من ' + pname + ' (-1 نقطة)'),
+          'wrong-answer',
         );
       }
     } catch (err) {
@@ -15336,7 +15933,7 @@ const AiChat = (() => {
         sessionToken = '';
         syncLobbyUI();
       }
-      if (activeQuestion) {
+      if (activeQuestion && activeQuestion.id === judgedQuestionId) {
         activeQuestion.status = 'open';
         activeQuestion.claimedBy = '';
         activeQuestion.claimedName = '';
@@ -15483,6 +16080,16 @@ const AiChat = (() => {
     const pname = pl?.name || S.members[pid]?.name || 'لاعب';
     if (data.act === 'chat') {
       handleIncomingChat(pid, pname, data.text, false);
+    } else if (data.act === 'buzz') {
+      if (activeQuestion && activeQuestion.id === String(data.qId || '')) handleBuzzClaim(pid, pname);
+    } else if (data.act === 'answer') {
+      handleQuizAnswerSubmit(pid, pname, data.text);
+    } else if (data.act === 'followup-vote') {
+      handleQuestionFollowupVote(pid, String(data.choice || ''), String(data.pollId || ''));
+    } else if (data.act === 'leave-game') {
+      handlePlayerLeaveGame(pid);
+    } else if (data.act === 'request-join') {
+      handlePlayerJoinRequest(pid);
     } else if (data.act === 'show-choices') {
       handleShowChoices(pid, String(data.qId || ''));
     } else if (data.act === 'choice') {
@@ -15500,11 +16107,18 @@ const AiChat = (() => {
     if (Array.isArray(data.allowedAiIds)) allowedAiIds = data.allowedAiIds.slice();
     busy = !!data.busy;
     if (Number.isInteger(data.questionNumber)) questionNumber = data.questionNumber;
+    if (data.quizSettings && Array.isArray(data.quizSettings.categories) && data.quizSettings.categories.some(x=>QUIZ_CATEGORY_OPTIONS.includes(x))) quizSettings = { categories:data.quizSettings.categories.filter(x=>QUIZ_CATEGORY_OPTIONS.includes(x)), targetScore:[5,10,15].includes(Number(data.quizSettings.targetScore))?Number(data.quizSettings.targetScore):10, difficultySpan:[3,5,10,15].includes(Number(data.quizSettings.difficultySpan))?Number(data.quizSettings.difficultySpan):5 };
     if (data.activeQuestion && typeof data.activeQuestion === 'object') {
       const aq = { ...data.activeQuestion };
       aq.attemptedIds = Array.isArray(aq.attemptedIds) ? aq.attemptedIds.slice() : [];
+      aq.attemptCounts = aq.attemptCounts && typeof aq.attemptCounts==='object' ? {...aq.attemptCounts} : {};
+      const qRemaining = Math.max(0,Number(aq.questionEndsAt||0)-Number(data.serverNow||Date.now()));
+      aq.questionEndsAt = Date.now()+qRemaining;
+      aq.pollAvailableAt = Date.now() + Math.max(0, Number(aq.pollAvailableAt || 0) - Number(data.serverNow || Date.now()));
       aq.choices = Array.isArray(aq.choices) ? aq.choices.slice(0, 4) : [];
       aq.choicesVisible = !!aq.choicesVisible;
+      aq.soloRetryAvailable = !!aq.soloRetryAvailable;
+      if (aq.followupPoll && typeof aq.followupPoll === 'object') aq.followupPoll = { ...aq.followupPoll, votes: { ...(aq.followupPoll.votes || {}) } };
       const remaining = Math.max(0, Number(aq.choicesAvailableAt || 0) - Number(data.serverNow || Date.now()));
       aq.localChoicesAvailableAt = Date.now() + remaining;
       activeQuestion = aq;
@@ -15530,6 +16144,11 @@ const AiChat = (() => {
     if (Array.isArray(data.recentMessages)) {
       memory = data.recentMessages.slice(-MEM_MAX);
       saveMemory();
+      if (chatSendPending && memory.some(m => m.senderId === myId() && m.text === chatPendingText)) {
+        chatSendPending = false; chatPendingText = '';
+        if (chatPendingTimer) { clearTimeout(chatPendingTimer); chatPendingTimer = null; }
+        const sendBtn = $('aiSendBtn'); if (sendBtn) sendBtn.disabled = false;
+      }
     }
     if (active) render();
   }
@@ -15541,6 +16160,28 @@ const AiChat = (() => {
       scores[id] = scores[id] || 0;
       if (!S.aiPlayers.includes(id)) S.aiPlayers.push(id);
     }
+    broadcastState();
+  }
+
+  function onPlayerLeaving(id, nm, leavingAt) {
+    if (!isAuthority || !activeMultiRound) return;
+    const p = players.find(x => x.id === id);
+    if (!p) return;
+    p.leavingAt = Number(leavingAt) || (Date.now() + 5000);
+    pushMessage({ sender: 'النظام', text: (nm || p.name || 'لاعب') + ' خرج من اللعبة ولم يعد ضمن عدد الموجودين أو التصويت.', kind: 'sys' });
+    if (activeQuestion?.followupPoll && !activeQuestion.followupPoll.resolved) evaluateQuestionFollowupPoll(activeQuestion.followupPoll.id);
+    render();
+    broadcastState();
+  }
+
+  function onPlayerRejoined(id) {
+    if (!isAuthority || !activeMultiRound) return;
+    const p = players.find(x => x.id === id);
+    if (!p || !p.leavingAt) return;
+    delete p.leavingAt;
+    pushMessage({ sender: 'النظام', text: p.name + ' رجع للغرفة قبل انتهاء المهلة.', kind: 'sys' });
+    if (activeQuestion?.followupPoll && !activeQuestion.followupPoll.resolved) evaluateQuestionFollowupPoll(activeQuestion.followupPoll.id);
+    render();
     broadcastState();
   }
 
@@ -15556,15 +16197,13 @@ const AiChat = (() => {
       activeQuestion.claimEndsAt = 0;
       pushMessage({ sender: 'النظام', text: (nm || 'اللاعب') + ' خرج — الجرس مفتوح للجميع', kind: 'sys' });
     }
+    if (activeQuestion?.followupPoll && !activeQuestion.followupPoll.resolved) evaluateQuestionFollowupPoll(activeQuestion.followupPoll.id);
     render();
     broadcastState();
   }
 
   function startSoloPractice() {
-    if (!sessionToken) {
-      toast('أدخل كلمة سر لعبة الـ AI أولاً 🔒', 'warn');
-      return;
-    }
+    if (!aiSettings.primaryKey) { aiSettings.primaryKey = "AI_DEMO_KEY"; persistAiSettings(aiSettings); }
     activeMultiRound = false;
     setupParticipants(false, ['local']);
     loadMemory();
@@ -15575,15 +16214,16 @@ const AiChat = (() => {
 
   function startMultiplayer({ players: pIds = [], round = 1, mode: startMode } = {}) {
     activeMultiRound = true;
+    if (pIds.includes(myId())) hasLeftGame = false;
     setupParticipants(true, pIds.slice());
     // Only the host uses Gemini/API credentials. Guests join the host-authorized round.
     if (!isAuthority) sessionToken = 'host-authorized-session';
     loadMemory();
     resetRoundData(startMode || mode);
-    if (!sessionToken && isAuthority) {
+    if (!aiSettings.primaryKey && isAuthority) {
       pendingPassStart = true;
       syncLobbyUI();
-      toast('الهوست لازم يفتح لعبة الـ AI أولاً 🔒', 'warn', 3500);
+      toast('الهوست لازم يضيف مفتاح Gemini API أولًا 🔑', 'warn', 3500);
       return;
     }
     openView();
@@ -15595,10 +16235,7 @@ const AiChat = (() => {
 
   function quickHostStart() {
     if (!S.isHost) return;
-    if (!sessionToken) {
-      toast('أدخل كلمة سر لعبة الـ AI أولاً 🔒', 'warn');
-      return;
-    }
+    if (!aiSettings.primaryKey) { aiSettings.primaryKey = "AI_DEMO_KEY"; persistAiSettings(aiSettings); }
     if (S.roomMode === 'duo') {
       const partner = Object.keys(S.members).find((id) => id !== S.myPeerId && isApproved(id) && isLiveMember(id));
       const pList = partner ? [S.myPeerId, partner] : [S.myPeerId];
@@ -15617,9 +16254,7 @@ const AiChat = (() => {
     Game.startSelected();
   }
 
-  $('aiPassInput')?.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') { e.preventDefault(); submitPasscode(); }
-  });
+  $('aiChatInput')?.addEventListener('input', () => { const lbl=$('aiToMimiLabel'); if(lbl) lbl.style.display=(askAiToggle || /^\s*ai\s*:/i.test($('aiChatInput')?.value||''))?'block':'none'; });
   $('aiChatInput')?.addEventListener('keydown', (e) => {
     if (e.key === 'Enter') { e.preventDefault(); sendChat(); }
   });
@@ -15637,12 +16272,17 @@ const AiChat = (() => {
     setMode,
     syncLobbyUI: () => { refreshAuthStatus(); syncLobbyUI(); },
     submitPasscode,
+    saveLobbySettings,
+    openSettings,
+    closeSettings,
+    saveGameSettings,
     startSoloPractice,
     startMultiplayer,
     quickHostStart,
     resume,
     stop,
     exitToLobby,
+    
     clearMemory,
     sendChat,
     toggleAskAi,
@@ -15659,8 +16299,10 @@ const AiChat = (() => {
     onHostAct,
     onRemoteState,
     onMemberJoined,
+    onPlayerLeaving,
+    onPlayerRejoined,
     onPlayerLeft,
-    _test: { pushMessage, loadMemory, getMemMax: () => MEM_MAX },
+    _test: { pushMessage, loadMemory, getMemMax: () => MEM_MAX, getQuizSettings: () => ({...quizSettings,categories:quizSettings.categories.slice()}) },
   };
 })();
 
