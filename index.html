@@ -2759,6 +2759,7 @@ const Room = {
     if(S.connected && S.approved && !S.isHost){
       if(S.gameType==="domino" && typeof Domino!=='undefined' && Domino.requestSync) Domino.requestSync();
       if(S.gameType==="uno" && typeof Uno!=='undefined' && Uno.requestSync) Uno.requestSync();
+      if(S.gameType==="aichat" && typeof AiChat!=='undefined' && AiChat.requestSync) AiChat.requestSync();
     }
   },
   resetState(opts={}){
@@ -3638,8 +3639,8 @@ const Room = {
       Net.sendTo(id,{type:"game:start",gameType:"domino",playerXId:S.playerXId,playerOId:S.playerOId,dominoPlayers:S.dominoPlayers,teamSlots:domSlots,board:[],round:S.round,scoreX:S.scoreX,scoreO:S.scoreO,seq:S.seq,gameOver:S.gameOver});
       Domino.onMemberJoined(id, S.members[id].name);
     } else if(S.gameType==="aichat" && typeof AiChat!=='undefined' && AiChat.hasActiveRound()){
-      AiChat.onMemberJoined(id, S.members[id].name);
       Net.sendTo(id,{type:"game:start",gameType:"aichat",playerXId:S.playerXId,playerOId:S.playerOId,aiPlayers:S.aiPlayers,aiMode:AiChat.getMode(),board:[],round:S.round,scoreX:S.scoreX,scoreO:S.scoreO,seq:S.seq,gameOver:S.gameOver});
+      AiChat.onMemberJoined(id, S.members[id].name);
     } else if(S.playerXId && S.playerOId){
       const result=S.gameOver?Game.checkWin():null;
       Net.sendTo(id,{type:"game:start",gameType:S.gameType,playerXId:S.playerXId,playerOId:S.playerOId,board:S.board,round:S.round,scoreX:S.scoreX,scoreO:S.scoreO,seq:S.seq,gameOver:S.gameOver,winner:result?.winner||null,line:result?.line||[]});
@@ -5695,6 +5696,8 @@ const Router={
         Domino.sendStateTo(pid);
       } else if(data.gameType==="uno" && S.gameType==="uno" && typeof Uno!=='undefined' && Uno.hasActiveRound() && Uno.sendStateTo){
         Uno.sendStateTo(pid);
+      } else if(data.gameType==="aichat" && S.gameType==="aichat" && typeof AiChat!=='undefined' && AiChat.hasActiveRound() && AiChat.sendStateTo){
+        AiChat.sendStateTo(pid);
       }
       return;
     }
@@ -5930,6 +5933,7 @@ const Router={
       if(S.isHost && isApproved(data._from)){
         if(data.gameType==="domino" && S.gameType==="domino" && typeof Domino!=='undefined' && Domino.hasActiveRound() && Domino.sendStateTo) Domino.sendStateTo(data._from);
         else if(data.gameType==="uno" && S.gameType==="uno" && typeof Uno!=='undefined' && Uno.hasActiveRound() && Uno.sendStateTo) Uno.sendStateTo(data._from);
+        else if(data.gameType==="aichat" && S.gameType==="aichat" && typeof AiChat!=='undefined' && AiChat.hasActiveRound() && AiChat.sendStateTo) AiChat.sendStateTo(data._from);
       }
       return;
     }
@@ -16267,6 +16271,13 @@ var AiChat = (() => {
   let askedQuestions = [];
   let askedMeta = [];
   let activeQuestion = null; // { id, number, text, canonicalAnswer, difficulty, status, claimedBy, claimedName, claimEndsAt, attemptedIds }
+  let expiredQuestionIds = new Set();
+
+  let stateSeq = 0;
+  let matchId = '';
+  let lastRemoteMatchId = '';
+  let lastRemoteSeq = -1;
+  let pendingAutobusJudge = false;
 
   let autoRound = 1;
   let autoLetter = '';
@@ -16294,6 +16305,7 @@ var AiChat = (() => {
   let winnerName = '';
 
   let buzzHostTimer = null;
+  let questionHostTimer = null;
   let followupPollTimer = null;
   let uiTickTimer = null;
   let pendingPassStart = false;
@@ -16336,6 +16348,7 @@ var AiChat = (() => {
             difficulty: String(m.difficulty || ''),
             pollId: String(m.pollId || ''),
             toAi: !!m.toAi,
+            expired: !!m.expired,
             retryAction: String(m.retryAction || ''), retryPrompt: String(m.retryPrompt || ''), retrySender: String(m.retrySender || ''),
             ts: Number(m.ts || Date.now()),
           }));
@@ -16367,6 +16380,7 @@ var AiChat = (() => {
       difficulty: String(entry.difficulty || ''),
       pollId: String(entry.pollId || ''),
       toAi: !!entry.toAi,
+      expired: !!entry.expired,
       retryAction: String(entry.retryAction || ''), retryPrompt: String(entry.retryPrompt || ''), retrySender: String(entry.retrySender || ''),
       ts: Number(entry.ts || Date.now()),
     };
@@ -16436,6 +16450,7 @@ var AiChat = (() => {
 
   function clearTimers() {
     if (buzzHostTimer) { clearTimeout(buzzHostTimer); buzzHostTimer = null; }
+    if (questionHostTimer) { clearTimeout(questionHostTimer); questionHostTimer = null; }
     if (followupPollTimer) { clearTimeout(followupPollTimer); followupPollTimer = null; }
     if (uiTickTimer) { clearInterval(uiTickTimer); uiTickTimer = null; }
     if (autoRoundTimer) { clearTimeout(autoRoundTimer); autoRoundTimer = null; }
@@ -16448,82 +16463,122 @@ var AiChat = (() => {
     if (sendBtn) sendBtn.disabled = false;
   }
 
-  function ensureUiTick() {
-    if (uiTickTimer) clearInterval(uiTickTimer);
-    if (!active && !(activeMultiRound && isAuthority)) return;
-    uiTickTimer = setInterval(() => {
-      if (!active && !(activeMultiRound && isAuthority)) { clearInterval(uiTickTimer); uiTickTimer = null; return; }
-      if (isAuthority && mode === 'quiz' && activeQuestion?.status === 'open' && !activeQuestion.followupPoll && activeQuestion.pollAvailableAt && Date.now() >= activeQuestion.pollAvailableAt) {
-        openQuestionFollowupPoll();
+  function runUiTick(forceUi = false) {
+    if (!active && !(activeMultiRound && isAuthority)) {
+      if (uiTickTimer) { clearInterval(uiTickTimer); uiTickTimer = null; }
+      return;
+    }
+    const now = Date.now();
+    // Authoritative deadline and timer progression stays completely decoupled from UI visibility.
+    if (isAuthority && mode === 'quiz' && activeQuestion?.status === 'open' && !activeQuestion.followupPoll && activeQuestion.pollAvailableAt && now >= activeQuestion.pollAvailableAt && (!activeQuestion.questionEndsAt || now < activeQuestion.questionEndsAt)) {
+      openQuestionFollowupPoll();
+    }
+    if (isAuthority && mode === 'quiz' && activeQuestion?.status === 'claimed' && activeQuestion.claimEndsAt && now >= activeQuestion.claimEndsAt + 150 && !judgingQuestionId) {
+      resolveQuizPenalty(
+        activeQuestion.claimedBy,
+        activeQuestion.claimedName || 'لاعب',
+        '⏰ انتهى وقت ' + (activeQuestion.claimedName || 'لاعب') + ' (15 ثانية) — خصم نقطة (-1)',
+      );
+    }
+    if (isAuthority && mode === 'quiz' && activeQuestion && ['open','claimed'].includes(activeQuestion.status) && activeQuestion.questionEndsAt && now >= activeQuestion.questionEndsAt) {
+      expireQuizQuestion(activeQuestion.id);
+    }
+    if (mode === 'autobus' && autoPhase === 'playing') {
+      const curAutoKey = currentAutobusRoundKey();
+      if (!isAuthority && autoGraceEndsAt > 0 && now >= autoGraceEndsAt && !autoSubmissions[myId()] && (!curAutoKey || autoLocalSubmittedKey !== curAutoKey) && players.some((p) => p.id === myId() && !p.leavingAt)) {
+        submitAutobus();
       }
-      if (isAuthority && mode === 'quiz' && activeQuestion && ['open','claimed'].includes(activeQuestion.status) && activeQuestion.questionEndsAt && Date.now() >= activeQuestion.questionEndsAt) {
-        expireQuizQuestion(activeQuestion.id);
+      if (isAuthority && autoGraceEndsAt > 0 && now >= autoGraceEndsAt + 250) {
+        hostJudgeAutobus();
       }
-      if (mode === 'autobus' && autoPhase === 'playing' && autoRoundEndsAt > 0 && Date.now() >= autoRoundEndsAt) {
-        const curAutoKey = currentAutobusRoundKey();
+      if (autoPhase === 'playing' && autoRoundEndsAt > 0 && now >= autoRoundEndsAt) {
         if (isAuthority) {
-          expireAutobusRound(autoRound, autoLetter);
+          const allSubmitted = players.filter((p) => !p.leavingAt).every((p) => Object.prototype.hasOwnProperty.call(autoSubmissions, p.id));
+          if (!isMulti || allSubmitted || now >= autoRoundEndsAt + 250) {
+            expireAutobusRound(autoRound, autoLetter);
+          }
         } else if (!autoSubmissions[myId()] && (!curAutoKey || autoLocalSubmittedKey !== curAutoKey) && players.some((p) => p.id === myId() && !p.leavingAt)) {
           submitAutobus();
         }
       }
-      if (!active || document.hidden) return;
-      if (players.some(p => p.leavingAt)) renderScoresBar();
-      if (mode === 'quiz' && activeQuestion && ['open','claimed'].includes(activeQuestion.status)) {
-        const qLeft = Math.max(0, Number(activeQuestion.questionEndsAt || 0) - Date.now());
-        const qTimer = $('aiQuestionTimerTxt');
-        if (qTimer) qTimer.textContent = '⏳ ' + Math.ceil(qLeft / 1000) + 'ث';
-        if (activeQuestion.status === 'open' && !activeQuestion.choicesVisible) {
-          const leftMs = Math.max(0, getChoiceDeadline() - Date.now());
-          const poll = activeQuestion.followupPoll;
-          const wait = $('aiChoiceWaitTxt');
-          const showBtn = $('aiShowChoicesBtn');
-          if (wait) {
-            if (!poll) {
-              wait.textContent = leftMs > 0
-                ? ('⏳ التصويت التلقائي بعد ' + Math.ceil(leftMs / 1000) + ' ثانية (أو يفتحه الهوست الآن)')
-                : '🗳️ التصويت جاهز';
-            } else if (!poll.resolved) {
-              wait.textContent = '🗳️ التصويت مفتوح الآن — القرار للأغلبية';
-            } else if (poll.tied) {
-              wait.textContent = '⚖️ انتهى التصويت بالتعادل';
-            } else {
-              wait.textContent = '✅ انتهى التصويت';
-            }
+    }
+
+    if (!active || (document.hidden && !forceUi)) return;
+    if (players.some(p => p.leavingAt)) renderScoresBar();
+    const pinnedWrap = $('aiPinnedWrap');
+    if (mode === 'quiz' && activeQuestion && ['open','claimed'].includes(activeQuestion.status) && !activeQuestion.expired && !winnerName) {
+      const qLeft = Math.max(0, Number(activeQuestion.questionEndsAt || 0) - Date.now());
+      const qTimer = pinnedWrap?.querySelector('#aiQuestionTimerTxt') || $('aiQuestionTimerTxt');
+      if (qTimer) qTimer.textContent = '⏳ ' + Math.ceil(qLeft / 1000) + 'ث';
+      if (activeQuestion.status === 'open' && !activeQuestion.choicesVisible) {
+        const leftMs = Math.max(0, getChoiceDeadline() - Date.now());
+        const poll = activeQuestion.followupPoll;
+        const wait = pinnedWrap?.querySelector('#aiChoiceWaitTxt') || $('aiChoiceWaitTxt');
+        const showBtn = pinnedWrap?.querySelector('#aiShowChoicesBtn') || $('aiShowChoicesBtn');
+        if (wait) {
+          if (!poll) {
+            wait.textContent = leftMs > 0
+              ? ('⏳ التصويت التلقائي بعد ' + Math.ceil(leftMs / 1000) + ' ثانية (أو يفتحه الهوست الآن)')
+              : '🗳️ التصويت جاهز';
+          } else if (!poll.resolved) {
+            wait.textContent = '🗳️ التصويت مفتوح الآن — القرار للأغلبية';
+          } else if (poll.tied) {
+            wait.textContent = '⚖️ انتهى التصويت بالتعادل';
+          } else {
+            wait.textContent = '✅ انتهى التصويت';
           }
-          if (showBtn) {
-            showBtn.style.display = (!isAuthority || (isMulti && !S.isHost)) ? 'none' : 'inline-flex';
-            showBtn.textContent = !poll
-              ? '🗳️ فتح تصويت الاختيارات'
-              : (!poll.resolved ? '✅ تأكيد التصويت الحالي' : '✅ التصويت مكتمل');
-          }
-        } else if (activeQuestion.status === 'claimed') {
-          const leftMs = Math.max(0, activeQuestion.claimEndsAt - Date.now());
-          const sec = (leftMs / 1000).toFixed(1) + 'ث';
-          const barTxt = $('aiAnswerTimerTxt');
-          if (barTxt) barTxt.textContent = sec;
         }
-      } else if (mode === 'autobus') {
-        const stLbl = $('aiAutoStateLbl');
-        if (stLbl) {
-          if (autoGraceEndsAt > 0) {
-            const leftSec = Math.max(0, Math.ceil((autoGraceEndsAt - Date.now()) / 1000));
-            stLbl.textContent = leftSec > 0 ? ('⏱️ باقي ' + leftSec + 'ث قبل التحكيم!') : '⏳ جاري التحكيم...';
-          } else if (autoPhase === 'playing' && autoRoundEndsAt > 0) {
-            const roundLeft = Math.max(0, Math.ceil((autoRoundEndsAt - Date.now()) / 1000));
-            stLbl.textContent = roundLeft > 0
-              ? ('⏱️ باقي ' + roundLeft + 'ث — اكتب كلمات بحرف "' + autoLetter + '"')
-              : '⏰ انتهى الوقت — جاري الإرسال والتحكيم...';
-          }
+        if (showBtn) {
+          showBtn.style.display = (!isAuthority || (isMulti && !S.isHost)) ? 'none' : 'inline-flex';
+          showBtn.textContent = !poll
+            ? '🗳️ فتح تصويت الاختيارات'
+            : (!poll.resolved ? '✅ تأكيد التصويت الحالي' : '✅ التصويت مكتمل');
+        }
+      } else if (activeQuestion.status === 'claimed') {
+        const leftMs = Math.max(0, Number(activeQuestion.claimEndsAt || 0) - Date.now());
+        const sec = (leftMs / 1000).toFixed(1) + 'ث';
+        const barTxt = $('aiAnswerTimerTxt');
+        if (barTxt) barTxt.textContent = sec;
+      }
+    } else if (mode === 'autobus') {
+      const stLbl = $('aiAutoStateLbl');
+      const nowUi = Date.now();
+      if (stLbl) {
+        if (autoGraceEndsAt > 0 && autoPhase === 'playing') {
+          const leftSec = Math.max(0, Math.ceil((autoGraceEndsAt - nowUi) / 1000));
+          stLbl.textContent = leftSec > 0 ? ('⏱️ باقي ' + leftSec + 'ث قبل التحكيم!') : '⏳ جاري التحكيم...';
+        } else if (autoPhase === 'playing' && autoRoundEndsAt > 0) {
+          const roundLeft = Math.max(0, Math.ceil((autoRoundEndsAt - nowUi) / 1000));
+          stLbl.textContent = roundLeft > 0
+            ? ('⏱️ باقي ' + roundLeft + 'ث — اكتب كلمات بحرف "' + autoLetter + '"')
+            : '⏰ انتهى الوقت — جاري الإرسال والتحكيم...';
         }
       }
-    }, 100);
+      if (autoPhase === 'playing' && ((autoRoundEndsAt > 0 && nowUi >= autoRoundEndsAt) || (autoGraceEndsAt > 0 && nowUi >= autoGraceEndsAt))) {
+        const grid = $('aiAutoInputsGrid');
+        if (grid) grid.querySelectorAll('input').forEach((inp) => { inp.disabled = true; });
+        const subBtn = $('aiAutoSubmitBtn');
+        if (subBtn) subBtn.disabled = true;
+      }
+    }
+  }
+
+  function ensureUiTick() {
+    if (!active && !(activeMultiRound && isAuthority)) {
+      if (uiTickTimer) { clearInterval(uiTickTimer); uiTickTimer = null; }
+      return;
+    }
+    if (uiTickTimer) return;
+    uiTickTimer = setInterval(() => runUiTick(false), 100);
   }
 
   function getSnapshot() {
+    stateSeq += 1;
     return {
       type: 'game:ai-state',
       round: S.round,
+      matchId,
+      stateSeq,
       mode,
       players,
       scores,
@@ -16532,6 +16587,7 @@ var AiChat = (() => {
       questionNumber,
       quizSettings: { categories: quizSettings.categories.slice(), targetScore: targetScore(), difficultySpan: quizSettings.difficultySpan },
       serverNow: Date.now(),
+      expiredQuestionIds: Array.from(expiredQuestionIds),
       activeQuestion: activeQuestion
         ? {
             id: activeQuestion.id,
@@ -16545,7 +16601,7 @@ var AiChat = (() => {
             attemptedIds: activeQuestion.attemptedIds.slice(),
             attemptCounts: { ...(activeQuestion.attemptCounts || {}) },
             questionEndsAt: Number(activeQuestion.questionEndsAt || 0),
-            expired: !!activeQuestion.expired,
+            expired: !!activeQuestion.expired || expiredQuestionIds.has(activeQuestion.id),
             choices: Array.isArray(activeQuestion.choices) ? activeQuestion.choices.slice() : [],
             choicesVisible: !!activeQuestion.choicesVisible,
             choicesAvailableAt: Number(activeQuestion.choicesAvailableAt || 0),
@@ -16578,16 +16634,78 @@ var AiChat = (() => {
     base.autoSubmissions = { ...autoSubmissions };
     base.autoJudgedRoundKey = autoJudgedRoundKey;
     base.autoScoredRoundKey = autoScoredRoundKey;
+    base.expiredQuestionIds = Array.from(expiredQuestionIds);
     if (base.activeQuestion && activeQuestion) {
       base.activeQuestion.canonicalAnswer = activeQuestion.canonicalAnswer || '';
     }
     return base;
   }
 
+  function scheduleQuizTimers() {
+    if (questionHostTimer) { clearTimeout(questionHostTimer); questionHostTimer = null; }
+    if (followupPollTimer) { clearTimeout(followupPollTimer); followupPollTimer = null; }
+    if (!isAuthority || mode !== 'quiz' || !activeQuestion || activeQuestion.expired || activeQuestion.status === 'closed' || winnerName) return;
+    const qIdSnap = activeQuestion.id;
+    const nowT = Date.now();
+    if (activeQuestion.questionEndsAt > 0) {
+      const qDelay = Math.max(0, Number(activeQuestion.questionEndsAt) - nowT) + 40;
+      questionHostTimer = setTimeout(() => {
+        questionHostTimer = null;
+        if (!activeQuestion || activeQuestion.id !== qIdSnap) return;
+        if (['open', 'claimed'].includes(activeQuestion.status)) expireQuizQuestion(qIdSnap);
+      }, qDelay);
+    }
+    if (activeQuestion.status === 'open' && !activeQuestion.followupPoll && activeQuestion.pollAvailableAt > 0) {
+      const pDelay = Math.max(0, Number(activeQuestion.pollAvailableAt) - nowT) + 25;
+      if (!activeQuestion.questionEndsAt || Number(activeQuestion.pollAvailableAt) < Number(activeQuestion.questionEndsAt)) {
+        followupPollTimer = setTimeout(() => {
+          followupPollTimer = null;
+          if (!activeQuestion || activeQuestion.id !== qIdSnap) return;
+          openQuestionFollowupPoll();
+        }, pDelay);
+      }
+    }
+  }
+
+  function armAuthorityTimersFromState() {
+    if (!isAuthority) return;
+    if (mode === 'quiz' && activeQuestion && !activeQuestion.expired && activeQuestion.status !== 'closed') {
+      if (!questionHostTimer && activeQuestion.questionEndsAt > 0) scheduleQuizTimers();
+      if (activeQuestion.status === 'claimed' && activeQuestion.claimEndsAt && !buzzHostTimer) {
+        const leftClaim = Math.max(0, Number(activeQuestion.claimEndsAt) - Date.now());
+        const qIdSnap = activeQuestion.id, cid = activeQuestion.claimedBy, cname = activeQuestion.claimedName || 'لاعب';
+        buzzHostTimer = setTimeout(() => {
+          buzzHostTimer = null;
+          if (!activeQuestion || activeQuestion.id !== qIdSnap) return;
+          if (activeQuestion.status !== 'claimed' || activeQuestion.claimedBy !== cid) return;
+          resolveQuizPenalty(cid, cname, '⏰ انتهى وقت ' + cname + ' (15 ثانية) — خصم نقطة (-1)');
+        }, leftClaim + 120);
+      }
+    }
+    if (mode === 'autobus' && autoPhase === 'playing') {
+      if (autoRoundEndsAt > 0 && !autoRoundTimer) scheduleAutoRoundTimer();
+      if (autoGraceEndsAt > 0 && !autoGraceTimer) {
+        const leftGrace = Math.max(0, autoGraceEndsAt - Date.now());
+        autoGraceTimer = setTimeout(() => {
+          autoGraceTimer = null;
+          hostJudgeAutobus();
+        }, leftGrace + 250);
+      }
+    }
+  }
+
   function syncAuthority() {
     isAuthority = !isMulti || S.isHost;
+    if (isAuthority && !matchId) {
+      matchId = lastRemoteMatchId || ('m_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7));
+    }
     if (isAuthority && players.length && !allowedAiIds.includes(myId())) {
       allowedAiIds.unshift(myId());
+    }
+    if (active || (activeMultiRound && isAuthority)) {
+      ensureUiTick();
+      armAuthorityTimersFromState();
+      runUiTick(false);
     }
   }
 
@@ -16599,7 +16717,13 @@ var AiChat = (() => {
     isAuthority = true;
     activeMultiRound = true;
     busy = false;
+    pendingAutobusJudge = false;
     judgingQuestionId = '';
+    if (snap.matchId) matchId = String(snap.matchId);
+    else if (!matchId) matchId = 'm_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+    stateSeq = Math.max(stateSeq, Number(snap.stateSeq || 0));
+    lastRemoteMatchId = '';
+    lastRemoteSeq = -1;
     if (snap.mode === 'quiz' || snap.mode === 'autobus') mode = snap.mode;
     players = Array.isArray(snap.players)
       ? snap.players.filter(p => p && S.members[p.id]).map(p => ({ ...p }))
@@ -16612,6 +16736,7 @@ var AiChat = (() => {
     askedMeta = Array.isArray(snap.askedMeta)
       ? snap.askedMeta.map(x => ({ text: String(x?.text || ''), canonicalAnswer: String(x?.canonicalAnswer || '') })).filter(x => x.text)
       : askedQuestions.map(t => ({ text: String(t || ''), canonicalAnswer: '' })).filter(x => x.text);
+    expiredQuestionIds = new Set(Array.isArray(snap.expiredQuestionIds) ? snap.expiredQuestionIds.map(String).filter(Boolean) : []);
     if (snap.quizSettings) quizSettings = { ...snap.quizSettings, categories: Array.isArray(snap.quizSettings.categories) ? snap.quizSettings.categories.slice() : quizSettings.categories };
     const sNow = Number(snap.serverNow || Date.now());
     if (snap.activeQuestion && typeof snap.activeQuestion === 'object') {
@@ -16623,6 +16748,14 @@ var AiChat = (() => {
       aq.choicesAvailableAt = Date.now() + Math.max(0, Number(aq.choicesAvailableAt || 0) - sNow);
       aq.localChoicesAvailableAt = aq.choicesAvailableAt;
       aq.pollAvailableAt = Date.now() + Math.max(0, Number(aq.pollAvailableAt || 0) - sNow);
+      if (aq.expired || (aq.id && expiredQuestionIds.has(aq.id))) {
+        aq.expired = true;
+        aq.status = 'closed';
+        aq.claimedBy = '';
+        aq.claimedName = '';
+        aq.claimEndsAt = 0;
+        if (aq.id) expiredQuestionIds.add(aq.id);
+      }
       if (aq.status === 'judging') aq.status = 'open';
       if (aq.status === 'claimed' && aq.claimEndsAt) {
         const leftClaim = Math.max(0, Number(aq.claimEndsAt) - sNow);
@@ -16638,7 +16771,11 @@ var AiChat = (() => {
         aq.claimEndsAt = 0;
       }
       if (aq.followupPoll && typeof aq.followupPoll === 'object') {
-        aq.followupPoll = { ...aq.followupPoll, votes: { ...(aq.followupPoll.votes || {}) } };
+        aq.followupPoll = {
+          ...aq.followupPoll,
+          endsAt: aq.followupPoll.endsAt ? (Date.now() + Math.max(0, Number(aq.followupPoll.endsAt) - sNow)) : aq.questionEndsAt,
+          votes: { ...(aq.followupPoll.votes || {}) },
+        };
       }
       activeQuestion = aq;
     } else {
@@ -16689,12 +16826,14 @@ var AiChat = (() => {
       autoGraceTimer = setTimeout(() => {
         autoGraceTimer = null;
         hostJudgeAutobus();
-      }, leftGrace + 120);
+      }, leftGrace + 250);
     } else {
       autoGraceEndsAt = 0;
     }
     if (Array.isArray(snap.recentMessages)) {
-      memory = snap.recentMessages.slice(-MEM_MAX);
+      memory = snap.recentMessages.slice(-MEM_MAX).map((m) => (
+        m && m.kind === 'question' && expiredQuestionIds.has(m.id) ? { ...m, expired: true } : m
+      ));
       saveMemory();
     }
     if (players.some(p => p.id === myId())) hasLeftGame = false;
@@ -16702,6 +16841,7 @@ var AiChat = (() => {
     syncLobbyUI();
     if (!active && players.some(p => p.id === myId())) openView();
     else { ensureUiTick(); render(); }
+    armAuthorityTimersFromState();
     broadcastState();
     if (resumeAutoJudging) {
       hostCallAiTurn('round_complete', myName(), '');
@@ -16714,6 +16854,16 @@ var AiChat = (() => {
       wsSendJson({ type: 'game:ai-host-snap', round: S.round || 1, snap: getAuthoritySnapshot() });
     }
     Net.broadcast(getSnapshot());
+  }
+
+  function sendStateTo(pid) {
+    if (!isMulti || !isAuthority || !pid) return;
+    Net.sendTo(pid, getSnapshot());
+  }
+
+  function requestSync() {
+    if (!isMulti || isAuthority || !S.connected || !S.approved) return;
+    Net.sendToHost({ type: 'game:sync-req', gameType: 'aichat' });
   }
 
   // مفاتيح Gemini لا تُضمّن في مصدر HTML؛ تُدخل من الواجهة وتُحفظ محليًا على جهاز المستخدم.
@@ -17190,11 +17340,18 @@ var AiChat = (() => {
     clearTimers();
     mode = nextMode || mode;
     busy = false;
+    pendingAutobusJudge = false;
     judgingQuestionId = '';
     questionNumber = 1;
     askedQuestions = [];
     askedMeta = [];
     activeQuestion = null;
+    expiredQuestionIds.clear();
+    if (isAuthority) {
+      matchId = 'm_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+    }
+    lastRemoteMatchId = '';
+    lastRemoteSeq = -1;
     autoRound = 1;
     autoLetter = '';
     autoCategories = DEFAULT_CATS.slice();
@@ -17214,6 +17371,7 @@ var AiChat = (() => {
     players.forEach((p) => { scores[p.id] = 0; });
     const pinned = $('aiPinnedWrap');
     if (pinned) { pinned.classList.remove('show'); pinned.replaceChildren(); }
+    if (active || (activeMultiRound && isAuthority)) ensureUiTick();
   }
 
   function setupParticipants(multi, humanIds) {
@@ -17466,12 +17624,18 @@ var AiChat = (() => {
     $('aiAutoLetter').textContent = autoLetter || '؟';
     $('aiAutoRoundLbl').textContent = 'الجولة ' + autoRound;
     const stLbl = $('aiAutoStateLbl');
-    if (stLbl && !autoGraceEndsAt) {
-      if (autoPhase === 'judging') stLbl.textContent = '⏳ الذكاء الاصطناعي بيصحح الإجابات...';
+    const nowPanel = Date.now();
+    if (stLbl) {
+      if (autoGraceEndsAt > 0 && autoPhase === 'playing') {
+        const leftSec = Math.max(0, Math.ceil((autoGraceEndsAt - nowPanel) / 1000));
+        stLbl.textContent = leftSec > 0 ? ('⏱️ باقي ' + leftSec + 'ث قبل التحكيم!') : '⏳ جاري التحكيم...';
+      } else if (autoPhase === 'judging') stLbl.textContent = '⏳ الذكاء الاصطناعي بيصحح الإجابات...';
       else if (autoPhase === 'done') stLbl.textContent = '✅ انتهت الجولة — اضغط جولة جديدة';
       else if (autoPhase === 'playing' && autoRoundEndsAt > 0) {
-        const roundLeft = Math.max(0, Math.ceil((autoRoundEndsAt - Date.now()) / 1000));
-        stLbl.textContent = '⏱️ باقي ' + roundLeft + 'ث — اكتب كلمات بحرف "' + autoLetter + '"';
+        const roundLeft = Math.max(0, Math.ceil((autoRoundEndsAt - nowPanel) / 1000));
+        stLbl.textContent = roundLeft > 0
+          ? ('⏱️ باقي ' + roundLeft + 'ث — اكتب كلمات بحرف "' + autoLetter + '"')
+          : '⏰ انتهى الوقت — جاري الإرسال والتحكيم...';
       } else if (autoLetter) stLbl.textContent = 'اكتب كلمات تبدأ بحرف "' + autoLetter + '"';
       else stLbl.textContent = 'في انتظار بدء الجولة';
     }
@@ -17499,7 +17663,8 @@ var AiChat = (() => {
       grid.replaceChildren(frag);
     }
 
-    const canPlay = autoPhase === 'playing' && players.some((p) => p.id === myId() && !p.leavingAt);
+    const timeExpired = autoPhase === 'playing' && ((autoRoundEndsAt > 0 && nowPanel >= autoRoundEndsAt) || (autoGraceEndsAt > 0 && nowPanel >= autoGraceEndsAt));
+    const canPlay = autoPhase === 'playing' && !timeExpired && players.some((p) => p.id === myId() && !p.leavingAt);
     const curRoundKey = currentAutobusRoundKey();
     const alreadySubmitted = !!autoSubmissions[myId()] || (!!curRoundKey && autoLocalSubmittedKey === curRoundKey);
     if (grid) {
@@ -17522,10 +17687,18 @@ var AiChat = (() => {
     const amClaimant =
       mode === 'quiz' &&
       activeQuestion &&
+      !activeQuestion.expired &&
       activeQuestion.status === 'claimed' &&
       activeQuestion.claimedBy === myId();
     const wasShown = bar.classList.contains('show');
     bar.classList.toggle('show', !!amClaimant);
+    if (amClaimant) {
+      const barTxt = $('aiAnswerTimerTxt');
+      if (barTxt) {
+        const leftMs = Math.max(0, Number(activeQuestion.claimEndsAt || 0) - Date.now());
+        barTxt.textContent = (leftMs / 1000).toFixed(1) + 'ث';
+      }
+    }
     if (amClaimant && !wasShown) {
       const inp = $('aiQuickAnswerInput');
       if (inp) {
@@ -17573,7 +17746,7 @@ var AiChat = (() => {
     }
 
     const isCurrentQuizQuestion = !!(activeQuestion && activeQuestion.id === m.id && mode === 'quiz');
-    const showTimer = isCurrentQuizQuestion && activeQuestion.status !== 'closed';
+    const showTimer = isCurrentQuizQuestion && activeQuestion.status !== 'closed' && !activeQuestion.expired && !expiredQuestionIds.has(activeQuestion.id) && !winnerName;
     if (showTimer) {
       const nextTimerText = '⏳ ' + Math.max(0, Math.ceil((Number(activeQuestion.questionEndsAt || 0) - Date.now()) / 1000)) + 'ث';
       if (!card._qtmEl) {
@@ -17845,6 +18018,7 @@ var AiChat = (() => {
       mode === 'quiz' &&
       activeQuestion &&
       !activeQuestion.expired &&
+      !expiredQuestionIds.has(activeQuestion.id) &&
       activeQuestion.status !== 'closed' &&
       !winnerName
     );
@@ -17931,7 +18105,7 @@ var AiChat = (() => {
     ) ? activeQuestion.followupPoll.id : '';
 
     const visibleEntries = memory.filter((m) => {
-      if (m.kind === 'question' && activeQuestion && activeQuestion.id === m.id && activeQuestion.expired) return false;
+      if (m.kind === 'question' && (m.expired || expiredQuestionIds.has(m.id) || (activeQuestion && activeQuestion.id === m.id && activeQuestion.expired))) return false;
       if (pinActiveQ && m.kind === 'question' && m.id === activeQuestion.id) return false;
       if (pinnedPollId && m.pollId === pinnedPollId) return false;
       return true;
@@ -18065,6 +18239,7 @@ var AiChat = (() => {
 
   function render() {
     if (!active) return;
+    if (!uiTickTimer) ensureUiTick();
     renderControls();
     renderScoresBar();
     renderAutobusPanel();
@@ -18091,8 +18266,7 @@ var AiChat = (() => {
     const pinned = $('aiPinnedWrap');
     if (pinned) { pinned.classList.remove('show'); pinned.replaceChildren(); }
     if (!(activeMultiRound && isAuthority && !winnerName)) {
-      clearInterval(uiTickTimer);
-      uiTickTimer = null;
+      if (uiTickTimer) { clearInterval(uiTickTimer); uiTickTimer = null; }
     }
     ScreenKeep.release();
     document.body.classList.remove('aichat-playing');
@@ -18104,6 +18278,7 @@ var AiChat = (() => {
     aiTurnEpoch++;
     clearTimers();
     activeMultiRound = false;
+    pendingAutobusJudge = false;
     $('aiWinModal')?.classList.remove('show');
     $('aiPermPop')?.classList.remove('show');
     $('aiSettingsModal')?.classList.remove('show');
@@ -18115,8 +18290,13 @@ var AiChat = (() => {
       scores = {};
       allowedAiIds = [];
       activeQuestion = null;
+      expiredQuestionIds.clear();
+      matchId = '';
+      lastRemoteMatchId = '';
+      lastRemoteSeq = -1;
       autoDrafts = {};
       autoRoundEndsAt = 0;
+      autoGraceEndsAt = 0;
       autoJudgedRoundKey = '';
       autoScoredRoundKey = '';
       autoLocalSubmittedKey = '';
@@ -18293,7 +18473,8 @@ var AiChat = (() => {
     if (!isAuthority || mode !== 'autobus' || autoPhase !== 'playing' || !autoRoundEndsAt) return;
     const expectedRound = autoRound;
     const expectedLetter = autoLetter;
-    const delay = Math.max(0, autoRoundEndsAt - Date.now()) + 80;
+    const margin = isMulti ? 250 : 40;
+    const delay = Math.max(0, autoRoundEndsAt - Date.now()) + margin;
     autoRoundTimer = setTimeout(() => {
       autoRoundTimer = null;
       expireAutobusRound(expectedRound, expectedLetter);
@@ -18305,6 +18486,8 @@ var AiChat = (() => {
     if (expectedRound !== autoRound || normalizeAutobusLetter(expectedLetter) !== normalizeAutobusLetter(autoLetter)) return;
     const rKey = currentAutobusRoundKey();
     if (!rKey || autoJudgedRoundKey === rKey || autoScoredRoundKey === rKey) return;
+    if (autoRoundTimer) { clearTimeout(autoRoundTimer); autoRoundTimer = null; }
+    if (autoGraceTimer) { clearTimeout(autoGraceTimer); autoGraceTimer = null; }
     players.forEach((p) => {
       if (p.leavingAt || Object.prototype.hasOwnProperty.call(autoSubmissions, p.id)) return;
       if (p.id === myId()) {
@@ -18431,7 +18614,8 @@ var AiChat = (() => {
             qNum: questionNumber,
             difficulty: requestedDifficulty,
           });
-          const choicesAvailableAt = Date.now() + 15000;
+          const nowQ = Date.now();
+          const choicesAvailableAt = nowQ + 15000;
           activeQuestion = {
             id: qId,
             number: questionNumber,
@@ -18448,11 +18632,14 @@ var AiChat = (() => {
             claimEndsAt: 0,
             attemptedIds: [],
             attemptCounts: {},
-            questionEndsAt: Date.now() + QUESTION_MS,
-            pollAvailableAt: Date.now() + 15000,
+            questionEndsAt: nowQ + QUESTION_MS,
+            expired: false,
+            pollAvailableAt: nowQ + 15000,
             followupPoll: null,
           };
           questionNumber += 1;
+          scheduleQuizTimers();
+          ensureUiTick();
         } else {
           if (data.reply) pushMessage({ sender: 'ميمي', text: data.reply, kind: 'ai' });
           if (
@@ -18486,6 +18673,15 @@ var AiChat = (() => {
               if (topWinner) {
                 winnerId = topWinner.id;
                 winnerName = topWinner.name;
+                if (buzzHostTimer) { clearTimeout(buzzHostTimer); buzzHostTimer = null; }
+                if (questionHostTimer) { clearTimeout(questionHostTimer); questionHostTimer = null; }
+                cancelQuestionFollowupPoll();
+                if (activeQuestion && activeQuestion.status !== 'closed') {
+                  activeQuestion.status = 'closed';
+                  activeQuestion.claimedBy = '';
+                  activeQuestion.claimedName = '';
+                  activeQuestion.claimEndsAt = 0;
+                }
                 pushMessage({ sender: 'النظام', text: '🏆 مبروك ' + topWinner.name + ' وصل لـ ' + targetScore() + ' نقاط وكسب التحدي!', kind: 'sys' });
               }
             }
@@ -18493,6 +18689,9 @@ var AiChat = (() => {
         }
       } else {
         if (action === 'start' || action === 'next') {
+          if (autoRoundTimer) { clearTimeout(autoRoundTimer); autoRoundTimer = null; }
+          if (autoGraceTimer) { clearTimeout(autoGraceTimer); autoGraceTimer = null; }
+          pendingAutobusJudge = false;
           if (prePickedAuto?.cycleReset) usedLetters = [];
           autoLetter = prePickedAuto ? prePickedAuto.letter : (normalizeAutobusLetter(data.letter) || 'ا');
           autoCategories = Array.isArray(data.categories) && data.categories.length ? data.categories : DEFAULT_CATS.slice();
@@ -18506,6 +18705,7 @@ var AiChat = (() => {
           autoRoundEndsAt = Date.now() + AUTOBUS_ROUND_MS;
           autoPhase = 'playing';
           autobusOpen = true;
+          ensureUiTick();
           scheduleAutoRoundTimer();
           if (data.reply) pushMessage({ sender: 'ميمي', text: data.reply, kind: 'ai' });
           pushMessage({
@@ -18516,6 +18716,7 @@ var AiChat = (() => {
         } else if (action === 'round_complete') {
           if (autoRoundTimer) { clearTimeout(autoRoundTimer); autoRoundTimer = null; }
           if (autoGraceTimer) { clearTimeout(autoGraceTimer); autoGraceTimer = null; }
+          pendingAutobusJudge = false;
           const rKey = currentAutobusRoundKey();
           autoPhase = 'done';
           autoGraceEndsAt = 0;
@@ -18556,6 +18757,10 @@ var AiChat = (() => {
         busy = false;
         render();
         broadcastState();
+        if (pendingAutobusJudge && mode === 'autobus' && autoPhase === 'judging' && action !== 'round_complete') {
+          pendingAutobusJudge = false;
+          hostCallAiTurn('round_complete', myName(), '');
+        }
       }
     }
   }
@@ -18576,11 +18781,16 @@ var AiChat = (() => {
   function hostTriggerNext() {
     if (!isAuthority || busy || judgingQuestionId || activeQuestion?.status === 'judging') return;
     if (buzzHostTimer) { clearTimeout(buzzHostTimer); buzzHostTimer = null; }
+    if (questionHostTimer) { clearTimeout(questionHostTimer); questionHostTimer = null; }
+    if (autoRoundTimer) { clearTimeout(autoRoundTimer); autoRoundTimer = null; }
     if (autoGraceTimer) { clearTimeout(autoGraceTimer); autoGraceTimer = null; }
     if (mode === 'quiz') {
       cancelQuestionFollowupPoll();
       if (activeQuestion && activeQuestion.status !== 'closed') {
         activeQuestion.status = 'closed';
+        activeQuestion.claimedBy = '';
+        activeQuestion.claimedName = '';
+        activeQuestion.claimEndsAt = 0;
       }
       hostCallAiTurn(activeQuestion ? 'next' : 'start', myName(), '');
     } else {
@@ -18659,6 +18869,7 @@ var AiChat = (() => {
         return;
       }
       if (asksForQuestion) {
+        if (questionHostTimer) { clearTimeout(questionHostTimer); questionHostTimer = null; }
         cancelQuestionFollowupPoll();
         if (activeQuestion && activeQuestion.status !== 'closed') activeQuestion.status='closed';
         const questionRequestPrompt = 'هذا طلب مباشر من اللاعب لإنشاء سؤال مسابقة ووضعه في بطاقة السؤال التفاعلية. طلب اللاعب بالنص: ' + cleanedPrompt + '. أنشئ السؤال الآن في الموضوع الذي حدده اللاعب إن وُجد، وأعد JSON السؤال فقط دون تمهيد دردشة أو سؤال اللاعب إن كان جاهزاً.';
@@ -18710,17 +18921,24 @@ var AiChat = (() => {
   }
 
   function expireQuizQuestion(qId){
-    if(!isAuthority || !activeQuestion || activeQuestion.id!==qId || activeQuestion.status==='closed') return;
+    if(!isAuthority || mode!=='quiz' || !activeQuestion || activeQuestion.id!==qId || activeQuestion.status==='closed' || activeQuestion.expired) return;
     if(buzzHostTimer){clearTimeout(buzzHostTimer);buzzHostTimer=null;}
+    if(questionHostTimer){clearTimeout(questionHostTimer);questionHostTimer=null;}
     cancelQuestionFollowupPoll();
     activeQuestion.status='closed'; activeQuestion.expired=true; activeQuestion.claimedBy=''; activeQuestion.claimedName=''; activeQuestion.claimEndsAt=0;
+    expiredQuestionIds.add(qId);
+    let memChanged=false;
+    memory.forEach((m)=>{ if(m && m.id===qId && m.kind==='question' && !m.expired){ m.expired=true; memChanged=true; } });
+    if(memChanged) saveMemory();
     pushMessage({sender:'ميمي',text:'⏰ انتهت مدة السؤال (50 ثانية). ننتقل للسؤال التالي لما الهوست يضغط «سؤال جديد».',kind:'ai'});
     if(activeQuestion.canonicalAnswer) pushMessage({sender:'الإجابة',text:'💡 الإجابة الصحيحة: '+activeQuestion.canonicalAnswer,kind:'ai'});
     render(); broadcastState();
   }
 
   function openQuestionFollowupPoll() {
-    if (!isAuthority || !activeQuestion || activeQuestion.status !== 'open' || activeQuestion.followupPoll) return;
+    if(followupPollTimer){clearTimeout(followupPollTimer);followupPollTimer=null;}
+    if (!isAuthority || mode !== 'quiz' || !activeQuestion || activeQuestion.status !== 'open' || activeQuestion.expired || activeQuestion.followupPoll) return;
+    if (activeQuestion.questionEndsAt && Date.now() >= activeQuestion.questionEndsAt) return;
     const pollId = 'poll_' + activeQuestion.id + '_' + Date.now();
     activeQuestion.followupPoll = { id: pollId, votes: {}, endsAt: Number(activeQuestion.questionEndsAt || (Date.now()+QUESTION_MS)), resolved: false, tied: false };
     pushMessage({
@@ -18780,6 +18998,8 @@ var AiChat = (() => {
     activeQuestion.followupPoll.tied = false;
     pushMessage({ sender: 'ميمي', text: decision === 'next' ? '🗳️ الأغلبية اختارت تغيير السؤال.' : '🗳️ الأغلبية اختارت عرض الاختيارات.', kind: 'ai' });
     if (decision === 'next') {
+      if (buzzHostTimer) { clearTimeout(buzzHostTimer); buzzHostTimer = null; }
+      if (questionHostTimer) { clearTimeout(questionHostTimer); questionHostTimer = null; }
       activeQuestion.status = 'closed';
       render();
       broadcastState();
@@ -18794,7 +19014,8 @@ var AiChat = (() => {
   }
 
   async function handleAiDirectedQuestionAnswer(pid, pname, answerText) {
-    if (!isAuthority || mode !== 'quiz' || !activeQuestion || judgingQuestionId || busy || !String(answerText || '').trim()) return false;
+    if (!isAuthority || mode !== 'quiz' || !activeQuestion || activeQuestion.expired || judgingQuestionId || busy || !String(answerText || '').trim()) return false;
+    if (activeQuestion.questionEndsAt && Date.now() >= activeQuestion.questionEndsAt) { expireQuizQuestion(activeQuestion.id); return false; }
     if (activeQuestion.status !== 'open' && !(activeQuestion.status === 'claimed' && activeQuestion.claimedBy === pid)) return false;
     if (!quizCanAnswer(pid)) return false;
     if (buzzHostTimer) { clearTimeout(buzzHostTimer); buzzHostTimer = null; }
@@ -18809,37 +19030,45 @@ var AiChat = (() => {
   }
 
   function resolveQuizPenalty(pid, pname, reasonMsg) {
-    if (!activeQuestion || !players.some(p => p.id === pid) || !quizCanAnswer(pid)) return;
+    if (!isAuthority || !activeQuestion || activeQuestion.status === 'closed' || activeQuestion.expired || !players.some(p => p.id === pid) || !quizCanAnswer(pid)) return;
     if (buzzHostTimer) { clearTimeout(buzzHostTimer); buzzHostTimer = null; }
     const usedNow = recordQuizAttempt(pid);
     scores[pid] = (scores[pid] || 0) - 1;
+    const livePlayers = players.filter(p => !p.leavingAt);
+    const allExhausted = livePlayers.length>0 && livePlayers.every(p => !quizCanAnswer(p.id));
+    const questionTimedOut = !!(activeQuestion.questionEndsAt && Date.now() >= activeQuestion.questionEndsAt);
     // Do not echo AI judge feedback here: it may disclose the canonical answer.
     const penaltyText = (reasonMsg && reasonMsg !== 'wrong-answer')
       ? reasonMsg
-      : ('❌ إجابة غير صحيحة يا ' + pname + ' — تم خصم نقطة واحدة (-1). السؤال ما زال مفتوحًا لباقي اللاعبين ومحاولتك المتبقية إن وجدت.');
+      : ((allExhausted || questionTimedOut)
+          ? ('❌ إجابة غير صحيحة يا ' + pname + ' — تم خصم نقطة واحدة (-1).')
+          : ('❌ إجابة غير صحيحة يا ' + pname + ' — تم خصم نقطة واحدة (-1). السؤال ما زال مفتوحًا لباقي اللاعبين ومحاولتك المتبقية إن وجدت.'));
     pushMessage({ sender: 'التحكيم', text: penaltyText, kind: 'sys' });
 
-    const livePlayers = players.filter(p => !p.leavingAt);
-    const allExhausted = livePlayers.length>0 && livePlayers.every(p => !quizCanAnswer(p.id));
     activeQuestion.status = 'open';
     activeQuestion.claimedBy = '';
     activeQuestion.claimedName = '';
     activeQuestion.claimEndsAt = 0;
-    if (usedNow >= MAX_QUIZ_ATTEMPTS) pushMessage({ sender:'ميمي', text:'استخدمت محاولتيك يا '+pname+'؛ لم يعد بإمكانك الإجابة على هذا السؤال، لكن تقدر تشارك في التصويت.', kind:'ai' });
+    if (usedNow >= MAX_QUIZ_ATTEMPTS && !allExhausted && !questionTimedOut) {
+      pushMessage({ sender:'ميمي', text:'استخدمت محاولتيك يا '+pname+'؛ لم يعد بإمكانك الإجابة على هذا السؤال، لكن تقدر تشارك في التصويت.', kind:'ai' });
+    }
     if(allExhausted){
+      if (questionHostTimer) { clearTimeout(questionHostTimer); questionHostTimer = null; }
       cancelQuestionFollowupPoll();
       activeQuestion.status='closed';
       if(activeQuestion.canonicalAnswer) pushMessage({sender:'الإجابة',text:'💡 الإجابة الصحيحة: '+activeQuestion.canonicalAnswer,kind:'ai'});
-    } else {
-      // التصويت العام يبدأ تلقائيًا بعد 15 ثانية من بداية السؤال، وليس مع كل إجابة خاطئة.
+    } else if (questionTimedOut) {
+      expireQuizQuestion(activeQuestion.id);
+      return;
     }
     render();
     broadcastState();
   }
 
   function handleQuizChoice(pid, choiceIndex, qId) {
-    if (!isAuthority || mode !== 'quiz' || !activeQuestion || activeQuestion.id !== qId || judgingQuestionId) return;
+    if (!isAuthority || mode !== 'quiz' || !activeQuestion || activeQuestion.id !== qId || activeQuestion.expired || judgingQuestionId) return;
     if (winnerName || activeQuestion.status !== 'open' || !activeQuestion.choicesVisible) return;
+    if (activeQuestion.questionEndsAt && Date.now() >= activeQuestion.questionEndsAt) { expireQuizQuestion(activeQuestion.id); return; }
     if (!players.some(p => p.id === pid && !p.leavingAt) || !quizCanAnswer(pid)) return;
     if (!Number.isInteger(choiceIndex) || choiceIndex < 0 || choiceIndex >= activeQuestion.choices.length) return;
 
@@ -18851,6 +19080,8 @@ var AiChat = (() => {
       return;
     }
 
+    if (buzzHostTimer) { clearTimeout(buzzHostTimer); buzzHostTimer = null; }
+    if (questionHostTimer) { clearTimeout(questionHostTimer); questionHostTimer = null; }
     cancelQuestionFollowupPoll();
     recordQuizAttempt(pid);
     scores[pid] = (scores[pid] || 0) + 1;
@@ -18869,8 +19100,9 @@ var AiChat = (() => {
   }
 
   function handleBuzzClaim(pid, pname) {
-    if (!isAuthority || mode !== 'quiz' || !activeQuestion || winnerName || judgingQuestionId) return;
+    if (!isAuthority || mode !== 'quiz' || !activeQuestion || activeQuestion.expired || winnerName || judgingQuestionId) return;
     if (activeQuestion.status !== 'open') return;
+    if (activeQuestion.questionEndsAt && Date.now() >= activeQuestion.questionEndsAt) { expireQuizQuestion(activeQuestion.id); return; }
     if (!players.some((p) => p.id === pid && !p.leavingAt)) return;
     if (!quizCanAnswer(pid)) return;
 
@@ -18907,7 +19139,7 @@ var AiChat = (() => {
   }
 
   async function handleQuizAnswerSubmit(pid, pname, answerText, alreadyInChat = false) {
-    if (!isAuthority || mode !== 'quiz' || !activeQuestion || judgingQuestionId || busy) return;
+    if (!isAuthority || mode !== 'quiz' || !activeQuestion || activeQuestion.expired || judgingQuestionId || busy) return;
     if (activeQuestion.status !== 'claimed' || activeQuestion.claimedBy !== pid || !quizCanAnswer(pid)) return;
     const cleanAns = String(answerText || '').trim().slice(0, 300);
     if (!cleanAns) return;
@@ -18917,6 +19149,7 @@ var AiChat = (() => {
     }
 
     if (buzzHostTimer) { clearTimeout(buzzHostTimer); buzzHostTimer = null; }
+    const reqEpoch = aiTurnEpoch;
     const judgedQuestionId = activeQuestion.id;
     judgingQuestionId = judgedQuestionId;
     activeQuestion.status = 'judging';
@@ -18932,10 +19165,11 @@ var AiChat = (() => {
         playerAnswer: cleanAns,
       });
 
-      if (!activeQuestion || activeQuestion.id !== judgedQuestionId || activeQuestion.status !== 'judging') return;
+      if (reqEpoch !== aiTurnEpoch || !activeQuestion || activeQuestion.id !== judgedQuestionId || activeQuestion.status !== 'judging') return;
       const verdictFlag = verdict?.correct ?? verdict?.isCorrect ?? verdict?.is_correct;
       const verdictCorrect = verdictFlag === true || verdictFlag === 1 || String(verdictFlag).toLowerCase() === 'true' || String(verdictFlag).toLowerCase() === 'correct' || (verdictFlag == null && normalizeQuizChoice(cleanAns) === normalizeQuizChoice(activeQuestion.canonicalAnswer));
       if (verdictCorrect) {
+        if (questionHostTimer) { clearTimeout(questionHostTimer); questionHostTimer = null; }
         cancelQuestionFollowupPoll();
         recordQuizAttempt(pid);
         scores[pid] = (scores[pid] || 0) + 1;
@@ -18967,25 +19201,33 @@ var AiChat = (() => {
         );
       }
     } catch (err) {
+      if (reqEpoch !== aiTurnEpoch) return;
       if (err && err.status === 401) {
         sessionToken = '';
         syncLobbyUI();
-      }
-      if (activeQuestion && activeQuestion.id === judgedQuestionId) {
-        activeQuestion.status = 'open';
-        activeQuestion.claimedBy = '';
-        activeQuestion.claimedName = '';
-        activeQuestion.claimEndsAt = 0;
       }
       pushMessage({
         sender: 'تنبيه',
         text: err?.message || 'تعذر تصحيح الإجابة من السيرفر',
         kind: 'err',
       });
+      if (activeQuestion && activeQuestion.id === judgedQuestionId && activeQuestion.status === 'judging') {
+        activeQuestion.status = 'open';
+        activeQuestion.claimedBy = '';
+        activeQuestion.claimedName = '';
+        activeQuestion.claimEndsAt = 0;
+        if (activeQuestion.questionEndsAt && Date.now() >= activeQuestion.questionEndsAt) {
+          expireQuizQuestion(activeQuestion.id);
+          return;
+        }
+      }
       render();
       broadcastState();
     } finally {
-      if (judgingQuestionId === judgedQuestionId) judgingQuestionId = '';
+      if (reqEpoch === aiTurnEpoch && judgingQuestionId === judgedQuestionId) {
+        judgingQuestionId = '';
+        render();
+      }
     }
   }
 
@@ -19045,17 +19287,23 @@ var AiChat = (() => {
     }
 
     if (isFirst) {
-      autoGraceEndsAt = Date.now() + 5000;
+      const nowSub = Date.now();
+      const roundLeft = autoRoundEndsAt > 0 ? Math.max(0, autoRoundEndsAt - nowSub) : 5000;
+      const graceMs = Math.min(5000, roundLeft);
+      autoGraceEndsAt = nowSub + graceMs;
+      const graceDisplaySec = Math.max(1, Math.ceil(graceMs / 1000));
       pushMessage({
         sender: 'النظام',
-        text: '🛑 ' + pname + ' ضغط أتوبيس كومبليت! باقي 5 ثواني لإرسال الإجابات',
+        text: graceMs > 0
+          ? ('🛑 ' + pname + ' ضغط أتوبيس كومبليت! باقي ' + graceDisplaySec + ' ثواني لإرسال الإجابات')
+          : ('🛑 ' + pname + ' ضغط أتوبيس كومبليت! جاري التحكيم...'),
         kind: 'sys',
       });
       if (autoGraceTimer) clearTimeout(autoGraceTimer);
       autoGraceTimer = setTimeout(() => {
         autoGraceTimer = null;
         hostJudgeAutobus();
-      }, 5200);
+      }, graceMs + 250);
     }
     render();
     broadcastState();
@@ -19108,7 +19356,8 @@ var AiChat = (() => {
     autoRoundEndsAt = 0;
     render();
     broadcastState();
-    hostCallAiTurn('round_complete', myName(), '');
+    if (busy) pendingAutobusJudge = true;
+    else hostCallAiTurn('round_complete', myName(), '');
   }
 
   function toggleAutobusPanel() {
@@ -19203,11 +19452,45 @@ var AiChat = (() => {
     }
   }
 
+  function resolveRemoteDeadline(prevLocal, serverDeadline, serverNow, sameContext) {
+    const raw = Number(serverDeadline || 0);
+    if (!(raw > 0)) return 0;
+    const remaining = Math.max(0, raw - Number(serverNow || Date.now()));
+    const computed = Date.now() + remaining;
+    if (sameContext && prevLocal > 0 && Math.abs(computed - prevLocal) < 1500) {
+      return Math.min(prevLocal, computed);
+    }
+    return computed;
+  }
+
   function onRemoteState(data) {
-    if (S.isHost) return;
+    if (S.isHost || !data || typeof data !== 'object') return;
+    const incomingMatchId = String(data.matchId || '');
+    const incomingSeq = Number.isFinite(Number(data.stateSeq)) ? Number(data.stateSeq) : null;
+    if (incomingMatchId) {
+      if (lastRemoteMatchId && incomingMatchId === lastRemoteMatchId && incomingSeq !== null && incomingSeq <= lastRemoteSeq) {
+        return;
+      }
+      if (lastRemoteMatchId && incomingMatchId !== lastRemoteMatchId) {
+        expiredQuestionIds.clear();
+        lastRemoteSeq = -1;
+      }
+      lastRemoteMatchId = incomingMatchId;
+      matchId = incomingMatchId;
+      if (incomingSeq !== null) lastRemoteSeq = incomingSeq;
+    } else if (incomingSeq !== null) {
+      if (incomingSeq <= lastRemoteSeq) return;
+      lastRemoteSeq = incomingSeq;
+    }
+
+    const serverNow = Number(data.serverNow || Date.now());
     if (data.mode === 'quiz' || data.mode === 'autobus') mode = data.mode;
     if (Array.isArray(data.players)) {
-      players = data.players.slice();
+      players = data.players.map((p) => (
+        p && p.leavingAt
+          ? { ...p, leavingAt: Date.now() + Math.max(0, Number(p.leavingAt) - serverNow) }
+          : { ...p }
+      ));
       if (players.some(p => p.id === myId() && !p.leavingAt)) hasLeftGame = false;
     }
     if (data.scores && typeof data.scores === 'object') scores = { ...data.scores };
@@ -19215,46 +19498,68 @@ var AiChat = (() => {
     busy = !!data.busy;
     if (Number.isInteger(data.questionNumber)) questionNumber = data.questionNumber;
     if (data.quizSettings && Array.isArray(data.quizSettings.categories) && data.quizSettings.categories.some(x=>QUIZ_CATEGORY_OPTIONS.includes(x))) quizSettings = { categories:data.quizSettings.categories.filter(x=>QUIZ_CATEGORY_OPTIONS.includes(x)), targetScore:[5,10,15].includes(Number(data.quizSettings.targetScore))?Number(data.quizSettings.targetScore):10, difficultySpan:[3,5,10,15].includes(Number(data.quizSettings.difficultySpan))?Number(data.quizSettings.difficultySpan):5 };
+    if (Array.isArray(data.expiredQuestionIds)) {
+      data.expiredQuestionIds.forEach((id) => { if (id) expiredQuestionIds.add(String(id)); });
+    }
     if (data.activeQuestion && typeof data.activeQuestion === 'object') {
+      const prevQ = activeQuestion;
       const aq = { ...data.activeQuestion };
+      if (aq.expired && aq.id) expiredQuestionIds.add(String(aq.id));
+      const sameQ = !!(prevQ && prevQ.id === aq.id);
+      const sameClaim = sameQ && prevQ.status === 'claimed' && aq.status === 'claimed' && prevQ.claimedBy === aq.claimedBy;
       aq.attemptedIds = Array.isArray(aq.attemptedIds) ? aq.attemptedIds.slice() : [];
       aq.attemptCounts = aq.attemptCounts && typeof aq.attemptCounts==='object' ? {...aq.attemptCounts} : {};
-      const serverNow = Number(data.serverNow || Date.now());
-      const qRemaining = Math.max(0, Number(aq.questionEndsAt || 0) - serverNow);
-      aq.questionEndsAt = Date.now() + qRemaining;
-      if (aq.claimEndsAt) aq.claimEndsAt = Date.now() + Math.max(0, Number(aq.claimEndsAt) - serverNow);
-      aq.pollAvailableAt = Date.now() + Math.max(0, Number(aq.pollAvailableAt || 0) - serverNow);
+      aq.questionEndsAt = resolveRemoteDeadline(prevQ?.questionEndsAt || 0, aq.questionEndsAt, serverNow, sameQ);
+      aq.claimEndsAt = aq.claimEndsAt ? resolveRemoteDeadline(prevQ?.claimEndsAt || 0, aq.claimEndsAt, serverNow, sameClaim) : 0;
+      aq.pollAvailableAt = resolveRemoteDeadline(prevQ?.pollAvailableAt || 0, aq.pollAvailableAt, serverNow, sameQ);
       aq.choices = Array.isArray(aq.choices) ? aq.choices.slice(0, 4) : [];
       aq.choicesVisible = !!aq.choicesVisible;
       aq.soloRetryAvailable = !!aq.soloRetryAvailable;
-      if (aq.followupPoll && typeof aq.followupPoll === 'object') aq.followupPoll = { ...aq.followupPoll, votes: { ...(aq.followupPoll.votes || {}) } };
-      const remaining = Math.max(0, Number(aq.choicesAvailableAt || 0) - serverNow);
-      aq.localChoicesAvailableAt = Date.now() + remaining;
+      if (aq.followupPoll && typeof aq.followupPoll === 'object') {
+        aq.followupPoll = {
+          ...aq.followupPoll,
+          endsAt: aq.followupPoll.endsAt ? resolveRemoteDeadline(prevQ?.followupPoll?.endsAt || 0, aq.followupPoll.endsAt, serverNow, sameQ) : aq.questionEndsAt,
+          votes: { ...(aq.followupPoll.votes || {}) },
+        };
+      }
+      aq.localChoicesAvailableAt = resolveRemoteDeadline(prevQ?.localChoicesAvailableAt || 0, aq.choicesAvailableAt, serverNow, sameQ);
+      if (aq.id && expiredQuestionIds.has(String(aq.id))) {
+        aq.expired = true;
+        aq.status = 'closed';
+        aq.claimedBy = '';
+        aq.claimedName = '';
+        aq.claimEndsAt = 0;
+      }
       activeQuestion = aq;
     } else {
       activeQuestion = null;
     }
+    const prevAutoKey = currentAutobusRoundKey();
+    const prevAutoPhase = autoPhase;
     if (Number.isInteger(data.autoRound)) autoRound = data.autoRound;
     autoLetter = String(data.autoLetter || '');
     if (Array.isArray(data.autoCategories) && data.autoCategories.length) autoCategories = data.autoCategories.slice();
     if (Array.isArray(data.usedLetters)) usedLetters = data.usedLetters.slice();
     autoPhase = String(data.autoPhase || 'idle');
     const nextAutoKey = currentAutobusRoundKey();
+    const sameAutoRound = !!(prevAutoKey && nextAutoKey === prevAutoKey && prevAutoPhase === 'playing' && autoPhase === 'playing');
     if (autoPhase !== 'playing' || (autoLocalSubmittedKey && nextAutoKey !== autoLocalSubmittedKey)) {
       autoLocalSubmittedKey = '';
     }
-    const prevGrace = autoGraceEndsAt;
     const rawGrace = Number(data.autoGraceEndsAt || 0);
-    const clockBase = Number(data.serverNow || Date.now());
-    autoGraceEndsAt = rawGrace > 0 ? (Date.now() + Math.max(0, rawGrace - clockBase)) : 0;
+    autoGraceEndsAt = (rawGrace > 0 && autoPhase === 'playing')
+      ? resolveRemoteDeadline(sameAutoRound ? autoGraceEndsAt : 0, rawGrace, serverNow, sameAutoRound && autoGraceEndsAt > 0)
+      : 0;
     const rawAutoEnd = Number(data.autoRoundEndsAt || 0);
-    autoRoundEndsAt = rawAutoEnd > 0 && autoPhase === 'playing' ? (Date.now() + Math.max(0, rawAutoEnd - clockBase)) : 0;
+    autoRoundEndsAt = (rawAutoEnd > 0 && autoPhase === 'playing')
+      ? resolveRemoteDeadline(sameAutoRound ? autoRoundEndsAt : 0, rawAutoEnd, serverNow, sameAutoRound && autoRoundEndsAt > 0)
+      : 0;
     if (Array.isArray(data.submittedIds)) {
       const nextSub = {};
       data.submittedIds.forEach((id) => { nextSub[id] = true; });
       autoSubmissions = nextSub;
       if (autoSubmissions[myId()] && nextAutoKey) autoLocalSubmittedKey = nextAutoKey;
-      if (autoGraceEndsAt > 0 && prevGrace === 0 && !autoSubmissions[myId()] && (!nextAutoKey || autoLocalSubmittedKey !== nextAutoKey) && autoPhase === 'playing') {
+      if (autoGraceEndsAt > 0 && Date.now() >= autoGraceEndsAt && !autoSubmissions[myId()] && (!nextAutoKey || autoLocalSubmittedKey !== nextAutoKey) && autoPhase === 'playing') {
         submitAutobus();
       }
     }
@@ -19264,7 +19569,11 @@ var AiChat = (() => {
       askedQuestions = data.askedQuestions.slice();
     }
     if (Array.isArray(data.recentMessages)) {
-      memory = data.recentMessages.slice(-MEM_MAX);
+      memory = data.recentMessages.slice(-MEM_MAX).map((m) => (
+        m && m.kind === 'question' && (m.expired || expiredQuestionIds.has(String(m.id)))
+          ? { ...m, expired: true }
+          : m
+      ));
       saveMemory();
       if (chatSendPending && memory.some(m => m.senderId === myId() && m.text === chatPendingText)) {
         chatSendPending = false; chatPendingText = '';
@@ -19272,7 +19581,7 @@ var AiChat = (() => {
         const sendBtn = $('aiSendBtn'); if (sendBtn) sendBtn.disabled = false;
       }
     }
-    if (active) render();
+    if (active) { ensureUiTick(); render(); }
   }
 
   function onMemberJoined(id, name) {
@@ -19409,6 +19718,16 @@ var AiChat = (() => {
 
   refreshAuthStatus();
 
+  function onVisibilityChange() {
+    if (document.hidden) return;
+    if (active) ScreenKeep.acquire();
+    if (active || (activeMultiRound && isAuthority)) {
+      ensureUiTick();
+      runUiTick(true);
+      if (active) render();
+    }
+  }
+
   return {
     get active() { return active; },
     getMode: () => mode,
@@ -19448,6 +19767,9 @@ var AiChat = (() => {
     onRemoteState,
     restoreSnapshot,
     syncAuthority,
+    sendStateTo,
+    requestSync,
+    onVisibilityChange,
     onMemberJoined,
     onPlayerLeaving,
     onPlayerRejoined,
@@ -19463,14 +19785,24 @@ var AiChat = (() => {
       getAutoRound: () => autoRound,
       getAutoPhase: () => autoPhase,
       getAutoRoundEndsAt: () => autoRoundEndsAt,
+      getAutoGraceEndsAt: () => autoGraceEndsAt,
       getAutoScoredRoundKey: () => autoScoredRoundKey,
       getAutoSubmissions: () => ({ ...autoSubmissions }),
       getScores: () => ({ ...scores }),
       getSnapshot,
       getAuthoritySnapshot,
+      getActiveQuestion: () => activeQuestion ? { ...activeQuestion } : null,
+      getExpiredQuestionIds: () => Array.from(expiredQuestionIds),
+      hasUiTick: () => !!uiTickTimer,
+      runUiTick: (force = true) => runUiTick(force),
+      expireQuizQuestion,
+      handleBuzzClaim,
+      handleAutobusSubmission,
       AUTOBUS_LETTERS: AUTOBUS_LETTERS.slice(),
       AUTOBUS_TARGET_SCORE,
       AUTOBUS_ROUND_MS,
+      QUESTION_MS,
+      BUZZ_MS,
       computeAutobusRoundScores,
       normalizeAutobusLetter,
       expireAutobusRound,
@@ -19480,7 +19812,10 @@ var AiChat = (() => {
 })();
 
 window.addEventListener('online',()=>{ if(typeof Room!=='undefined' && Room.recoverOnNetworkReturn) Room.recoverOnNetworkReturn(); });
-document.addEventListener('visibilitychange',()=>{ if(!document.hidden && typeof Room!=='undefined' && Room.recoverOnNetworkReturn) Room.recoverOnNetworkReturn(); });
+document.addEventListener('visibilitychange',()=>{
+  if(!document.hidden && typeof Room!=='undefined' && Room.recoverOnNetworkReturn) Room.recoverOnNetworkReturn();
+  if(!document.hidden && typeof AiChat!=='undefined' && AiChat.onVisibilityChange) AiChat.onVisibilityChange();
+});
 window.addEventListener('beforeunload',()=>{ if(isP2pHost()){ try{ Net.broadcast({type:"room:host-closed"},{includePending:true}); }catch(e){} } });
 </script>
 </body>
