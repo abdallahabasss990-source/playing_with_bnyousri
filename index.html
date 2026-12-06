@@ -10604,13 +10604,13 @@ var Hockey = (() => {
   let localSeq = 0, lastNetSendAt = 0, lastPaddleSendAt = 0, lastReliableStateAt = 0, lastReliablePaddleAt = 0;
   let lastClientStateAt = 0, hitEventId = 0, lastAppliedHitId = 0;
   let echoTsX = 0, echoTsO = 0, lastEchoAck = -1, rtt = 65;
-  let graceUntil = 0, graceStart = 0, lastLocalHitAt = 0, localHitEchoTarget = 0, adoptVel = false, netWeakShown = false;
+  let graceUntil = 0, graceStart = 0, lastLocalHitAt = 0, localHitEchoTarget = 0, graceHostHitId = 0, localRehitCooldownUntil = 0, adoptVel = false, netWeakShown = false;
   let lastMotionAt = 0, pendingHitFlush = false, lastSentPadX = -999, lastSentPadY = -999, lastSentPadVx = 0, lastSentPadVy = 0, lastSentPadTs = 0, smoothReconcileUntil = 0;
 
   const STATE_BUF_SIZE = 16;
   const stateRing = new Array(STATE_BUF_SIZE);
   for (let i = 0; i < STATE_BUF_SIZE; i++) {
-    stateRing[i] = { serverT: 0, px: TW * 0.5, py: HALF_Y, pvx: 0, pvy: 0, xX: TW * 0.5, yX: TH - 22, vxX: 0, vyX: 0, xO: TW * 0.5, yO: 22, vxO: 0, vyO: 0 };
+    stateRing[i] = { serverT: 0, hitId: 0, px: TW * 0.5, py: HALF_Y, pvx: 0, pvy: 0, xX: TW * 0.5, yX: TH - 22, vxX: 0, vyX: 0, xO: TW * 0.5, yO: 22, vxO: 0, vyO: 0 };
   }
   let stateRingHead = 0, stateRingCount = 0;
   let stateClkInit = false, stateClkOff = 0, stateIatJitter = 4, lastStateRxTs = 0, lastStateServerT = 0;
@@ -10626,6 +10626,7 @@ var Hockey = (() => {
 
   function resetSnapshotBuffers() {
     stateRingHead = 0; stateRingCount = 0;
+    for (let i = 0; i < STATE_BUF_SIZE; i++) stateRing[i].hitId = 0;
     stateClkInit = false; stateClkOff = 0; stateIatJitter = 4; lastStateRxTs = 0; lastStateServerT = 0;
     padRingX.head = 0; padRingX.count = 0; padRingX.clkInit = false; padRingX.clkOff = 0; padRingX.jitter = 4; padRingX.lastRxTs = 0; padRingX.lastServerT = 0;
     padRingO.head = 0; padRingO.count = 0; padRingO.clkInit = false; padRingO.clkOff = 0; padRingO.jitter = 4; padRingO.lastRxTs = 0; padRingO.lastServerT = 0;
@@ -11086,7 +11087,7 @@ var Hockey = (() => {
     hitEventId = 0;
     lastAppliedHitId = 0;
     echoTsX = 0; echoTsO = 0; lastEchoAck = -1; rtt = 65;
-    graceUntil = 0; graceStart = 0; lastLocalHitAt = 0; localHitEchoTarget = 0; adoptVel = false;
+    graceUntil = 0; graceStart = 0; lastLocalHitAt = 0; localHitEchoTarget = 0; graceHostHitId = 0; localRehitCooldownUntil = 0; adoptVel = false;
     lastMotionAt = 0; pendingHitFlush = false; lastSentPadX = -999; lastSentPadY = -999; lastSentPadVx = 0; lastSentPadVy = 0; lastSentPadTs = 0; smoothReconcileUntil = 0;
     netWeakShown = false;
     if (netEl) netEl.style.display = 'none';
@@ -11374,7 +11375,7 @@ var Hockey = (() => {
     const ring = side === 'X' ? padRingX : padRingO;
     let tx = p.tx, ty = p.ty, tvx = p.tvx || 0, tvy = p.tvy || 0;
     if (ring.count > 0) {
-      const bufDelay = clamp(6 + ring.jitter * 0.9, 8, 24);
+      const bufDelay = clamp(3 + ring.jitter * 0.75, 4.5, 18);
       const s = samplePadRing(ring, nowMs - bufDelay, p);
       tx = s.x; ty = s.y; tvx = s.vx; tvy = s.vy;
     } else {
@@ -11630,7 +11631,7 @@ var Hockey = (() => {
     if (mySide !== 'X' && mySide !== 'O') return;
     const me = mySide === 'O' ? padO : padX;
     const moved = Math.abs(me.x - lastSentPadX) > 0.05 || Math.abs(me.y - lastSentPadY) > 0.05 || Math.abs(me.vx) > 2 || Math.abs(me.vy) > 2;
-    const fastStrikeEdge = (Math.hypot(me.vx, me.vy) > 55 && Math.hypot(lastSentPadVx, lastSentPadVy) < 18);
+    const fastStrikeEdge = (Math.hypot(me.vx, me.vy) > 55 && Math.hypot(lastSentPadVx, lastSentPadVy) < 18) || Math.hypot(me.vx - lastSentPadVx, me.vy - lastSentPadVy) > 75;
     const minGap = fastStrikeEdge ? 8 : (moved ? 12 : 135);
     if (!flushFast && now - lastPaddleSendAt < minGap) return;
     lastPaddleSendAt = now;
@@ -11671,22 +11672,22 @@ var Hockey = (() => {
       const graceWin = clamp(rtt * 1.15 + 55, 160, 260);
       if (now >= graceUntil) {
         graceStart = now;
-        localHitEchoTarget = lastSentPadTs + 1;
+        graceHostHitId = 0;
+        localHitEchoTarget = Math.max(lastSentPadTs + 1, Math.round(now));
       }
-      if (now - graceStart <= graceWin + 120) {
-        graceUntil = now + graceWin;
-      }
+      graceUntil = Math.max(graceUntil, Math.min(graceStart + graceWin + 70, now + graceWin));
     } else {
       const contactWin = clamp(rtt * 0.9 + 40, 85, 160);
       if (now >= graceUntil) {
         graceStart = now;
-        localHitEchoTarget = lastSentPadTs + 1;
+        graceHostHitId = 0;
+        localHitEchoTarget = Math.max(lastSentPadTs + 1, Math.round(now));
       }
-      graceUntil = Math.max(graceUntil, Math.min(graceStart + contactWin + 80, now + contactWin));
+      graceUntil = Math.max(graceUntil, Math.min(graceStart + contactWin + 60, now + contactWin));
     }
   }
 
-  const sampledState = { px: TW * 0.5, py: HALF_Y, pvx: 0, pvy: 0, xX: TW * 0.5, yX: TH - 22, vxX: 0, vyX: 0, xO: TW * 0.5, yO: 22, vxO: 0, vyO: 0, leadSec: 0 };
+  const sampledState = { px: TW * 0.5, py: HALF_Y, pvx: 0, pvy: 0, xX: TW * 0.5, yX: TH - 22, vxX: 0, vyX: 0, xO: TW * 0.5, yO: 22, vxO: 0, vyO: 0, leadSec: 0, hitId: 0 };
 
   function sampleStateRing(renderT) {
     if (stateRingCount <= 0) return false;
@@ -11699,6 +11700,7 @@ var Hockey = (() => {
       sampledState.xX = newest.xX; sampledState.yX = newest.yX; sampledState.vxX = newest.vxX; sampledState.vyX = newest.vyX;
       sampledState.xO = newest.xO; sampledState.yO = newest.yO; sampledState.vxO = newest.vxO; sampledState.vyO = newest.vyO;
       sampledState.leadSec = clamp((renderT - newest.serverT) * 0.001, 0, 0.055);
+      sampledState.hitId = newest.hitId || 0;
       return true;
     }
     if (renderT <= oldest.serverT) {
@@ -11706,6 +11708,7 @@ var Hockey = (() => {
       sampledState.xX = oldest.xX; sampledState.yX = oldest.yX; sampledState.vxX = oldest.vxX; sampledState.vyX = oldest.vyX;
       sampledState.xO = oldest.xO; sampledState.yO = oldest.yO; sampledState.vxO = oldest.vxO; sampledState.vyO = oldest.vyO;
       sampledState.leadSec = 0;
+      sampledState.hitId = oldest.hitId || 0;
       return true;
     }
     let bIdx = newestIdx;
@@ -11729,6 +11732,8 @@ var Hockey = (() => {
         sampledState.vxO = a.vxO + (b.vxO - a.vxO) * f;
         sampledState.vyO = a.vyO + (b.vyO - a.vyO) * f;
         sampledState.leadSec = 0;
+        const aHit = a.hitId || 0, bHit = b.hitId || 0;
+        sampledState.hitId = (aHit !== bHit) ? Math.min(aHit, bHit) : bHit;
         return true;
       }
       bIdx = aIdx;
@@ -11775,6 +11780,7 @@ var Hockey = (() => {
     let hadLocalContact = false;
     if (graceUntil > 0 && now >= graceUntil) {
       graceUntil = 0;
+      graceHostHitId = 0;
       smoothReconcileUntil = now + 110;
     }
     const wasInGrace = now < graceUntil;
@@ -11804,9 +11810,20 @@ var Hockey = (() => {
         if (Math.hypot(me.x - lastSentPadX, me.y - lastSentPadY) > 0.25) hitNow = true;
       }
     } else if (hasSample) {
-      ghost.x = sampledState.px; ghost.y = sampledState.py;
-      ghost.vx = sampledState.pvx; ghost.vy = sampledState.pvy;
-      const aheadSec = (sampledState.leadSec || 0) + (spectator ? 0 : clamp((bufDelay + clamp(rtt * 0.35, 6, 42)) * 0.001, 0.012, 0.062));
+      const newest = stateRing[(stateRingHead - 1 + STATE_BUF_SIZE) % STATE_BUF_SIZE];
+      const oneWayLeadMs = clamp(rtt * 0.42, 6, 56);
+      let aheadSec;
+      if ((newest.hitId || 0) > (sampledState.hitId || 0)) {
+        ghost.x = newest.px; ghost.y = newest.py;
+        ghost.vx = newest.pvx; ghost.vy = newest.pvy;
+        aheadSec = spectator
+          ? 0
+          : clamp(((now - newest.serverT) + oneWayLeadMs) * 0.001, 0.006, 0.09);
+      } else {
+        ghost.x = sampledState.px; ghost.y = sampledState.py;
+        ghost.vx = sampledState.pvx; ghost.vy = sampledState.pvy;
+        aheadSec = (sampledState.leadSec || 0) + (spectator ? 0 : clamp((bufDelay + oneWayLeadMs) * 0.001, 0.012, 0.078));
+      }
       if (aheadSec > 0.0005) {
         const gn = Math.min(8, Math.ceil(aheadSec / FIXED_DT));
         const gh = aheadSec / gn;
@@ -11832,8 +11849,8 @@ var Hockey = (() => {
           targetY = me.y + gny * (minD + 0.05);
         }
       }
-      const ex = targetX - puck.x, ey = targetY - puck.y;
-      if (ex * ex + ey * ey > 1600) {
+      const exPre = targetX - puck.x, eyPre = targetY - puck.y;
+      if (exPre * exPre + eyPre * eyPre > 1600) {
         puck.x = targetX; puck.y = targetY;
         puck.vx = ghost.vx; puck.vy = ghost.vy;
         trailLen = 0;
@@ -11841,9 +11858,40 @@ var Hockey = (() => {
         const softBlend = now < smoothReconcileUntil;
         const kp = 1 - Math.exp(-(softBlend ? 13 : 22) * dt);
         const kv = 1 - Math.exp(-(softBlend ? 18 : 24) * dt);
-        puck.x += ex * kp; puck.y += ey * kp;
         puck.vx += (ghost.vx - puck.vx) * kv;
         puck.vy += (ghost.vy - puck.vy) * kv;
+        const preIntX = puck.x, preIntY = puck.y;
+        const subN = Math.max(1, Math.min(4, Math.ceil(dt / FIXED_DT)));
+        const subH = dt / subN;
+        const dmSub = Math.exp(-FRICTION * subH);
+        for (let i = 0; i < subN; i++) {
+          puck.vx *= dmSub; puck.vy *= dmSub;
+          puck.x += puck.vx * subH; puck.y += puck.vy * subH;
+          stepPuckWalls(puck);
+        }
+        const ex = targetX - puck.x, ey = targetY - puck.y;
+        if (ex * ex + ey * ey > 1600) {
+          puck.x = targetX; puck.y = targetY;
+          puck.vx = ghost.vx; puck.vy = ghost.vy;
+          trailLen = 0;
+        } else {
+          let corrX = ex * kp, corrY = ey * kp;
+          if (softBlend) {
+            const stepDx = puck.x - preIntX, stepDy = puck.y - preIntY;
+            const stepLen = Math.hypot(stepDx, stepDy);
+            if (stepLen > 0.35) {
+              const dirX = stepDx / stepLen, dirY = stepDy / stepLen;
+              const corrAlong = corrX * dirX + corrY * dirY;
+              const minCorrAlong = -0.52 * stepLen;
+              if (corrAlong < minCorrAlong) {
+                const trim = minCorrAlong - corrAlong;
+                corrX += dirX * trim;
+                corrY += dirY * trim;
+              }
+            }
+          }
+          puck.x += corrX; puck.y += corrY;
+        }
       }
     } else {
       const dm = Math.exp(-FRICTION * dt);
@@ -11855,13 +11903,16 @@ var Hockey = (() => {
     if (!wasInGrace && me) {
       const dx = puck.x - me.x, dy = puck.y - me.y;
       if (dx * dx + dy * dy < minD * minD) {
+        const inCooldown = now < localRehitCooldownUntil;
         const localImpact = resolvePaddleCollision(puck, me, mySide);
-        if (localImpact > 5) {
-          registerLocalHit(now, true);
-          hitNow = true;
-        } else {
-          registerLocalHit(now, false);
-          if (Math.hypot(me.x - lastSentPadX, me.y - lastSentPadY) > 0.25) hitNow = true;
+        if (!inCooldown || localImpact > 30) {
+          if (localImpact > 5) {
+            registerLocalHit(now, true);
+            hitNow = true;
+          } else {
+            registerLocalHit(now, false);
+            if (Math.hypot(me.x - lastSentPadX, me.y - lastSentPadY) > 0.25) hitNow = true;
+          }
         }
       }
     }
@@ -12000,7 +12051,7 @@ var Hockey = (() => {
     }
   }
 
-  const SUB_PAD_ALPHA = 1 - Math.exp(-62 * FIXED_DT);
+  const SUB_PAD_ALPHA = 1 - Math.exp(-105 * FIXED_DT);
 
   function stepHostSim(dt, now) {
     applyLocalControls(dt);
@@ -12009,9 +12060,11 @@ var Hockey = (() => {
     physAcc += dt;
     let steps = 0;
     while (physAcc >= FIXED_DT && steps < 6) {
-      if (isMulti && (xId !== S.myPeerId)) stepRemotePaddleSub(padX, 'X', FIXED_DT, SUB_PAD_ALPHA, now);
-      if (isMulti && (oId !== S.myPeerId)) stepRemotePaddleSub(padO, 'O', FIXED_DT, SUB_PAD_ALPHA, now);
-      physAcc -= FIXED_DT;
+      const remAfter = physAcc - FIXED_DT;
+      const subNow = now - Math.min(0.05, remAfter) * 1000;
+      if (isMulti && (xId !== S.myPeerId)) stepRemotePaddleSub(padX, 'X', FIXED_DT, SUB_PAD_ALPHA, subNow);
+      if (isMulti && (oId !== S.myPeerId)) stepRemotePaddleSub(padO, 'O', FIXED_DT, SUB_PAD_ALPHA, subNow);
+      physAcc = remAfter;
       stepAuthorityPhysics(FIXED_DT);
       steps++;
     }
@@ -12500,6 +12553,7 @@ var Hockey = (() => {
     lastStateServerT = serverT;
     const stSlot = stateRing[stateRingHead];
     stSlot.serverT = serverT;
+    stSlot.hitId = Number.isInteger(data.hitId) ? data.hitId : lastAppliedHitId;
     stSlot.px = puck.tx; stSlot.py = puck.ty; stSlot.pvx = puck.tvx; stSlot.pvy = puck.tvy;
     stSlot.xX = padX.tx; stSlot.yX = padX.ty; stSlot.vxX = padX.tvx; stSlot.vyX = padX.tvy;
     stSlot.xO = padO.tx; stSlot.yO = padO.ty; stSlot.vxO = padO.tvx; stSlot.vyO = padO.tvy;
@@ -12519,6 +12573,8 @@ var Hockey = (() => {
     if (typeof data.phase === 'string' && data.phase !== phase && phase !== 'over') {
       phase = data.phase;
       graceUntil = 0;
+      graceHostHitId = 0;
+      localRehitCooldownUntil = 0;
       adoptVel = true;
       if (prevPhase === 'countdown' && phase === 'play') {
         phaseTimer = 0;
@@ -12532,16 +12588,29 @@ var Hockey = (() => {
       updateHint();
     }
 
+    const inGrace = now < graceUntil;
+    const myEcho = mySide === 'X' ? data.echoX : data.echoO;
+    const echoReached = Number.isFinite(myEcho) && myEcho >= localHitEchoTarget;
     if (Number.isInteger(data.hitId) && data.hitId > lastAppliedHitId) {
       lastAppliedHitId = data.hitId;
-      const inGrace = now < graceUntil;
-      const myEcho = mySide === 'X' ? data.echoX : data.echoO;
-      if (!inGrace || (Number.isFinite(myEcho) && myEcho >= localHitEchoTarget)) {
-        if (inGrace) smoothReconcileUntil = now + 110;
+      if (!inGrace || echoReached) {
+        if (inGrace) {
+          smoothReconcileUntil = now + 220;
+          localRehitCooldownUntil = now + 55;
+          graceHostHitId = 0;
+        }
         adoptVel = true;
         graceUntil = 0;
+      } else {
+        graceHostHitId = data.hitId;
       }
       if (active) spawnSparks(puck.tx, puck.ty, puck.ty > HALF_Y ? activeBotCol() : activeTopCol(), 8, 0.85);
+    } else if (inGrace && graceHostHitId > 0 && echoReached) {
+      smoothReconcileUntil = now + 220;
+      localRehitCooldownUntil = now + 55;
+      graceHostHitId = 0;
+      adoptVel = true;
+      graceUntil = 0;
     }
   }
 
